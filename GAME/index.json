@@ -1,0 +1,366 @@
+{
+  "project": "sanchoikienthuc",
+  "kind": "game",
+  "items": [
+    {
+      "id": "g1",
+      "title": "Cờ Cá Ngựa Vật Lý 10",
+      "desc": "Chia 2–4 đội, trả lời câu hỏi lí thuyết Vật lí 10 để tung xúc xắc và đưa quân về đích. Có bấm giờ cho từng câu.",
+      "label": "Game đồng đội · Vật lí 10",
+      "icon": "dice",
+      "file": "g1-co-ca-ngua-vat-ly-10.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g2",
+      "title": "Vòng Tròn Thông Minh",
+      "desc": "Quay ngẫu nhiên hoặc chọn một ô số trên vòng tròn 24 ô để trả lời câu hỏi Lịch sử 10, có bảng theo dõi tiến độ của lớp.",
+      "label": "Game cả lớp · Lịch sử 10",
+      "icon": "scroll",
+      "file": "g2-vong-tron-thong-minh.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g5",
+      "title": "Cuộc đua kỳ thú – Ôn tập giữa kì Sinh học 10",
+      "desc": "Trả lời 28 câu hỏi Sinh học 10, vượt 3 đối thủ và cố gắng về đích đầu tiên.",
+      "label": "Game đua xe · Sinh học 10",
+      "icon": "dna",
+      "file": "g5-cuoc-ua-ky-thu-on-tap-giua-ki-sinh-hoc-10.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g3",
+      "title": "Ai Nhanh Hơn – Đường Đua Vượt Sông",
+      "desc": "Thi đấu 2 đội (luân phiên hoặc bấm chuông giành quyền) trả lời 36 câu hỏi trắc nghiệm Địa lí 10 để đưa linh vật vượt sông về đích.",
+      "label": "Game đồng đội · Địa lí 10",
+      "icon": "river",
+      "file": "g3-ai-nhanh-hon-uong-ua-vuot-song.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g4",
+      "title": "Chắp cánh ước mơ – Ôn tập giữa kì Sinh học 10",
+      "desc": "Trả lời 28 câu hỏi Sinh học 10 để xây lại cây cầu, tích lũy điểm và ôn lại những câu chưa đúng.",
+      "label": "Game ôn tập · Sinh học 10",
+      "icon": "sprout",
+      "file": "g4-chap-canh-uoc-mo-on-tap-giua-ki-sinh-hoc-10.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g6",
+      "title": "Bóng bay thông thái – Ôn tập giữa kì I Sinh học 10",
+      "desc": "Trả lời 28 câu hỏi Sinh học 10, tìm ra các quả bóng chứa đáp án đúng.",
+      "label": "Game ôn tập · Sinh học 10",
+      "icon": "balloon",
+      "file": "g6-bong-bay-thong-thai-on-tap-giua-ki-i-sinh-hoc-10.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g7",
+      "title": "Câu cá dữ liệu – Ôn tập giữa kì 1 Tin học 10",
+      "desc": "Trả lời 28 câu hỏi Tin học 10, câu được cá mang đáp án chính xác.",
+      "label": "Game câu cá · Tin học 10",
+      "icon": "fish",
+      "file": "g7-cau-ca-du-lieu-on-tap-giua-ki-1-tin-hoc-10.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g8",
+      "title": "Giải mã mạng tri thức – Ôn tập giữa kì 1 Tin học 10",
+      "desc": "Vượt qua 4 trạm mạng với 28 cổng thử thách.",
+      "label": "Game CYBER ARENA · Tin học 10",
+      "icon": "laptop",
+      "file": "g8-giai-ma-mang-tri-thuc-on-tap-giua-ki-1-tin-hoc-10.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g9",
+      "title": "Kéo co số – Ôn tập giữa kì 1 Tin học 10",
+      "desc": "Trả lời đúng và nhanh hơn 28 câu hỏi để kéo dây về phía mình.",
+      "label": "Game đối kháng · Tin học 10",
+      "icon": "tug",
+      "file": "g9-keo-co-so-on-tap-giua-ki-1-tin-hoc-10.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g10",
+      "title": "Gà con qua cầu – Ôn tập Hóa học 10",
+      "desc": "Trả lời đúng 13 câu hỏi để đưa gà con qua cầu với mẹ.",
+      "label": "Game ôn tập · Hóa học 10",
+      "icon": "chick",
+      "file": "g10-ga-con-qua-cau-on-tap-hoa-hoc-10.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g11",
+      "title": "Truy tìm kho báu năng lượng – Ôn tập cuối kì II Vật lí 12",
+      "desc": "Trả lời đúng 54 câu hỏi để mở các rương nhỏ và truy tìm rương kho báu.",
+      "label": "Game ôn tập · Vật lí 12",
+      "icon": "battery",
+      "file": "g11-truy-tim-kho-bau-nang-luong-on-tap-cuoi-ki-ii-vat-li-12.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g12",
+      "title": "Bí mật trong quả bóng – Ôn tập cuối kì II Vật lí 12",
+      "desc": "Trả lời đúng 54 câu hỏi trong các quả bóng tương ứng để nhận phần thưởng.",
+      "label": "Game ôn tập · Vật lí 12",
+      "icon": "ball",
+      "file": "g12-bi-mat-trong-qua-bong-on-tap-cuoi-ki-ii-vat-li-12.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g13",
+      "title": "Bí mật trong quả bóng – Tổng hợp kiến thức các môn THPT",
+      "desc": "Dành cho giáo viên.",
+      "label": "Game đối kháng dành cho lớp học · Vật lí 12",
+      "icon": "brain",
+      "file": "g13-bi-mat-trong-qua-bong-tong-hop-kien-thuc-cac-mon-thpt.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g14",
+      "title": "Biệt đội hóa học – Ôn tập phản ứng cháy nổ",
+      "desc": "Trả lời đúng 25 câu hỏi để đến đích.",
+      "label": "Game đối kháng · Hóa học",
+      "icon": "flame",
+      "file": "g14-biet-oi-hoa-hoc-on-tap-phan-ung-chay-no.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g15",
+      "title": "Trò chơi lật hình  – Ôn tập phản ứng hóa học & cháy nổ",
+      "desc": "Hãy trả lời để mở các mảnh ghép.",
+      "label": "Game ôn tập · Hóa học",
+      "icon": "flask",
+      "file": "g15-tro-choi-lat-hinh-on-tap-phan-ung-hoa-hoc-chay-no.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g16",
+      "title": "Phòng thí nghiệm Vật lí ảo  – Ôn tập Chương 1 · Vật lí trong một số ngành nghề",
+      "desc": "Hãy trả lời để nạp năng lượng cho lõi năng lượng của Lab Omega.",
+      "label": "Game ôn tập · Vật li 10",
+      "icon": "gear",
+      "file": "g16-phong-thi-nghiem-vat-li-ao-on-tap-chuong-1-vat-li-trong-mot-so-nganh-nghe.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g17",
+      "title": "Vượt chướng ngại vật  – Ôn tập Hệ thức lượng trong tam giác",
+      "desc": "Hãy trả lời đúng các câu hỏi để vượt qua các chướng ngại vật và đến đích.",
+      "label": "Game ôn tập · Toán học 10",
+      "icon": "triangle",
+      "file": "g17-vuot-chuong-ngai-vat-on-tap-he-thuc-luong-trong-tam-giac.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g18",
+      "title": "Chiến dịch xanh  – Hóa học & môi trường",
+      "desc": "Hãy trả lời các câu hỏi để thanh lọc khí quyên, xử lý nguồn nước thải, phân loại rác Hóa học xanh và ứng cứu sự cố môi trường!",
+      "label": "Game ôn tập · Hóa học 10",
+      "icon": "leaf",
+      "file": "g18-chien-dich-xanh-hoa-hoc-moi-truong.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g19",
+      "title": "Chiếc nón kì diệu  – Ôn tập Trái đất và bầu trời",
+      "desc": "Hãy xoay vòng quay để tìm kiếm được kí tự trong từ khóa và nhận thưởng.",
+      "label": "Game ôn tập · Vật lí 10",
+      "icon": "planet",
+      "file": "g19-chiec-non-ki-dieu-on-tap-trai-at-va-bau-troi.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g20",
+      "title": "Vũ trụ công nghệ  – Ôn tập Chuyên đề 3 · Thực hành hóa học & CNTT",
+      "desc": "Hãy khám quá hết 4 trạm thực hành số hóa nhé!.",
+      "label": "Game ôn tập · Chuyên đề hóa học 10",
+      "icon": "rocket",
+      "file": "g20-vu-tru-cong-nghe-on-tap-chuyen-e-3-thuc-hanh-hoa-hoc-cntt.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g21",
+      "title": "Đảo kho báu  – Ôn tập Chương 1 · Mệnh đề và tập hợp",
+      "desc": "Hãy cố gắng vượt qua các đảo nhé!",
+      "label": "Game ôn tập · Toán học 10",
+      "icon": "treasure",
+      "file": "g21-ao-kho-bau-on-tap-chuong-1-menh-e-va-tap-hop.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g22",
+      "title": "Cyber Vector 10  – Ôn tập Toán học 10 - Vật Lí 10 - Tin học 10",
+      "desc": "Hãy chinh phục các hành trình bằng cách vượt qua các câu hỏi.",
+      "label": "Game ôn tập · Toán học 10 - Vật Lí 10 - Tin học 10",
+      "icon": "vector",
+      "file": "g22-cyber-vector-10-on-tap-toan-hoc-10-vat-li-10-tin-hoc-10.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g23",
+      "title": "Phòng thí nghiệm động lực học",
+      "desc": "Hãy trả lời đúng các câu hỏi để cân bằng lõi năng lượng.",
+      "label": "Game ôn tập · Vật lí 10",
+      "icon": "pendulum",
+      "file": "g23-phong-thi-nghiem-ong-luc-hoc.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g24",
+      "title": "Mật mã phòng thí nghiệm",
+      "desc": "Hãy trả lời đúng các câu hỏi để mở khóa phòng thí nghiệm.",
+      "label": "Game ôn tập · Vật lí 10",
+      "icon": "lock",
+      "file": "g24-mat-ma-phong-thi-nghiem.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g25",
+      "title": "Giải cứu bảng tuần hoàn",
+      "desc": "Hãy vượt qua bốn trạm nghiên cứu, khôi phục quy luật tuần hoàn và kích hoạt lại lõi tri thức hóa học.",
+      "label": "Game ôn tập · Hóa học 10",
+      "icon": "periodic",
+      "file": "g25-giai-cuu-bang-tuan-hoan.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g26",
+      "title": "Đấu trường nguyên tố",
+      "desc": "Hãy vận dụng kiến thức Chương 2 để thách đấu, phá giáp và giành lại lõi năng lượng hóa học.",
+      "label": "Game ôn tập · Hóa học 10",
+      "icon": "atom",
+      "file": "g26-au-truong-nguyen-to.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g27",
+      "title": "Xưởng sữa chữa tế bào",
+      "desc": "Hãy bước vào phòng thí nghiệm, nhận diện các cấu trúc, ghép bào quan với chức năng và khôi phục dây chuyền vận chuyển protein!",
+      "label": "Game ôn tập · Sinh học 10",
+      "icon": "cell",
+      "file": "g27-xuong-sua-chua-te-bao.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g28",
+      "title": "Trạm điều khiển dao động Vật lý 11",
+      "desc": "Hãy điều khiển bộ dao động, phân tích chuyển động và khôi phục ba trạm nghiên cứu: dao động điều hòa, năng lượng và cộng hưởng.",
+      "label": "Game ôn tập · Vật lí 11",
+      "icon": "wave",
+      "file": "g28-tram-ieu-khien-dao-ong-vat-ly-11.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g29",
+      "title": "Nhà máy năng lượng điện hóa Hóa học 12",
+      "desc": "Hãy khởi động pin Galvani, vận hành bình điện phân và tính lượng kim loại tạo thành để đưa nhà máy trở lại hoạt động.",
+      "label": "Game ôn tập · Hóa học 12",
+      "icon": "electrochem",
+      "file": "g29-nha-may-nang-luong-ien-hoa-hoa-hoc-12.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g30",
+      "title": "Đại chiến Trùm Esteron Hóa học 12",
+      "desc": "Hãy trả lời đúng để tung đòn, vượt 3 cấp độ và hạ gục Trùm bằng kiến thức về este và chất béo.",
+      "label": "Game ôn tập · Hóa học 12",
+      "icon": "molecule",
+      "file": "g30-ai-chien-trum-esteron-hoa-hoc-12.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g31",
+      "title": "Hành trình giải mã Python 11",
+      "desc": "Hãy thâm nhập vào không gian mạng Metaverse, giải mã các đoạn chương trình Python, vượt qua các thử thách thuật toán và nâng cấp danh hiệu Coder của bạn!",
+      "label": "Game ôn tập · Tin học 11",
+      "icon": "code",
+      "file": "g31-hanh-trinh-giai-ma-python-11.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g32",
+      "title": "Giải mã phòng thí nghiệm hạt nhân Vật lý 12",
+      "desc": "Hãy vượt qua 3 trạm giải mã kiến thức Vật lý hạt nhân!",
+      "label": "Game ôn tập · Hóa học 12",
+      "icon": "atom",
+      "file": "g32-giai-ma-phong-thi-nghiem-hat-nhan-vat-ly-12.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g33",
+      "title": "Vệ binh cơ năng Vật Lý 10",
+      "desc": "Hãy vận dụng kiến thức về Công, Công suất, Động năng, Thế năng và Định luật bảo toàn cơ năng để khôi phục 3 trạm điều khiển và đánh bại Entropy-X.",
+      "label": "Game ôn tập · Vật lí 10",
+      "icon": "dice",
+      "file": "g33-ve-binh-co-nang-vat-ly-10.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g34",
+      "title": "Mật mã phòng LAB Hóa học 12",
+      "desc": "Hãy vận dụng kiến thức chuẩn IUPAC về Ester – Lipid, Pin Galvani và Điện phân để giải mã 10 ổ khóa hóa học từ cơ bản đến vận dụng cao.",
+      "label": "Game ôn tập · Hóa học 12",
+      "icon": "dice",
+      "file": "g34-mat-ma-phong-lab-hoa-hoc-12.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g35",
+      "title": "Hành trình sinh quyển Sinh học 11",
+      "desc": "Hãy điều khiển tàu vượt qua 3 vùng sinh học kỳ thú: Lục lạp Quang hợp (C3–C4–CAM), Hệ Tuần hoàn & Hô hấp, và Mạng lưới Xinap Thần kinh bằng cách giải mã chính xác 10 thử thách Sinh học 11.",
+      "label": "Game ôn tập · Sinh học 11",
+      "icon": "dice",
+      "file": "g35-hanh-trinh-sinh-quyen-sinh-hoc-11.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g36",
+      "title": "Hồ sơ sử học Lịch sử 10",
+      "desc": "Hãy vận dụng kiến thức Chương 1 – Lịch sử 10 (GDPT 2018) về Hiện thực lịch sử, Nhận thức lịch sử, Nguồn sử liệu, Phương pháp Sử học và Bảo tồn di sản để giám định và sắp xếp lại dòng chảy lịch sử.",
+      "label": "Game ôn tập · Lịch sử 10",
+      "icon": "dice",
+      "file": "g36-ho-so-su-hoc-lich-su-10.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g37",
+      "title": "Cờ chiến dịch sử Việt Lịch sử 12",
+      "desc": "Hãy đặt quân cờ lên bàn cờ lịch sử và tiến qua 10 mốc son hào hùng của dân tộc từ Cách mạng tháng Tám 1945 đến Đại thắng mùa Xuân 1975. Vận dụng tư duy phân tích sự kiện để vượt qua các ô thử thách và cắm cờ chiến thắng tại Dinh Độc Lập!",
+      "label": "Game ôn tập · Lịch sử 12",
+      "icon": "dice",
+      "file": "g37-co-chien-dich-su-viet-lich-su-12.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g38",
+      "title": "Đường đua giải tích Toán học 12",
+      "desc": "Khởi động siêu xe Vector-GT! Để tăng tốc về đích qua 3 chặng đường đua không gian, bạn hãy giải chính xác 10 bài toán trọng tâm Toán 12: Ứng dụng đạo hàm, Nguyên hàm – Tích phân, Tọa độ Oxyz và Xác suất Bayes.",
+      "label": "Game ôn tập · Toán học 12",
+      "icon": "dice",
+      "file": "g38-uong-ua-giai-tich-toan-hoc-12.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g39",
+      "title": "Chinh phục tri thức Lịch sử THPT",
+      "desc": "Trả lời nhanh các câu trắc nghiệm, đọc lời giải thích sau mỗi câu và chinh phục thật nhiều sao kiến thức!",
+      "label": "Game ôn tập · Lịch sử THPT",
+      "icon": "dice",
+      "file": "g39-chinh-phuc-tri-thuc-lich-su-thpt.html",
+      "mime": "text/html;charset=utf-8"
+    },
+    {
+      "id": "g40",
+      "title": "Giải mã trạm không gian Vật lí 10",
+      "desc": "Quay ngẫu nhiên hoặc chọn một ô số trên vòng tròn 24 ô để trả lời câu hỏi Lịch sử 10.",
+      "label": "Game ôn tập · Vật lí 10",
+      "icon": "dice",
+      "file": "g40-giai-ma-tram-khong-gian-vat-li-10.html",
+      "mime": "text/html;charset=utf-8"
+    }
+  ]
+}
