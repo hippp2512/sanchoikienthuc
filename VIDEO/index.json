@@ -101,6 +101,16 @@
       "file": "video 10.mp4",
       "mime": "video/mp4",
       "duration": "60 giây"
+    },
+    {
+      "id": "v11",
+      "title": "Xác định vị trí nguyên tố",
+      "desc": "Hãy cùng ôn lại kiến thức cách xác định vị trí của nguyên tố trong bảng tuần hoàn hóa học.",
+      "label": "Video bài giảng · Hóa học 10",
+      "icon": "atom",
+      "file": "video 11.mp4",
+      "mime": "video/mp4",
+      "duration": "60 giây"
     }
   ]
 }
