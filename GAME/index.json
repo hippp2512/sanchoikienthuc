@@ -295,7 +295,7 @@
       "title": "Vệ binh cơ năng Vật Lý 10",
       "desc": "Hãy vận dụng kiến thức về Công, Công suất, Động năng, Thế năng và Định luật bảo toàn cơ năng để khôi phục 3 trạm điều khiển và đánh bại Entropy-X.",
       "label": "Game ôn tập · Vật lí 10",
-      "icon": "dice",
+      "icon": "pendulum",
       "file": "Game 33.html",
       "mime": "text/html;charset=utf-8"
     },
@@ -304,7 +304,7 @@
       "title": "Mật mã phòng LAB Hóa học 12",
       "desc": "Hãy vận dụng kiến thức chuẩn IUPAC về Ester – Lipid, Pin Galvani và Điện phân để giải mã 10 ổ khóa hóa học từ cơ bản đến vận dụng cao.",
       "label": "Game ôn tập · Hóa học 12",
-      "icon": "dice",
+      "icon": "electrochem",
       "file": "Game 34.html",
       "mime": "text/html;charset=utf-8"
     },
@@ -313,7 +313,7 @@
       "title": "Hành trình sinh quyển Sinh học 11",
       "desc": "Hãy điều khiển tàu vượt qua 3 vùng sinh học kỳ thú: Lục lạp Quang hợp (C3–C4–CAM), Hệ Tuần hoàn & Hô hấp, và Mạng lưới Xinap Thần kinh bằng cách giải mã chính xác 10 thử thách Sinh học 11.",
       "label": "Game ôn tập · Sinh học 11",
-      "icon": "dice",
+      "icon": "cell",
       "file": "Game 35.html",
       "mime": "text/html;charset=utf-8"
     },
@@ -322,7 +322,7 @@
       "title": "Hồ sơ sử học Lịch sử 10",
       "desc": "Hãy vận dụng kiến thức Chương 1 – Lịch sử 10 (GDPT 2018) về Hiện thực lịch sử, Nhận thức lịch sử, Nguồn sử liệu, Phương pháp Sử học và Bảo tồn di sản để giám định và sắp xếp lại dòng chảy lịch sử.",
       "label": "Game ôn tập · Lịch sử 10",
-      "icon": "dice",
+      "icon": "scroll",
       "file": "Game 36.html",
       "mime": "text/html;charset=utf-8"
     },
@@ -331,7 +331,7 @@
       "title": "Cờ chiến dịch sử Việt Lịch sử 12",
       "desc": "Hãy đặt quân cờ lên bàn cờ lịch sử và tiến qua 10 mốc son hào hùng của dân tộc từ Cách mạng tháng Tám 1945 đến Đại thắng mùa Xuân 1975. Vận dụng tư duy phân tích sự kiện để vượt qua các ô thử thách và cắm cờ chiến thắng tại Dinh Độc Lập!",
       "label": "Game ôn tập · Lịch sử 12",
-      "icon": "dice",
+      "icon": "flag",
       "file": "Game 37.html",
       "mime": "text/html;charset=utf-8"
     },
@@ -340,7 +340,7 @@
       "title": "Đường đua giải tích Toán học 12",
       "desc": "Khởi động siêu xe Vector-GT! Để tăng tốc về đích qua 3 chặng đường đua không gian, bạn hãy giải chính xác 10 bài toán trọng tâm Toán 12: Ứng dụng đạo hàm, Nguyên hàm – Tích phân, Tọa độ Oxyz và Xác suất Bayes.",
       "label": "Game ôn tập · Toán học 12",
-      "icon": "dice",
+      "icon": "vector",
       "file": "Game 38.html",
       "mime": "text/html;charset=utf-8"
     },
@@ -349,7 +349,7 @@
       "title": "Chinh phục tri thức Lịch sử THPT",
       "desc": "Trả lời nhanh các câu trắc nghiệm, đọc lời giải thích sau mỗi câu và chinh phục thật nhiều sao kiến thức!",
       "label": "Game ôn tập · Lịch sử THPT",
-      "icon": "dice",
+      "icon": "book",
       "file": "Game 39.html",
       "mime": "text/html;charset=utf-8"
     },
@@ -358,7 +358,7 @@
       "title": "Giải mã trạm không gian Vật lí 10",
       "desc": "Quay ngẫu nhiên hoặc chọn một ô số trên vòng tròn 24 ô để trả lời câu hỏi Lịch sử 10.",
       "label": "Game ôn tập · Vật lí 10",
-      "icon": "dice",
+      "icon": "planet",
       "file": "Game 40.html",
       "mime": "text/html;charset=utf-8"
     }
