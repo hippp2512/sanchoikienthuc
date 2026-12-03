@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101528">
+<title>Đấu Trường Nguyên Tố — Hóa học 10</title>
+<style>
+:root{--bg:#0b1020;--panel:#151e35;--line:#3b4e72;--cyan:#57e5e0;--blue:#82a9ff;--gold:#ffd166;--green:#69e6a6;--red:#ff7897;--text:#f4f6ff;--muted:#b5c2dd}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 14% 8%,#21415d 0,transparent 30%),radial-gradient(ellipse at 90% 90%,#4a244a 0,transparent 31%),var(--bg)}
+button{font:inherit;cursor:pointer}.app{max-width:1120px;margin:auto;padding:18px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-weight:950;letter-spacing:.12em;color:var(--cyan);font-size:.92rem}.status{padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:#101a30;color:var(--muted);font-size:.82rem}
+.screen{display:none;animation:fade .28s ease}.screen.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{min-height:590px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:clamp(26px,6vw,66px);border:1px solid #466184;border-radius:28px;background:linear-gradient(105deg,#0a1429f2,#15233fdf),radial-gradient(circle at 82% 43%,#347d91,#202244)}
+.hero:after{content:"⚛";position:absolute;right:4%;top:7%;font-size:clamp(11rem,28vw,21rem);line-height:1;color:#65f1e51f;text-shadow:0 0 65px #57e5e066;pointer-events:none}.hero>*{position:relative;z-index:1;max-width:680px}.eyebrow{color:var(--gold);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;font-weight:900}.hero h1{font-size:clamp(2.8rem,7vw,5.8rem);line-height:.96;margin:16px 0}.hero h1 span{color:var(--cyan)}.hero p{max-width:600px;color:var(--muted);font-size:1.06rem;line-height:1.7}
+.actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:18px}.primary,.secondary,.small,.answer,.skill{border-radius:14px;padding:13px 18px;font-weight:850;transition:.16s}.primary{background:linear-gradient(135deg,var(--cyan),#83aaff);color:#081529;box-shadow:0 8px 24px #57e5e02b}.secondary,.small{background:#223552;color:var(--text);border:1px solid #4d668b}.primary:hover,.secondary:hover,.answer:hover,.skill:hover{transform:translateY(-2px)}
+.panel{background:linear-gradient(145deg,#192743,#111a30);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,28px);box-shadow:0 18px 55px #0004}h2{font-size:clamp(1.65rem,4vw,2.45rem);margin:9px 0}h3{margin:8px 0}.muted{color:var(--muted);line-height:1.6}
+.boss-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}.boss-card{border:1px solid #435a7d;background:#1b2e4d;border-radius:18px;padding:17px}.boss-card .emoji{font-size:2.6rem}.boss-card p{color:var(--muted);font-size:.88rem;line-height:1.5;margin:5px 0}
+.arena-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.tag{padding:6px 11px;background:#1e405c;border-radius:99px;color:var(--cyan);font-size:.76rem;font-weight:900;letter-spacing:.05em}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.stat{padding:10px;background:#101b31;border:1px solid var(--line);border-radius:14px;text-align:center}.stat b{display:block;color:var(--gold);font-size:1.28rem;font-variant-numeric:tabular-nums}.stat span{color:var(--muted);font-size:.73rem}
+.battlefield{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}.combatant{position:relative;min-height:190px;border:1px solid #405a7e;border-radius:18px;background:linear-gradient(145deg,#152d49,#202348);padding:17px;text-align:center;overflow:hidden}.combatant.player{background:linear-gradient(145deg,#143a4a,#1a2946)}.character{font-size:clamp(3.7rem,9vw,5.5rem);line-height:1.15;filter:drop-shadow(0 0 13px #7bdde966)}.name{font-weight:950;letter-spacing:.08em;margin:6px 0}.health-label{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--muted);margin:10px 0 6px}.health{height:11px;border-radius:99px;background:#2c3c58;overflow:hidden}.health i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#49d99d,#9be86f);transition:width .3s}.boss-health i{background:linear-gradient(90deg,#ff637e,#ffb05c)}.arena-flavor{color:var(--muted);font-size:.82rem;margin-top:7px}
+.progress{height:8px;background:#293a57;border-radius:99px;overflow:hidden;margin:14px 0}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .25s}
+.question{font-size:clamp(1.15rem,2.8vw,1.5rem);font-weight:780;line-height:1.58;margin:18px 0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:11px}.answer{text-align:left;min-height:59px;background:#223957;color:var(--text);border:1px solid #4a6689}.answer:hover{border-color:var(--cyan);background:#2a4768}.answer:disabled{cursor:default;transform:none;opacity:.9}.answer.correct{background:#164b3d;border-color:var(--green)}.answer.wrong{background:#55283d;border-color:var(--red)}
+.feedback{display:none;margin-top:16px;padding:15px 17px;border-radius:14px;line-height:1.65}.feedback.show{display:block}.feedback.good{background:#123e36;border:1px solid #409b7d}.feedback.bad{background:#49263a;border:1px solid #ab5677}
+.battle-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:17px}.skill{background:#332d59;border:1px solid #7867af;color:#e2d8ff}.skill:disabled{opacity:.45;cursor:not-allowed;transform:none}.skill.armed{background:#51428b;border-color:#c0aaff;box-shadow:0 0 0 2px #b49aff44}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}.hidden{display:none!important}.center{text-align:center}.result-number{font-size:clamp(3rem,10vw,5.2rem);font-weight:950;color:var(--gold)}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}.summary .boss-card{text-align:center;padding:14px}.review{border-bottom:1px solid #3c4e70;padding:13px 0;text-align:left}.review:last-child{border:0}.review p{color:var(--muted);line-height:1.6;margin:6px 0}
+.modalback{position:fixed;inset:0;background:#020714dc;display:none;align-items:center;justify-content:center;padding:18px;z-index:8}.modalback.show{display:flex}.modal{width:min(620px,100%);max-height:86vh;overflow:auto;background:#152642;border:1px solid #526d93;border-radius:21px;padding:23px}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+@media(max-width:760px){.boss-grid{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr}.hud{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.topbar{align-items:flex-start;flex-direction:column}.hero{min-height:570px}.hero:after{right:-4%;top:0;opacity:.7}.battlefield{grid-template-columns:1fr}.combatant{min-height:155px}.answers{grid-template-columns:1fr}.bottom>*{flex:1}.bottom button{width:100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body><div class="app">
+<header class="topbar"><div class="brand">⚛ CHEM ARENA / HÓA HỌC 10</div><div class="status">● Một thiết bị · Có thể chơi ngoại tuyến</div></header>
+
+<section id="home" class="screen active"><div class="hero">
+<div class="eyebrow">Boss battle · Periodic table championship</div><h1>ĐẤU TRƯỜNG<br><span>NGUYÊN TỐ</span></h1>
+<p>Ba thủ lĩnh nguyên tố đã chiếm quyền kiểm soát bảng tuần hoàn. Hãy vận dụng kiến thức Chương 2 để thách đấu, phá giáp và giành lại lõi năng lượng hóa học!</p>
+<div class="actions"><button class="primary" onclick="showScreen('brief')">⚔ VÀO ĐẤU TRƯỜNG</button><button class="secondary" onclick="openGuide()">LUẬT CHƠI</button></div>
+<p style="font-size:.88rem;margin-top:24px">HÓA HỌC · LỚP 10 · KẾT NỐI TRI THỨC · CHƯƠNG 2</p>
+</div></section>
+
+<section id="brief" class="screen"><div class="panel">
+<div class="eyebrow">Opponent selection</div><h2>Ba trận chiến kiến thức</h2><p class="muted">Mỗi thủ lĩnh đại diện cho một nhóm nội dung. Trả lời đúng để gây sát thương, bảo toàn năng lượng và tiến đến trận cuối cùng.</p>
+<div class="boss-grid">
+<div class="boss-card"><div class="emoji">🛡️</div><h3>Vệ binh Cấu tạo</h3><p>Ô nguyên tố, số hiệu nguyên tử, chu kì, nhóm và cấu hình electron.</p></div>
+<div class="boss-card"><div class="emoji">🌪️</div><h3>Chúa tể Xu hướng</h3><p>Bán kính nguyên tử, độ âm điện, tính kim loại và phi kim.</p></div>
+<div class="boss-card"><div class="emoji">🐉</div><h3>Rồng Oxide</h3><p>Oxide, hydroxide, tính acid – base và định luật tuần hoàn.</p></div>
+</div>
+<div class="panel" style="background:#101d33;padding:16px"><b>Cách tính điểm và chiến đấu</b><p class="muted" style="margin:7px 0">15 câu hỏi · 25 giây mỗi câu. Mỗi đáp án đúng gây 20 sát thương và nhận 100 điểm, cộng thưởng tốc độ/chuỗi đúng. Trả lời sai khiến người chơi mất 10 năng lượng. Mỗi trận có một lần dùng Khiên electron để chặn đòn.</p></div>
+<div class="actions"><button class="primary" onclick="startGame()">BẮT ĐẦU TRẬN ĐẤU →</button><button class="secondary" onclick="showScreen('home')">Quay lại</button></div>
+</div></section>
+
+<section id="battle" class="screen">
+<div class="hud"><div class="stat"><b id="score">0</b><span>ĐIỂM</span></div><div class="stat"><b id="timer">25</b><span>GIÂY CÒN LẠI</span></div><div class="stat"><b id="round">1 / 15</b><span>VÒNG ĐẤU</span></div><div class="stat"><b id="streak">0×</b><span>LIÊN TIẾP ĐÚNG</span></div></div>
+<div class="panel">
+<div class="arena-head"><span class="tag" id="stageTag">TRẬN 1 · CẤU TẠO</span><span class="tag" id="levelTag">NHẬN BIẾT</span></div><div class="progress"><i id="progressBar"></i></div>
+<div class="battlefield">
+<div class="combatant player"><div class="character">🧑‍🔬</div><div class="name">NHÀ HÓA HỌC</div><div class="health-label"><span>Năng lượng của bạn</span><b id="playerHpText">100 / 100</b></div><div class="health"><i id="playerHpBar"></i></div><div class="arena-flavor" id="shieldText">Khiên electron: sẵn sàng</div></div>
+<div class="combatant"><div class="character" id="bossAvatar">🛡️</div><div class="name" id="bossName">VỆ BINH CẤU TẠO</div><div class="health-label"><span>Giáp thủ lĩnh</span><b id="bossHpText">100 / 100</b></div><div class="health boss-health"><i id="bossHpBar"></i></div><div class="arena-flavor" id="bossFlavor">Hãy phá giáp bằng kiến thức!</div></div>
+</div>
+<div class="question" id="question">Đang tải câu hỏi...</div><div id="answers" class="answers"></div><div id="feedback" class="feedback"></div>
+<div class="battle-tools"><button id="shieldBtn" class="skill" onclick="activateShield()">🛡 Khiên electron · 1 lần/trận</button><span class="muted" id="scoreHint">Đúng: +100 điểm · Tấn công: 20</span></div>
+<div class="bottom"><button class="small" onclick="pauseGame()">Ⅱ Tạm dừng</button><button id="nextBtn" class="primary hidden" onclick="nextQuestion()">LƯỢT TIẾP THEO →</button></div>
+</div></section>
+
+<section id="result" class="screen"><div class="panel center">
+<div class="eyebrow">Arena championship report</div><div class="result-number" id="resultIcon">🏆</div><h2 id="resultTitle">Bạn đã chinh phục đấu trường!</h2>
+<div class="result-number" id="finalScore">0</div><p class="muted">TỔNG ĐIỂM</p>
+<div class="summary"><div class="boss-card"><h2 id="correctCount">0</h2><p class="muted">Câu đúng</p></div><div class="boss-card"><h2 id="wrongCount">0</h2><p class="muted">Câu chưa đúng</p></div><div class="boss-card"><h2 id="accuracy">0%</h2><p class="muted">Độ chính xác</p></div><div class="boss-card"><h2 id="rank">C</h2><p class="muted">Hạng đấu trường</p></div></div>
+<h3 id="medal">Huy hiệu Nhà hóa học tập sự</h3><p class="muted" id="advice"></p>
+<div class="actions" style="justify-content:center"><button class="primary" onclick="showReview()">XEM LỜI GIẢI</button><button class="secondary" onclick="startGame()">ĐẤU LẠI</button></div>
+</div></section></div>
+
+<div class="modalback" id="modalback" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h2 id="modalTitle">Luật chơi</h2><button class="small" onclick="closeModal()">✕</button></div><div id="modalBody"></div><div class="actions"><button id="modalAction" class="primary" onclick="closeModal()">ĐÓNG</button></div></div></div>
+
+<script>
+const stages=[
+{name:"Vệ binh Cấu tạo",tag:"TRẬN 1 · CẤU TẠO",avatar:"🛡️",flavor:"Canh giữ vị trí các nguyên tố",questions:[
+{level:"Nhận biết",q:"Trong bảng tuần hoàn hiện đại, các nguyên tố được sắp xếp theo chiều tăng dần của:",o:["Nguyên tử khối","Số hiệu nguyên tử Z","Số neutron","Số lớp electron"],a:1,e:"Bảng tuần hoàn hiện đại được sắp xếp theo chiều tăng dần của số hiệu nguyên tử Z, tức điện tích hạt nhân."},
+{level:"Nhận biết",q:"Bảng tuần hoàn hiện nay có bao nhiêu chu kì?",o:["6","7","8","18"],a:1,e:"Bảng tuần hoàn có 7 chu kì. Chu kì là hàng ngang, được đánh số từ 1 đến 7."},
+{level:"Nhận biết",q:"Bảng tuần hoàn hiện đại có bao nhiêu nhóm?",o:["7","8","16","18"],a:3,e:"Theo cách đánh số hiện đại, bảng tuần hoàn có 18 nhóm (18 cột)."},
+{level:"Vận dụng",q:"Nguyên tố Mg có Z = 12, cấu hình electron lớp ngoài cùng là 3s². Mg thuộc vị trí nào?",o:["Chu kì 2, nhóm 2","Chu kì 3, nhóm 2","Chu kì 3, nhóm 12","Chu kì 4, nhóm 2"],a:1,e:"Mg có 3 lớp electron nên thuộc chu kì 3; có 2 electron lớp ngoài cùng nên thuộc nhóm IIA (nhóm 2)."},
+{level:"Vận dụng",q:"Nguyên tố X có cấu hình electron lớp ngoài cùng 3s²3p⁵. X thuộc chu kì và nhóm nào?",o:["Chu kì 3, nhóm 17 (VIIA)","Chu kì 2, nhóm 17 (VIIA)","Chu kì 3, nhóm 15 (VA)","Chu kì 4, nhóm 7"],a:0,e:"Lớp ngoài cùng có n = 3 nên X thuộc chu kì 3. Có 7 electron lớp ngoài cùng nên X thuộc nhóm VIIA (nhóm 17), là chlorine."}
+]},
+{name:"Chúa tể Xu hướng",tag:"TRẬN 2 · XU HƯỚNG",avatar:"🌪️",flavor:"Thử thách quy luật biến đổi tính chất",questions:[
+{level:"Nhận biết",q:"Trong một chu kì, từ trái sang phải, bán kính nguyên tử nhìn chung:",o:["Tăng dần","Giảm dần","Không đổi","Luôn tăng gấp đôi"],a:1,e:"Trong một chu kì, số lớp electron không đổi nhưng điện tích hạt nhân tăng, lực hút electron mạnh hơn nên bán kính nguyên tử nhìn chung giảm."},
+{level:"Nhận biết",q:"Trong một nhóm A, từ trên xuống dưới, bán kính nguyên tử thường:",o:["Giảm dần","Không đổi","Tăng dần","Bằng nhau"],a:2,e:"Đi xuống một nhóm, số lớp electron tăng nên bán kính nguyên tử thường tăng."},
+{level:"Thông hiểu",q:"Trong một chu kì, độ âm điện của các nguyên tố đại diện nhìn chung biến đổi thế nào từ trái sang phải?",o:["Tăng dần","Giảm dần","Không đổi","Không có xu hướng"],a:0,e:"Trong một chu kì, độ âm điện nhìn chung tăng từ trái sang phải do lực hút của hạt nhân với electron liên kết tăng."},
+{level:"Thông hiểu",q:"Trong một nhóm A, đi từ trên xuống dưới, tính kim loại thường:",o:["Giảm dần","Tăng dần","Không đổi","Luôn mất đi"],a:1,e:"Bán kính tăng khi đi xuống nhóm, electron ngoài cùng được giữ kém chặt hơn và dễ nhường hơn, nên tính kim loại tăng."},
+{level:"Vận dụng",q:"Ba nguyên tố Na, Mg, Al cùng thuộc chu kì 3. Nguyên tử nào có bán kính lớn nhất?",o:["Na","Mg","Al","Ba nguyên tử bằng nhau"],a:0,e:"Bán kính nguyên tử giảm dần từ trái sang phải trong một chu kì. Thứ tự Na > Mg > Al, nên Na lớn nhất."}
+]},
+{name:"Rồng Oxide",tag:"TRẬN 3 · HỢP CHẤT",avatar:"🐉",flavor:"Bảo vệ cánh cổng oxide và hydroxide",questions:[
+{level:"Nhận biết",q:"Na₂O thuộc loại oxide nào?",o:["Oxide acid","Oxide base","Oxide lưỡng tính","Oxide trung tính"],a:1,e:"Na₂O là oxide của kim loại kiềm, có tính base; có thể tác dụng với nước tạo NaOH."},
+{level:"Thông hiểu",q:"Chất nào sau đây là oxide lưỡng tính?",o:["SO₃","Na₂O","Al₂O₃","CO₂"],a:2,e:"Al₂O₃ là oxide lưỡng tính, có thể phản ứng với acid và với base thích hợp."},
+{level:"Thông hiểu",q:"SO₃ được xếp vào loại oxide nào?",o:["Oxide base","Oxide acid","Oxide lưỡng tính","Oxide trung tính"],a:1,e:"SO₃ là oxide acid; khi tác dụng với nước tạo H₂SO₄ và có thể phản ứng với base tạo muối."},
+{level:"Vận dụng",q:"Al(OH)₃ có tính chất nào?",o:["Chỉ có tính base","Chỉ có tính acid","Lưỡng tính","Không phản ứng với acid hoặc base"],a:2,e:"Al(OH)₃ là hydroxide lưỡng tính, có thể phản ứng với acid và với base mạnh thích hợp."},
+{level:"Vận dụng cao",q:"Phát biểu nào phù hợp với định luật tuần hoàn hiện đại?",o:["Tính chất nguyên tố biến đổi theo nguyên tử khối tăng dần","Tính chất các nguyên tố và hợp chất của chúng biến đổi tuần hoàn theo chiều tăng điện tích hạt nhân","Các nguyên tố cùng chu kì có tính chất hoàn toàn giống nhau","Tính chất hóa học chỉ phụ thuộc số neutron"],a:1,e:"Định luật tuần hoàn hiện đại nêu rằng tính chất của các nguyên tố và đơn chất, cũng như thành phần và tính chất hợp chất của chúng, biến đổi tuần hoàn theo chiều tăng điện tích hạt nhân nguyên tử."}
+]}
+];
+
+let stageIndex=0,qIndex=0,score=0,hp=100,bossHp=100,streak=0,seconds=25,timer=null,locked=false,paused=false;
+let shieldAvailable=true,shieldArmed=false,history=[],correct=0,wrong=0;
+const MAX_HP=100;
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active")}
+function startGame(){clearInterval(timer);stageIndex=0;qIndex=0;score=0;hp=MAX_HP;bossHp=100;streak=0;history=[];correct=0;wrong=0;paused=false;shieldAvailable=true;shieldArmed=false;showScreen("battle");renderQuestion()}
+function currentQuestion(){return stages[stageIndex].questions[qIndex]}
+function updateHUD(){
+ const done=stageIndex*5+qIndex;
+ document.getElementById("score").textContent=score;document.getElementById("timer").textContent=seconds;
+ document.getElementById("round").textContent=(done+1)+" / 15";document.getElementById("streak").textContent=streak+"×";
+ document.getElementById("progressBar").style.width=(done/15*100)+"%";
+ document.getElementById("playerHpText").textContent=hp+" / "+MAX_HP;document.getElementById("playerHpBar").style.width=Math.max(0,hp)+"%";
+ document.getElementById("bossHpText").textContent=bossHp+" / 100";document.getElementById("bossHpBar").style.width=Math.max(0,bossHp)+"%";
+ document.getElementById("shieldText").textContent=shieldAvailable?(shieldArmed?"Khiên đã kích hoạt — sẵn sàng chặn đòn":"Khiên electron: sẵn sàng"):"Khiên electron: đã sử dụng";
+ const btn=document.getElementById("shieldBtn");btn.disabled=!shieldAvailable||locked;btn.classList.toggle("armed",shieldArmed);
+ btn.textContent=shieldAvailable?(shieldArmed?"🛡 Khiên đang bật":"🛡 Khiên electron · 1 lần/trận"):"🛡 Khiên đã dùng";
+}
+function renderQuestion(){
+ clearInterval(timer);locked=false;paused=false;seconds=25;
+ const stage=stages[stageIndex],q=currentQuestion();
+ document.getElementById("stageTag").textContent=stage.tag;document.getElementById("levelTag").textContent=q.level.toUpperCase();
+ document.getElementById("bossAvatar").textContent=stage.avatar;document.getElementById("bossName").textContent=stage.name.toUpperCase();document.getElementById("bossFlavor").textContent=stage.flavor;
+ document.getElementById("question").textContent=(stageIndex*5+qIndex+1)+". "+q.q;
+ document.getElementById("feedback").className="feedback";document.getElementById("feedback").textContent="";document.getElementById("nextBtn").classList.add("hidden");
+ const box=document.getElementById("answers");box.innerHTML="";
+ q.o.forEach((opt,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+opt;b.onclick=()=>submitAnswer(i,false);box.appendChild(b)});
+ updateHUD();
+ timer=setInterval(()=>{if(locked||paused)return;seconds--;document.getElementById("timer").textContent=seconds;if(seconds<=0)submitAnswer(-1,true)},1000);
+}
+function activateShield(){if(!shieldAvailable||locked)return;shieldArmed=!shieldArmed;updateHUD();const f=document.getElementById("feedback");f.className="feedback show good";f.textContent=shieldArmed?"Khiên electron đã kích hoạt. Nếu câu trả lời tiếp theo sai, khiên sẽ chặn một đòn tấn công.":"Đã tắt khiên. Bạn vẫn có thể kích hoạt lại trong trận này."}
+function submitAnswer(choice,timedOut){
+ if(locked)return;locked=true;clearInterval(timer);const q=currentQuestion(),ok=choice===q.a;let points=0,blocked=false;
+ if(ok){correct++;streak++;bossHp=Math.max(0,bossHp-20);points=100+(seconds>=18?20:seconds>=9?10:0)+(streak%3===0?25:0);score+=points}
+ else{wrong++;streak=0;if(shieldArmed&&shieldAvailable){blocked=true;shieldArmed=false;shieldAvailable=false}else hp=Math.max(0,hp-10)}
+ history.push({stage:stages[stageIndex].name,question:q.q,chosen:choice<0?"Hết giờ":q.o[choice],answer:q.o[q.a],ok,explain:q.e,timedOut});
+ [...document.querySelectorAll(".answer")].forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("correct");if(!ok&&i===choice)b.classList.add("wrong")});
+ const f=document.getElementById("feedback");f.className="feedback show "+(ok?"good":"bad");
+ f.innerHTML=ok?"<b>⚡ ĐÒN ĐÁNH CHÍNH XÁC! +"+points+" ĐIỂM · −20 GIÁP TRÙM</b><br>"+q.e:
+ "<b>"+(timedOut?"⌛ HẾT THỜI GIAN!":"✦ ĐÒN ĐÁNH CHƯA TRÚNG!")+"</b><br>"+(blocked?"Khiên electron đã hấp thụ đòn phản công. Bạn không mất năng lượng.":"Bạn mất 10 năng lượng.")+"<br><b>Đáp án đúng:</b> "+q.o[q.a]+".<br>"+q.e;
+ document.getElementById("nextBtn").classList.remove("hidden");
+ document.getElementById("nextBtn").textContent=(stageIndex===2&&qIndex===4)?"TỔNG KẾT ĐẤU TRƯỜNG →":(qIndex===4?"SANG TRẬN TIẾP →":"LƯỢT TIẾP THEO →");
+ updateHUD();
+ if(hp<=0){document.getElementById("nextBtn").textContent="XEM KẾT QUẢ →";document.getElementById("nextBtn").onclick=finishGame}
+}
+function nextQuestion(){
+ if(!locked)return;if(hp<=0){finishGame();return}
+ if(qIndex<4){qIndex++;renderQuestion();return}
+ if(stageIndex<2){
+  const n=history.slice(stageIndex*5,stageIndex*5+5).filter(x=>x.ok).length,heal=n>=3?20:10;
+  hp=Math.min(MAX_HP,hp+heal);stageIndex++;qIndex=0;bossHp=100;shieldAvailable=true;shieldArmed=false;renderQuestion();
+  const f=document.getElementById("feedback");f.className="feedback show good";f.textContent="Trận đấu kết thúc! Bạn được hồi "+heal+" năng lượng trước khi bước vào trận tiếp theo.";
+ }else finishGame();
+}
+function finishGame(){
+ clearInterval(timer);showScreen("result");const pct=history.length?Math.round(correct/history.length*100):0,rank=pct>=90?"S":pct>=75?"A":pct>=55?"B":"C";
+ document.getElementById("resultIcon").textContent=history.length===15&&hp>0?"🏆":"⚗️";
+ document.getElementById("resultTitle").textContent=history.length===15&&hp>0?"Bạn đã chinh phục Đấu trường Nguyên tố!":"Trận đấu đã kết thúc!";
+ document.getElementById("finalScore").textContent=score;document.getElementById("correctCount").textContent=correct;document.getElementById("wrongCount").textContent=wrong;document.getElementById("accuracy").textContent=pct+"%";document.getElementById("rank").textContent=rank;
+ document.getElementById("medal").textContent=rank==="S"?"💎 Huy hiệu Đại kiện tướng Nguyên tố":rank==="A"?"🥇 Huy hiệu Bậc thầy Hóa học":rank==="B"?"⭐ Huy hiệu Chiến binh Hóa học":"🌱 Huy hiệu Tập sự";
+ document.getElementById("advice").textContent=pct>=90?"Rất xuất sắc! Bạn đã nắm vững Chương 2. Hãy thử giải thích xu hướng tuần hoàn dựa trên cấu hình electron và điện tích hạt nhân.":pct>=65?"Bạn đã có nền tảng tốt. Hãy xem lại các câu sai, đặc biệt phần xu hướng tính chất và oxide/hydroxide.":"Hãy ôn lại Bài 5 về cấu tạo bảng tuần hoàn, Bài 6 về xu hướng biến đổi tính chất, Bài 7 về oxide/hydroxide và Bài 8 về định luật tuần hoàn.";
+}
+function showReview(){
+ let html="<p class='muted'>Đáp án và lời giải của những câu đã chơi.</p>";
+ history.forEach((h,i)=>{html+="<div class='review'><b>"+(i+1)+". "+h.question+"</b><p style='color:"+(h.ok?"#69e6a6":"#ff9db4")+"'>"+(h.ok?"✓ Trả lời đúng":"✗ Trả lời chưa đúng")+"</p><p><b>Bạn chọn:</b> "+h.chosen+"</p><p><b>Đáp án:</b> "+h.answer+"</p><p>"+h.explain+"</p></div>"});
+ document.getElementById("modalTitle").textContent="Nhật ký trận đấu & lời giải";document.getElementById("modalBody").innerHTML=html;
+ document.getElementById("modalAction").textContent="ĐÓNG";document.getElementById("modalAction").onclick=closeModal;document.getElementById("modalback").classList.add("show");
+}
+function openGuide(){
+ document.getElementById("modalTitle").textContent="Luật chơi Đấu trường Nguyên tố";
+ document.getElementById("modalBody").innerHTML="<p><b>Mục tiêu:</b> vượt qua ba thủ lĩnh, mỗi thủ lĩnh có năm câu hỏi.</p><ul><li>Mỗi câu có 25 giây để trả lời.</li><li>Trả lời đúng: gây 20 sát thương lên giáp thủ lĩnh, nhận 100 điểm và có thể nhận điểm thưởng tốc độ/chuỗi đúng.</li><li>Trả lời sai hoặc hết giờ: mất 10 năng lượng.</li><li>Mỗi trận có một lần dùng Khiên electron. Kích hoạt khiên trước câu trả lời để chặn một đòn nếu trả lời sai.</li><li>Sau mỗi trận, người chơi được hồi năng lượng: +20 nếu trả lời đúng ít nhất 3 câu, nếu không thì +10.</li><li>Khi hoàn thành trận cuối hoặc năng lượng về 0, hệ thống tổng kết điểm và lời giải.</li></ul><p><b>Phạm vi học tập:</b> Chương 2 – Bảng tuần hoàn các nguyên tố hóa học và định luật tuần hoàn, Hóa học 10, bộ Kết nối tri thức.</p><p class='muted'>Đây là trò chơi một thiết bị, không có thi đấu nhiều thiết bị hay bảng xếp hạng trực tuyến.</p>";
+ document.getElementById("modalAction").textContent="ĐÃ HIỂU";document.getElementById("modalAction").onclick=closeModal;document.getElementById("modalback").classList.add("show");
+}
+function pauseGame(){
+ if(locked||paused)return;paused=true;clearInterval(timer);document.getElementById("modalTitle").textContent="Tạm dừng trận đấu";
+ document.getElementById("modalBody").innerHTML="<p>Đồng hồ đã tạm dừng. Nhấn Tiếp tục để trở lại trận đấu.</p>";
+ document.getElementById("modalAction").textContent="TIẾP TỤC";document.getElementById("modalAction").onclick=closeModal;document.getElementById("modalback").classList.add("show");
+}
+function closeModal(){
+ document.getElementById("modalback").classList.remove("show");
+ if(paused){paused=false;timer=setInterval(()=>{if(locked||paused)return;seconds--;document.getElementById("timer").textContent=seconds;if(seconds<=0)submitAnswer(-1,true)},1000)}
+ document.getElementById("modalAction").textContent="ĐÓNG";document.getElementById("modalAction").onclick=closeModal;
+}
+</script></body></html>

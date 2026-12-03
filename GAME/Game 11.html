@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Truy tìm kho báu năng lượng – Ôn tập cuối kì II Vật lí 12</title>
+<style>
+:root{--bg1:#dff6ff;--bg2:#ece6ff;--ink:#10284a;--card:#fff;--line:#b6d3f0;--cy:#0891b2;--bl:#2563eb;--pu:#7c3aed;--or:#f97316;--go:#f59e0b;--ok:#16a34a;--bad:#e11d48;--glow:rgba(37,99,235,.25);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#061a33;--bg2:#1a1140;--ink:#e8f3ff;--card:#0f2748;--line:#25507f;--cy:#22d3ee;--bl:#60a5fa;--pu:#a78bfa;--or:#fb923c;--go:#fbbf24;--ok:#4ade80;--bad:#fb7185;--glow:rgba(96,165,250,.3)}}
+:root[data-theme="dark"]{--bg1:#061a33;--bg2:#1a1140;--ink:#e8f3ff;--card:#0f2748;--line:#25507f;--cy:#22d3ee;--bl:#60a5fa;--pu:#a78bfa;--or:#fb923c;--go:#fbbf24;--ok:#4ade80;--bad:#fb7185;--glow:rgba(96,165,250,.3)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+.fl{position:fixed;bottom:-50px;z-index:0;font:700 clamp(16px,3vw,24px) "Segoe UI",sans-serif;color:var(--bl);opacity:.22;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-115vh) rotate(-12deg)}}
+#app{position:relative;z-index:1;min-height:100%;max-width:900px;margin:0 auto;padding:12px 14px 24px;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column}.screen.on{display:flex;animation:pop .45s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.btn{font:inherit;font-weight:800;font-size:clamp(17px,4.4vw,23px);border:0;border-radius:16px;padding:14px 28px;min-height:58px;cursor:pointer;color:#fff;background:linear-gradient(90deg,#0891b2,#2563eb);box-shadow:0 0 20px var(--glow),0 6px 0 #1e3a8a;transition:transform .12s,filter .2s}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:translateY(4px);box-shadow:0 0 10px var(--glow),0 2px 0 #1e3a8a}
+.btn.o{background:linear-gradient(90deg,#f59e0b,#f97316);box-shadow:0 0 20px rgba(249,115,22,.35),0 6px 0 #9a3412}
+.btn.p{background:linear-gradient(90deg,#7c3aed,#2563eb);box-shadow:0 0 20px rgba(124,58,237,.35),0 6px 0 #4c1d95}
+#home{justify-content:center;align-items:center;text-align:center;gap:12px}
+.mag{width:min(70vw,260px);filter:drop-shadow(0 0 14px var(--cy))}
+.fline{fill:none;stroke:var(--cy);stroke-width:3;stroke-dasharray:7 9;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+h1{margin:0;font-size:clamp(28px,8vw,54px);font-weight:900;background:linear-gradient(90deg,var(--cy),var(--pu),var(--or));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-weight:800;font-size:clamp(16px,4vw,22px);margin:0;color:var(--pu)}
+.story{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 18px;max-width:560px;font-weight:600;font-size:clamp(15px,3.6vw,18px)}
+.icons{font-size:30px;letter-spacing:8px}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;font-size:clamp(14px,3.6vw,18px)}
+.snd{font-size:22px;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:50%;width:44px;height:44px}
+.sec{margin-top:14px;background:var(--card);border:2px solid var(--c);border-radius:18px;padding:10px 12px;box-shadow:0 0 14px var(--glow)}
+.sec h3{margin:0 0 8px;font-size:clamp(15px,3.8vw,18px);color:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.cs{font:inherit;font-weight:900;font-size:15px;min-height:58px;border-radius:14px;border:3px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;transition:transform .1s}
+.cs i{font-style:normal;font-size:22px}
+.cs:hover{transform:translateY(-3px);box-shadow:0 0 14px var(--c)}
+.cs.ok{background:rgba(245,158,11,.25);border-color:var(--go);box-shadow:0 0 16px var(--go)}
+.cs.no{background:rgba(225,29,72,.14);border-color:var(--bad);opacity:.85}
+.legend{font-size:14px;font-weight:700;text-align:center;margin-top:10px}
+.qcard{background:var(--card);border:2px solid var(--bl);border-radius:20px;padding:14px 18px;margin-top:12px;box-shadow:0 0 20px var(--glow)}
+.tag{display:inline-block;background:linear-gradient(90deg,#0891b2,#7c3aed);color:#fff;border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px}
+.q{font-size:clamp(18px,4.5vw,24px);font-weight:800;line-height:1.4;margin:8px 0 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:620px){.opts{grid-template-columns:1fr}}
+.opt{font:inherit;font-weight:700;font-size:clamp(16px,4vw,20px);text-align:left;display:flex;gap:10px;align-items:center;min-height:64px;padding:8px 12px;border-radius:16px;border:3px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 0 12px var(--c);transition:transform .1s,filter .2s}
+.opt b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:17px}
+.opt:nth-child(1){--c:#0891b2}.opt:nth-child(2){--c:#7c3aed}.opt:nth-child(3){--c:#f97316}.opt:nth-child(4){--c:#2563eb}
+.opt:hover{filter:brightness(1.1)}.opt:active{transform:scale(.97)}
+.opt.ok{background:rgba(34,197,94,.25);border-color:var(--ok);box-shadow:0 0 26px var(--ok)}
+.opt.bad{background:rgba(225,29,72,.18);border-color:var(--bad);animation:gl .4s}
+.opt.dim{opacity:.5}.off{pointer-events:none}
+@keyframes gl{25%{transform:translateX(-8px)}60%{transform:translateX(8px)}}
+.st{display:grid;grid-template-columns:34px 1fr auto auto;gap:8px;align-items:center;padding:8px;border:2px solid var(--line);border-radius:14px;margin-top:8px}
+@media(max-width:620px){.st{grid-template-columns:34px 1fr}.st .tfb:nth-of-type(1){grid-column:2}}
+.sl{width:34px;height:34px;border-radius:50%;background:var(--pu);color:#fff;font-weight:900;display:grid;place-items:center}
+.stx{font-weight:700;font-size:clamp(15px,3.8vw,19px)}
+.tfb{font:inherit;font-weight:800;font-size:17px;min-width:84px;min-height:48px;border-radius:12px;border:3px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tfb.sel{background:var(--bl);border-color:var(--bl);color:#fff}
+.st.ok{border-color:var(--ok);background:rgba(34,197,94,.15)}.st.no{border-color:var(--bad);background:rgba(225,29,72,.12)}
+.ans{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.ans input{font:inherit;font-size:24px;font-weight:800;width:170px;min-height:58px;border-radius:14px;border:3px solid var(--bl);background:var(--card);color:var(--ink);padding:0 14px}
+.toast{text-align:center;font-weight:800;font-size:clamp(17px,4.4vw,22px);min-height:28px;margin-top:8px}
+.acts{display:none;justify-content:center;margin-top:10px}.acts.on{display:flex;animation:pop .3s}
+sup,sub{font-size:.65em;line-height:0}
+.nu{display:inline-flex;flex-direction:column;font-size:.62em;line-height:1.05;vertical-align:middle;text-align:right;margin-right:1px}.nu i{font-style:normal}
+#end{justify-content:center;align-items:center;text-align:center;gap:12px}
+.medal{font-size:clamp(80px,22vw,130px);animation:fl2 2s ease-in-out infinite}
+@keyframes fl2{50%{transform:translateY(-12px)}}
+.score{font-size:clamp(26px,7vw,42px);font-weight:900}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.conf{position:fixed;top:-40px;font-size:26px;z-index:5;animation:cf linear forwards;pointer-events:none}
+@keyframes cf{to{transform:translateY(110vh) rotate(360deg)}}
+</style></head>
+<body>
+<script>["B","F = BIl sinα","E = mc²","α β γ","λ","e = −ΔΦ/Δt","H = λN","N₀·2^(−t/T)"].forEach((t,i)=>{const s=document.createElement('span');s.className='fl';s.textContent=t;s.style.left=(3+i*12)+'%';s.style.animationDuration=(13+Math.random()*10)+'s';s.style.animationDelay=(-Math.random()*14)+'s';document.body.appendChild(s)})</script>
+<div id="app">
+<section id="home" class="screen on">
+<svg class="mag" viewBox="0 0 200 130" aria-hidden="true"><rect x="52" y="52" width="48" height="26" rx="4" fill="#2563eb"/><rect x="100" y="52" width="48" height="26" rx="4" fill="#e11d48"/><text x="76" y="71" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">S</text><text x="124" y="71" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">N</text><path class="fline" d="M148 65 C196 8,4 8,52 65"/><path class="fline" d="M148 65 C196 122,4 122,52 65"/></svg>
+<h1>TRUY TÌM KHO BÁU NĂNG LƯỢNG</h1>
+<p class="sub">Phòng thí nghiệm ảo · Ôn tập cuối kì II · Vật lí 12</p>
+<div class="story">🗺️ Mỗi rương trên bản đồ giấu một câu hỏi. Trả lời đúng để mở rương và gom vàng!</div>
+<div class="icons">🧲⚡💡🔋☢️🧭</div>
+<button class="btn o" id="play">🏴‍☠️ KHỞI HÀNH</button>
+</section>
+<section id="map" class="screen">
+<div class="top"><span class="chip" id="co"></span><span class="chip" id="pg"></span><button class="snd" id="snd" aria-label="Âm thanh">🔊</button></div>
+<div id="secs"></div>
+<div class="legend">🧰 chưa mở · 💰 đã mở · 🔒 trả lời sai</div>
+<div class="row" style="margin-top:14px"><button class="btn p" id="fin">🏁 Mở kho báu lớn</button></div>
+</section>
+<section id="qs" class="screen">
+<div class="top"><span class="chip" id="qn"></span><span class="chip" id="qc"></span></div>
+<div class="qcard"><span class="tag" id="tag"></span><p class="q" id="q"></p><div id="body"></div></div>
+<div class="toast" id="toast"></div>
+<div class="acts" id="ck"><button class="btn o" id="check">🔍 Kiểm tra</button></div>
+<div class="acts" id="bk"><button class="btn" id="back">🗺️ Về bản đồ</button></div>
+</section>
+<section id="end" class="screen">
+<div class="medal" id="medal"></div><div class="score" id="fs"></div><p id="msg" style="font-weight:700;font-size:20px;margin:0"></p>
+<div class="row"><button class="btn" id="again">🔁 Chơi lại</button><button class="btn o" id="redo">📝 Mở lại rương sai</button></div>
+</section>
+</div>
+<script>
+// mc:[đề,[A,B,C,D],đúng] · tf:[đề,[a,b,c,d],[1/0]] · sa:[đề,đáp án]
+const M=[
+["Từ trường là gì?",["Là môi trường truyền âm thanh","Là trường lực gây ra bởi dòng điện hoặc nam châm","Là lực hút giữa các vật có khối lượng","Là môi trường truyền ánh sáng"],1],
+["Biểu hiện cụ thể của từ trường là gì?",["Làm vật phát sáng","Gây ra lực điện","Gây ra lực từ tác dụng lên dòng điện hoặc nam châm đặt trong nó","Làm thay đổi nhiệt độ của vật"],2],
+["Từ trường tồn tại xung quanh đối tượng nào sau đây?",["Chỉ xung quanh các vật đứng yên","Chỉ xung quanh dòng điện","Chỉ xung quanh nam châm","Xung quanh dòng điện hoặc nam châm"],3],
+["Cảm ứng từ B là đại lượng đặc trưng cho:",["Điện trường","Độ mạnh yếu của từ trường","Khối lượng của vật","Nhiệt độ của môi trường"],1],
+["Đơn vị của cảm ứng từ trong hệ SI là gì?",["Ampe (A)","Vôn (V)","Tesla (T)","Jun (J)"],2],
+["Kí hiệu của cảm ứng từ là gì?",["E","F","B","I"],2],
+["Độ lớn của lực từ tác dụng lên đoạn dây dẫn mang dòng điện được xác định bởi công thức nào?",["F = BIl sinα","F = BIl cosα","F = BI","F = BIl tanα"],0],
+["Trong công thức tính lực từ F = BIl sinα, góc α là góc giữa:",["Dòng điện và lực từ","Dòng điện và cảm ứng từ","Lực từ và cảm ứng từ","Dòng điện và chiều dài dây"],1],
+["Hướng của lực từ tác dụng lên dây dẫn mang dòng điện được xác định bằng quy tắc nào?",["Quy tắc nắm tay phải","Quy tắc bàn tay trái","Quy tắc vặn nút chai","Quy tắc bàn tay phải"],1],
+["Một đoạn dây dẫn thẳng dài 5 cm đặt trong từ trường đều và vuông góc với véctơ cảm ứng từ. Khi dòng điện qua dây có cường độ 0,75 A thì lực từ tác dụng lên đoạn dây có độ lớn 3.10^{-3} N. Cảm ứng từ của từ trường có độ lớn",["0,08 T.","0,06 T.","0,05 T.","0,1 T."],0],
+["Một đoạn dây dẫn thẳng MN dài 6 cm có dòng điện 5 A đặt trong từ trường đều có cảm ứng từ B = 0,5 T. Lực từ tác dụng lên đoạn dây có độ lớn 7,5.10^{-2} N. Góc hợp bởi dây MN và đường cảm ứng từ là",["30°.","45°.","60°.","90°."],0],
+["Điện áp hiệu dụng có giá trị như thế nào so với điện áp cực đại?",["U = 2U₀","U = U₀","U = U₀/√2","U = √2·U₀"],2],
+["Một dòng điện xoay chiều có tần số 50 Hz. Chu kì của nó là bao nhiêu?",["0,5 s","0,02 s","50 s","100 s"],1],
+["Trong máy phát điện xoay chiều, dòng điện được tạo ra do nguyên nhân nào sau đây?",["Cuộn dây đứng yên trong từ trường không đổi","Cuộn dây quay trong từ trường làm từ thông biến thiên","Từ trường không thay đổi theo thời gian","Có nguồn điện một chiều cung cấp"],1],
+["Nguyên lí hoạt động của máy biến áp dựa trên hiện tượng nào?",["Hiện tượng tỏa nhiệt của dòng điện","Hiện tượng cảm ứng điện từ","Hiện tượng nhiễm điện do cọ xát","Hiện tượng phóng điện"],1],
+["Một cuộn dây có 200 vòng, từ thông qua mỗi vòng dây giảm đều từ 0,05 Wb xuống 0 trong 0,1 s. Suất điện động cảm ứng xuất hiện trong cuộn dây có độ lớn là bao nhiêu?",["10 V","50 V","100 V","200 V"],2],
+["Một thanh nam châm được đưa lại gần một vòng dây kín. Theo định luật Lenz, dòng điện cảm ứng trong vòng dây sẽ có chiều như thế nào?",["Tạo ra từ trường cùng chiều với từ trường của nam châm","Không có dòng điện cảm ứng","Tạo ra từ trường chống lại sự tăng từ thông qua vòng dây","Tạo ra từ trường cùng chiều chuyển động của nam châm"],2],
+["Một khung dây đặt trong từ trường đều. Khi diện tích khung dây giảm dần thì dòng điện cảm ứng xuất hiện có tác dụng gì?",["Làm tăng thêm sự giảm từ thông","Chống lại sự giảm từ thông qua khung dây","Không ảnh hưởng đến từ thông","Làm từ thông giảm nhanh hơn"],1],
+["Nguyên tử được cấu tạo từ những hạt cơ bản nào?",["Proton, electron, ion","Proton, neutron, electron","Neutron, electron, phân tử","Proton, nguyên tử, electron"],1],
+["Hạt nào mang điện tích dương trong nguyên tử?",["Electron","Neutron","Proton","Nguyên tử"],2],
+["Electron trong nguyên tử chuyển động ở đâu?",["Trong hạt nhân","Xung quanh hạt nhân","Trong neutron","Trong proton"],1],
+["Hạt nào trong nguyên tử không mang điện?",["Proton","Electron","Neutron","Ion"],2],
+["Kí hiệu hạt nhân {23|11}Na cho biết điều gì?",["Có 23 proton và 11 neutron","Có 11 proton và 12 neutron","Có 23 electron và 11 neutron","Có 11 proton và 23 electron"],1],
+["Trong kí hiệu hạt nhân {A|Z}X, đại lượng A biểu thị gì?",["Số proton","Số electron","Số nucleon","Số neutron"],2],
+["Một nguyên tử có số proton là 8 và số neutron là 8. Kí hiệu hạt nhân đúng là gì?",["{8|8}X","{16|8}X","{8|16}X","{16|16}X"],1],
+["Trong kí hiệu {40|20}Ca, số neutron của nguyên tử là bao nhiêu?",["20","40","60","10"],0],
+["Trong thí nghiệm tán xạ hạt α của Rutherford, hiện tượng nào chứng tỏ nguyên tử có cấu trúc rỗng?",["Tất cả hạt α đều bị bật ngược lại","Phần lớn hạt α xuyên thẳng qua lá vàng","Tất cả hạt α bị lệch nhiều","Không có hạt α nào đi qua"],1],
+["Một số rất ít hạt α bị lệch góc lớn hoặc bật ngược lại chứng tỏ điều gì?",["Nguyên tử là khối đặc đồng nhất","Điện tích dương phân bố đều trong nguyên tử","Tồn tại hạt nhân nhỏ, đặc, mang điện tích dương","Electron có khối lượng rất lớn"],2],
+["Từ kết quả thí nghiệm, kích thước của hạt nhân nguyên tử so với nguyên tử là:",["Gần bằng nhau","Nhỏ hơn rất nhiều","Lớn hơn nguyên tử","Bằng một nửa nguyên tử"],1],
+["Trong hệ thức E = mc² của Einstein, đại lượng c có ý nghĩa là gì?",["Vận tốc của vật","Tốc độ ánh sáng trong chân không","Gia tốc của vật","Hằng số hấp dẫn"],1],
+["Theo hệ thức E = mc², nhận xét nào sau đây đúng?",["Năng lượng tỉ lệ nghịch với khối lượng","Khối lượng càng lớn thì năng lượng tương ứng càng nhỏ","Năng lượng tỉ lệ thuận với khối lượng","Khối lượng và năng lượng không liên quan"],2],
+["Hạt nhân có năng lượng liên kết riêng càng lớn thì:",["Càng kém bền vững","Độ bền vững không thay đổi","Càng bền vững","Dễ bị phân rã hơn"],2],
+["Trong các hạt nhân sau, hạt nhân nào bền vững hơn?",["Năng lượng liên kết riêng 6 MeV/nuclon","Năng lượng liên kết riêng 7 MeV/nuclon","Năng lượng liên kết riêng 8 MeV/nuclon","Năng lượng liên kết riêng 5 MeV/nuclon"],2],
+["Phát biểu nào sau đây đúng về phân hạch hạt nhân?",["Là quá trình hai hạt nhân nhẹ hợp lại thành hạt nhân nặng hơn","Là quá trình một hạt nhân nặng vỡ thành các hạt nhân nhẹ hơn","Không kèm theo sự tỏa năng lượng","Chỉ xảy ra ở nhiệt độ rất cao"],1],
+["Phát biểu nào sau đây đúng về phản ứng nhiệt hạch?",["Là quá trình một hạt nhân nặng bị vỡ ra","Xảy ra dễ dàng ở điều kiện thường","Là quá trình các hạt nhân nhẹ hợp lại thành hạt nhân nặng hơn","Không tỏa năng lượng"],2],
+["Trong các ứng dụng sau, đâu là vai trò quan trọng của năng lượng hạt nhân trong đời sống?",["Chỉ dùng để sản xuất vũ khí","Dùng trong phát điện, giúp cung cấp năng lượng lớn và ổn định","Không có ứng dụng thực tế","Chỉ dùng trong nghiên cứu lý thuyết"],1],
+["Việc sử dụng công nghệ hạt nhân trong y học (xạ trị, chẩn đoán) cho thấy điều gì?",["Công nghiệp hạt nhân chỉ gây hại cho con người","Không có giá trị trong đời sống","Có vai trò quan trọng trong chẩn đoán và điều trị bệnh","Chỉ dùng trong công nghiệp nặng"],2],
+["Biết H = λN. Khi số hạt nhân còn lại giảm đi một nửa thì độ phóng xạ:",["Tăng gấp đôi","Không đổi","Giảm đi một nửa","Giảm bốn lần"],2],
+["Chu kì bán rã của một chất phóng xạ là:",["Thời gian để tất cả các hạt nhân bị phân rã","Thời gian để số hạt nhân giảm đi một nửa","Thời gian để khối lượng tăng gấp đôi","Thời gian để chất ngừng phóng xạ"],1],
+["Khi thấy biển báo phóng xạ, hành động nào sau đây là đúng?",["Tự do vào khu vực đó","Lại gần để quan sát rõ hơn","Tuân thủ hướng dẫn an toàn và tránh xa khu vực nguy hiểm","Chụp ảnh và tiếp cận gần"],2],
+["Nguyên tắc an toàn phóng xạ cơ bản là:",["Tăng thời gian tiếp xúc với nguồn phóng xạ","Giảm khoảng cách với nguồn phóng xạ","Che chắn, giảm thời gian tiếp xúc và tăng khoảng cách","Không cần biện pháp bảo vệ"],2],
+["Để đảm bảo an toàn khi làm việc với nguồn phóng xạ, cần:",["Không cần trang bị bảo hộ","Làm việc tùy ý","Tuân thủ nghiêm ngặt quy tắc an toàn phóng xạ","Chỉ cần tránh ánh sáng mạnh"],2],
+["Phát biểu nào sau đây đúng khi so sánh các tia phóng xạ α, β, γ?",["Tia α có khả năng đâm xuyên mạnh nhất","Tia β không bị lệch trong điện trường","Tia γ không mang điện và có khả năng đâm xuyên lớn nhất","Tia α không bị lệch trong từ trường"],2]];
+const T=[
+["Xét các phát biểu về hiện tượng cảm ứng điện từ. Chọn Đúng hoặc Sai cho mỗi ý.",["Dòng điện cảm ứng xuất hiện khi từ thông qua mạch biến thiên.","Máy biến áp hoạt động dựa trên hiện tượng cảm ứng điện từ.","Khi từ thông qua mạch không đổi theo thời gian thì vẫn có dòng điện cảm ứng.","Tăng tốc độ biến thiên từ thông sẽ làm tăng độ lớn suất điện động cảm ứng."],[1,1,0,1]],
+["Xét các phát biểu sau, cho biết phát biểu nào đúng, phát biểu nào sai.",["Khi đưa một khung dây dẫn vào trong từ trường biến thiên thì có thể xuất hiện dòng điện cảm ứng.","Khi từ thông qua khung dây tăng hoặc giảm theo thời gian thì xuất hiện suất điện động cảm ứng.","Dòng điện cảm ứng luôn có chiều không đổi, không phụ thuộc vào sự biến thiên của từ thông.","Hiện tượng cảm ứng điện từ là nguyên lí hoạt động của máy phát điện."],[1,1,0,1]],
+["Xét các phát biểu về kí hiệu hạt nhân và thí nghiệm tán xạ hạt α của Rutherford.",["Kí hiệu hạt nhân có dạng {A|Z}X, trong đó Z là số proton và cũng là số electron của nguyên tử trung hòa.","Số neutron trong hạt nhân được xác định bằng A − Z.","Nếu hầu hết các hạt α đi lệch rất ít, chỉ một số rất ít bị bật ngược lại thì có thể kết luận hạt nhân có kích thước rất nhỏ so với nguyên tử.","Các hạt α bị lệch quỹ đạo là do lực hút hấp dẫn giữa hạt α và hạt nhân nguyên tử."],[1,1,1,0]],
+["Xét các phát biểu về phân hạch hạt nhân và phản ứng nhiệt hạch.",["Phân hạch có thể xảy ra dây chuyền và được ứng dụng trong lò phản ứng hạt nhân.","Tổng hợp hạt nhân không cần điều kiện nhiệt độ cao để xảy ra.","Cả phân hạch và nhiệt hạch đều có thể giải phóng năng lượng rất lớn.","Phân hạch hạt nhân chỉ xảy ra với các hạt nhân nhẹ."],[1,0,1,0]],
+["Xét các phát biểu về ứng dụng của phóng xạ trong y học.",["Trong xạ trị, tia phóng xạ được sử dụng để tiêu diệt hoặc làm giảm sự phát triển của tế bào ung thư.","Tia phóng xạ dùng trong y học hoàn toàn không gây tác dụng phụ cho cơ thể.","Kĩ thuật chụp cắt lớp (CT, PET) sử dụng bức xạ để hỗ trợ chẩn đoán bệnh.","Việc sử dụng chất phóng xạ trong y học luôn phải tuân thủ nghiêm ngặt các quy tắc an toàn bức xạ."],[1,0,1,1]]];
+const S=[
+["Một đoạn dây dẫn thẳng dài L đặt trong từ trường đều có B = 0,4 T. Dòng điện qua dây có I = 0,6 A. Góc giữa dây dẫn và đường sức từ là 30°. Lực từ tác dụng lên đoạn dây có độ lớn F = 0,036 N. Tính chiều dài đoạn dây (cm, làm tròn đến hàng đơn vị).",30,"cm"],
+["Coi hạt nhân như quả cầu bán kính R = 1,2.10^{-15}·A^{1/3} (m), A là số khối. Bán kính hạt nhân {16|8}O bằng x.10^{-15} m. Tìm x (làm tròn đến hàng đơn vị).",3,""],
+["Hạt nhân {210|84}Po phóng xạ α với chu kì bán rã T, ban đầu tinh khiết. Tại t = 3T, khối lượng Po đã phân rã là 14 gam. Khối lượng Po còn lại chưa phân rã là bao nhiêu gam? (làm tròn đến hàng đơn vị)",2,"g"],
+["Gọi τ là khoảng thời gian để số hạt nhân của một đồng vị phóng xạ giảm đi bốn lần. Sau thời gian 2τ, số hạt nhân còn lại bằng bao nhiêu phần trăm số hạt nhân ban đầu? (làm tròn đến số thập phân thứ hai)",6.25,"%"],
+["Chu kì bán rã của pôlôni {210|84}Po là 138 ngày, N_{A} = 6,02.10^{23} mol^{-1}. Độ phóng xạ của 42 mg pôlôni là x.10^{12} Bq. Xác định x (làm tròn đến hàng đơn vị).",7,""],
+["Một mẫu chất phóng xạ, sau thời gian t_{1} còn 80% hạt nhân chưa phân rã. Đến thời điểm t_{2} = t_{1} + 60 (s) số hạt nhân chưa phân rã chỉ còn 2,5%. Chu kì bán rã của đồng vị đó là bao nhiêu giây? (làm tròn 0 chữ số thập phân)",12,"s"]];
+const ALL=[...M.map(x=>['mc',...x]),...T.map(x=>['tf',...x]),...S.map(x=>['sa',...x])];
+const SEC=[["🧲 Dạng 1 · Nhiều lựa chọn",0,43,"var(--bl)"],["✅ Dạng 2 · Đúng – Sai",43,5,"var(--pu)"],["🧮 Dạng 3 · Trả lời ngắn",48,6,"var(--or)"]];
+const $=id=>document.getElementById(id);
+const fm=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\{(\w+)\|(\w+)\}/g,'<span class="nu"><i>$1</i><i>$2</i></span>').replace(/\^\{([^}]+)\}/g,'<sup>$1</sup>').replace(/_\{([^}]+)\}/g,'<sub>$1</sub>');
+const put=(e,s)=>e.innerHTML=fm(s);
+function tag(i){if(i>=48)return'🧮 Trả lời ngắn';if(i>=43)return'✅ Đúng – Sai';return i<3?'🧲 Từ trường':i<11?'🧭 Cảm ứng từ & lực từ':i<13?'🔌 Dòng điện xoay chiều':i<18?'🔄 Cảm ứng điện từ':i<26?'⚛️ Cấu trúc hạt nhân':i<29?'🔬 Thí nghiệm Rutherford':i<37?'⚡ Năng lượng hạt nhân':'☢️ Phóng xạ'}
+let st=[],coins=0,streak=0,cur,locked,sel,snd=true,AC;
+function tone(f,d,t,delay){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+(delay||0);o.type=t||'sine';o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(.16,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const sOK=()=>{tone(988,.1,'square');tone(1319,.3,'square',.1)},sBAD=()=>{tone(200,.35,'sawtooth')},sWIN=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',i*.15));
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function drawMap(){$('secs').innerHTML='';SEC.forEach(([n,a,c,col])=>{const d=document.createElement('div');d.className='sec';d.style.setProperty('--c',col);d.innerHTML='<h3>'+n+'</h3><div class="grid"></div>';for(let k=0;k<c;k++){const i=a+k,b=document.createElement('button');b.className='cs'+(st[i]===1?' ok':st[i]===0?' no':'');b.innerHTML='<i>'+(st[i]===1?'💰':st[i]===0?'🔒':'🧰')+'</i>'+(k+1);b.onclick=()=>openQ(i);d.querySelector('.grid').appendChild(b)}$('secs').appendChild(d)});
+const dn=st.filter(x=>x!==undefined).length;$('co').textContent='💰 '+coins;$('pg').textContent='Đã mở '+dn+'/'+ALL.length}
+function openQ(i){if(st[i]!==undefined)return;cur=i;locked=false;sel=[];const d=ALL[i],b=$('body');
+$('qn').textContent='Rương '+(d[0]=='mc'?i+1:d[0]=='tf'?i-42:i-47)+' · '+(d[0]=='mc'?'Dạng 1':d[0]=='tf'?'Dạng 2':'Dạng 3');$('qc').textContent='💰 '+coins;
+$('tag').textContent=tag(i);put($('q'),d[1]);$('toast').textContent='';['ck','bk'].forEach(x=>$(x).classList.remove('on'));b.innerHTML='';
+if(d[0]=='mc'){const g=document.createElement('div');g.className='opts';[0,1,2,3].sort(()=>Math.random()-.5).forEach((k,j)=>{const o=document.createElement('button');o.className='opt';o.innerHTML='<b>'+'ABCD'[j]+'</b><span></span>';put(o.lastChild,d[2][k]);o.dataset.c=k===d[3]?1:0;o.onclick=()=>pickMC(o,k===d[3]);g.appendChild(o)});b.appendChild(g)}
+else if(d[0]=='tf')d[2].forEach((s,k)=>{const r=document.createElement('div');r.className='st';r.innerHTML='<span class="sl">'+'abcd'[k]+'</span><span class="stx"></span><button class="tfb" data-v="1">Đúng</button><button class="tfb" data-v="0">Sai</button>';put(r.querySelector('.stx'),s);r.querySelectorAll('.tfb').forEach(x=>x.onclick=()=>{if(locked)return;sel[k]=+x.dataset.v;r.querySelectorAll('.tfb').forEach(y=>y.classList.toggle('sel',y===x));tone(520,.05,'triangle');if([0,1,2,3].every(m=>sel[m]!==undefined))$('ck').classList.add('on')});b.appendChild(r)});
+else{b.innerHTML='<div class="ans"><input id="in" inputmode="decimal" placeholder="Đáp số" autocomplete="off"><b>'+(d[3]||'')+'</b></div>';$('ck').classList.add('on');$('in').addEventListener('keydown',e=>{if(e.key=='Enter')$('check').click()})}
+show('qs')}
+function done(ok,msg){st[cur]=ok?1:0;if(ok){coins+=10+Math.min(streak,5)*2;streak++;sOK()}else{streak=0;sBAD()}$('qc').textContent='💰 '+coins;$('toast').textContent=msg;$('ck').classList.remove('on');$('bk').classList.add('on')}
+function pickMC(b,ok){if(locked)return;locked=true;document.querySelectorAll('.opt').forEach(o=>{o.classList.add('off');if(o.dataset.c==1)o.classList.add('ok');else if(o!==b)o.classList.add('dim')});if(!ok)b.classList.add('bad');done(ok,ok?'Rương mở! Vàng lấp lánh 💰✨':'Rương vẫn khóa chặt 🔒 – đáp án đúng đã sáng xanh')}
+$('check').onclick=()=>{if(locked)return;const d=ALL[cur];
+if(d[0]=='tf'){locked=true;let c=0;document.querySelectorAll('.st').forEach((r,k)=>{const ok=sel[k]===d[3][k];if(ok)c++;r.classList.add(ok?'ok':'no');r.querySelectorAll('.tfb').forEach(x=>{x.classList.add('off');x.classList.toggle('sel',+x.dataset.v===d[3][k])})});done(c>=3,'Đúng '+c+'/4 ý. '+(c>=3?'Rương mở! 💰':'Cần từ 3 ý trở lên 🔒'))}
+else{const v=parseFloat(($('in').value||'').replace(',','.'));if(isNaN(v))return;locked=true;$('in').disabled=true;const ok=Math.abs(v-d[2])<.005;done(ok,ok?'Chính xác! Rương mở 💰✨':'Chưa đúng 🔒 – đáp số: '+String(d[2]).replace('.',','))}};
+$('back').onclick=()=>{drawMap();st.filter(x=>x!==undefined).length==ALL.length?end():show('map')};
+$('fin').onclick=end;
+function end(){const c=st.filter(x=>x===1).length,w=st.filter(x=>x===0).length,p=c/ALL.length;
+$('medal').textContent=p>=.9?'👑':p>=.7?'🏆':p>=.5?'💰':'🧭';$('fs').textContent=c+'/'+ALL.length+' rương mở · '+coins+' vàng';
+$('msg').textContent=p>=.9?'Kho báu lớn thuộc về bạn! Nhà vật lí xuất sắc ⚡':p>=.7?'Thuyền trưởng giỏi! Ôn thêm vài rương nữa nhé 🧲':p>=.5?'Đã có kho báu, còn nhiều rương chờ bạn 🔦':'Hãy tiếp tục khám phá bản đồ nhé 🧭';
+$('redo').style.display=w?'':'none';show('end');sWIN();
+for(let i=0;i<(p>=.5?30:8);i++){const e=document.createElement('span');e.className='conf';e.textContent=['💰','✨','⚡','🧲'][i%4];e.style.left=Math.random()*100+'vw';e.style.animationDuration=(2+Math.random()*2.5)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),5000)}}
+function reset(){st=[];coins=0;streak=0;drawMap();show('map')}
+$('play').onclick=$('again').onclick=reset;
+$('redo').onclick=()=>{st=st.map(x=>x===1?1:undefined);drawMap();show('map')};
+$('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'🔊':'🔇'};
+</script></body></html>

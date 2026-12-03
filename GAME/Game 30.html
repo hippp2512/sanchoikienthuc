@@ -1,0 +1,1055 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Đại chiến Trùm Esteron</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Bố cục: một sân khấu "phòng thí nghiệm" trên nền vở ô ly; bên trái là Trùm và bảng điểm, bên phải là thẻ câu hỏi lớn, dễ đọc khi trình chiếu. */
+:root{
+  --bg:#e9f0f9; --grid:#d5e0f0; --surface:#ffffff; --ink:#0d1b3e; --muted:#4d5c79;
+  --primary:#3a37d1; --primary-ink:#ffffff; --primary-soft:#e7e6fb;
+  --accent:#ff7a1a; --accent-soft:#ffe9d6;
+  --ok:#0e7f45; --ok-bg:#dcf5e7; --bad:#c42b38; --bad-bg:#fde3e5; --gold:#f5b800;
+  --line:#b9c8de;
+  --display:'Baloo 2','Be Vietnam Pro',system-ui,'Segoe UI',Roboto,sans-serif;
+  --body:'Be Vietnam Pro',system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background-color:var(--bg); color:var(--ink);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+  font-family:var(--body); font-size:clamp(15px,.5vw + 13px,19px); line-height:1.55;
+  padding-block:18px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  min-height:100vh;
+}
+.app{max-width:1200px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+sub{font-size:.72em;line-height:0}
+.screen{animation:enter .35s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* nút */
+.btn{
+  font-family:var(--display);font-weight:800;font-size:1.1rem;letter-spacing:.01em;
+  padding:.6em 1.3em;border-radius:14px;border:3px solid var(--ink);background:var(--surface);color:var(--ink);
+  box-shadow:0 5px 0 var(--ink);cursor:pointer;transition:transform .12s,box-shadow .12s,background .12s;
+  display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:48px;
+}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:0 2px 0 var(--ink)}
+.btn.primary{background:var(--primary);color:var(--primary-ink)}
+.btn.hot{background:var(--accent);color:var(--ink)}
+.btn.small{font-size:.95rem;min-height:40px;padding:.35em .9em;box-shadow:0 4px 0 var(--ink)}
+.btn.big{font-size:1.5rem;padding:.55em 1.7em}
+:focus-visible{outline:4px solid var(--primary);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* thẻ */
+.card{background:var(--surface);border:3px solid var(--ink);border-radius:22px;padding:clamp(14px,2.2vw,26px);box-shadow:0 7px 0 rgba(13,27,62,.18)}
+.chip{display:inline-flex;align-items:center;gap:.4em;padding:.15em .75em;border:2px solid var(--ink);border-radius:999px;background:var(--surface);font-weight:600;font-size:.82rem;white-space:nowrap}
+.chip.lv{background:var(--primary-soft)}
+.chip.sub{background:var(--accent-soft)}
+.eyebrow{font-weight:700;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* màn hình khởi động */
+.start{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(16px,3vw,40px);align-items:center;min-height:min(78vh,640px)}
+.start h1{font-size:clamp(2.6rem,7vw,5.2rem);font-weight:800;margin:14px 0 10px}
+.start h1 em{font-style:normal;color:var(--accent);-webkit-text-stroke:0}
+.start .lead{font-size:1.15rem;color:var(--muted);max-width:34em;margin-bottom:22px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.stage{display:grid;place-items:center;background:var(--surface);border:3px solid var(--ink);border-radius:28px;padding:18px;box-shadow:0 8px 0 rgba(13,27,62,.18);position:relative;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:auto -20% -30% -20%;height:55%;background:var(--primary-soft);border-radius:50%}
+.stage svg{position:relative;width:min(100%,340px);height:auto}
+
+/* trùm */
+.boss svg{animation:bob 3.2s ease-in-out infinite;transform-origin:50% 90%}
+.boss .eyes-x{display:none}
+.boss.dead .eyes-x{display:block}
+.boss.dead .eyes-n,.boss.dead .brows{display:none}
+.boss.dead svg{animation:none;transform:rotate(14deg) translateY(10px);filter:grayscale(.55)}
+.boss.hurt svg{animation:hit .55s ease both}
+.boss.taunt svg{animation:taunt .7s ease both}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-1.5deg)}}
+@keyframes hit{0%{transform:translateX(0)}15%{transform:translateX(-14px) rotate(-5deg);filter:brightness(1.5) saturate(.5)}35%{transform:translateX(12px) rotate(4deg)}60%{transform:translateX(-7px)}100%{transform:none;filter:none}}
+@keyframes taunt{30%{transform:scale(1.07) rotate(2deg)}60%{transform:scale(1.03) rotate(-2deg)}}
+
+/* hướng dẫn */
+.guide{display:grid;gap:16px}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.guide h3{font-size:1.4rem;margin-bottom:8px}
+.guide ul{margin:0;padding-left:1.15em;display:grid;gap:5px}
+.guide li::marker{color:var(--primary)}
+.note{border:2px dashed var(--ink);border-radius:14px;padding:10px 14px;background:var(--accent-soft);font-size:.92rem}
+.table{width:100%;border-collapse:collapse;font-size:.95rem}
+.table th,.table td{padding:6px 8px;border-bottom:2px solid var(--line);text-align:left}
+.table th{font-family:var(--display);font-size:1rem}
+.scroll-x{overflow-x:auto}
+
+/* chọn cấp độ */
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
+.head h2{font-size:clamp(1.8rem,4vw,2.8rem)}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-bottom:18px}
+.lvcard{text-align:left;font:inherit;color:inherit;cursor:pointer;display:grid;gap:8px;align-content:start;transition:transform .15s}
+.lvcard:hover{transform:translateY(-4px)}
+.lvcard .num{font-family:var(--display);font-weight:800;font-size:3.2rem;line-height:.9;color:var(--primary)}
+.lvcard h3{font-size:1.5rem}
+.lvcard .meta{color:var(--muted);font-size:.9rem}
+.lvcard.l2 .num{color:var(--accent)}
+.lvcard.l3 .num{color:var(--bad)}
+.journey{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:var(--primary);color:var(--primary-ink);border-color:var(--ink)}
+.journey h3{font-size:1.7rem}
+.journey p{opacity:.92}
+.summary{color:var(--muted);font-size:.92rem;margin-top:14px}
+
+/* màn hình chơi */
+.hud{display:grid;grid-template-columns:auto 1fr auto;gap:10px 16px;align-items:center;margin-bottom:14px}
+.hud-l,.hud-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hud-r{justify-content:flex-end}
+.hud-c{display:grid;gap:6px;min-width:0}
+.bar{height:14px;border:3px solid var(--ink);border-radius:99px;background:var(--surface);overflow:hidden}
+.bar>i{display:block;height:100%;width:100%;background:var(--ok);transition:width .12s linear}
+.bar.warn>i{background:var(--accent)}
+.bar.danger>i{background:var(--bad)}
+.timer-t{font-family:var(--display);font-weight:800;font-size:1.25rem;min-width:3.2ch;text-align:right;font-variant-numeric:tabular-nums}
+.prog>i{background:var(--primary)}
+.score{font-family:var(--display);font-weight:800;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.play{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:16px;align-items:start}
+.side{display:grid;gap:16px}
+.boss-card{text-align:center;display:grid;gap:10px;justify-items:center}
+.boss-card svg{width:min(100%,220px);height:auto}
+.hp-label{display:flex;justify-content:space-between;width:100%;font-weight:700;font-size:.9rem}
+.hp{width:100%;height:20px;border:3px solid var(--ink);border-radius:99px;overflow:hidden;background:var(--surface)}
+.hp>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--bad),var(--accent));transition:width .6s cubic-bezier(.3,1.3,.5,1)}
+.teams{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.teams li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 12px;border:2px solid var(--line);border-radius:12px;font-weight:600}
+.teams li.active{border-color:var(--ink);background:var(--primary-soft)}
+.teams li b{font-family:var(--display);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.teams li.pop b{animation:pop .5s ease}
+@keyframes pop{40%{transform:scale(1.4);color:var(--ok)}}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.qtext{font-family:var(--body);font-weight:600;font-size:clamp(1.15rem,1.1vw + .9rem,1.75rem);line-height:1.45;margin-bottom:6px}
+.qnote{color:var(--muted);font-size:.9rem;margin-bottom:12px}
+.answers{margin-top:14px;display:grid;gap:12px}
+.answers.mcq,.answers.tf{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{
+  display:flex;gap:12px;align-items:center;text-align:left;font:inherit;font-weight:600;font-size:clamp(1rem,.5vw + .9rem,1.3rem);color:var(--ink);
+  background:var(--surface);border:3px solid var(--ink);border-radius:16px;padding:12px 14px;min-height:64px;cursor:pointer;
+  box-shadow:0 5px 0 var(--ink);transition:transform .12s,box-shadow .12s,background .12s;min-width:0;overflow-wrap:anywhere;
+}
+.opt:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 0 var(--ink);background:var(--primary-soft)}
+.opt:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.opt .key{flex:none;display:grid;place-items:center;width:2.1em;height:2.1em;border-radius:10px;background:var(--ink);color:#fff;font-family:var(--display);font-size:1.05rem}
+.opt:disabled{cursor:default}
+.opt.correct{background:var(--ok-bg);border-color:var(--ok);box-shadow:0 5px 0 var(--ok)}
+.opt.correct .key{background:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);box-shadow:0 5px 0 var(--bad);animation:shake .4s}
+.opt.wrong .key{background:var(--bad)}
+.opt.out{opacity:.3;text-decoration:line-through;box-shadow:none}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.tf .opt{justify-content:center;font-family:var(--display);font-weight:800;font-size:1.5rem}
+.numform{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.numform input{
+  font:inherit;font-weight:700;font-size:1.5rem;width:min(100%,12em);padding:.5em .7em;border:3px solid var(--ink);border-radius:14px;background:var(--surface);color:var(--ink);font-variant-numeric:tabular-nums
+}
+.numform .unit{font-weight:700;color:var(--muted)}
+.numerr{color:var(--bad);font-weight:600;min-height:1.5em;font-size:.92rem}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px;padding-top:14px;border-top:2px dashed var(--line)}
+.tools .spacer{flex:1}
+.hint{margin-top:12px;padding:10px 14px;border-radius:12px;border:2px solid var(--primary);background:var(--primary-soft);font-size:.95rem}
+.fb{margin-top:16px;padding:16px 18px;border-radius:18px;border:3px solid var(--ink);animation:enter .3s both}
+.fb.ok{background:var(--ok-bg);border-color:var(--ok)}
+.fb.bad{background:var(--bad-bg);border-color:var(--bad)}
+.fb h3{font-size:1.55rem;margin-bottom:4px}
+.fb .pts{font-weight:700;margin-bottom:8px}
+.fb .ans{font-weight:600;margin-bottom:8px}
+.fb .explain{background:var(--surface);border-radius:12px;padding:10px 14px;border:2px solid var(--line)}
+.fb .btnrow{margin-top:14px;display:flex;justify-content:flex-end}
+
+/* xen kẽ cấp độ + kết quả */
+.center{max-width:760px;margin:6vh auto 0;text-align:center;display:grid;gap:16px;justify-items:center}
+.center h2{font-size:clamp(2rem,5vw,3.4rem)}
+.lock{width:96px;height:96px;border-radius:50%;border:4px solid var(--ink);background:var(--gold);display:grid;place-items:center}
+.lock svg{width:52px;height:52px}
+.lock .shackle{transform-origin:12px 10px;animation:unlock 1s .35s ease both}
+@keyframes unlock{to{transform:translate(2px,-3px) rotate(-30deg)}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;width:100%}
+.stat{text-align:center;padding:12px 8px}
+.stat b{display:block;font-family:var(--display);font-size:2rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.85rem;color:var(--muted);font-weight:600}
+.result{display:grid;grid-template-columns:minmax(200px,300px) minmax(0,1fr);gap:20px;align-items:start}
+.result .stage{padding:10px}
+.stars{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.stars svg{width:44px;height:44px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{display:inline-flex;gap:.4em;align-items:center;padding:.3em .85em;border:2px solid var(--ink);border-radius:12px;background:var(--gold);font-weight:700;font-size:.9rem}
+.panel-title{font-size:1.35rem;margin:20px 0 10px}
+.topic{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:8px;font-size:.95rem}
+.topic .bar{height:12px}
+.topic .bar>i{background:var(--ok)}
+.topic.weak .bar>i{background:var(--bad)}
+.topic.mid .bar>i{background:var(--accent)}
+.topic b{font-variant-numeric:tabular-nums}
+.rank{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.rank li{display:flex;align-items:center;gap:12px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;font-weight:600}
+.rank .no{display:grid;place-items:center;width:2em;height:2em;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--display)}
+.rank li:first-child{border-color:var(--ink);background:var(--accent-soft)}
+.rank .sc{margin-left:auto;font-family:var(--display);font-size:1.2rem}
+.recs{margin:0;padding-left:1.1em;display:grid;gap:6px}
+
+/* ôn lại */
+.rv{display:grid;gap:14px}
+.rv .item{border-left:10px solid var(--ok)}
+.rv .item.bad{border-left-color:var(--bad)}
+.rv .qline{font-weight:600;margin:8px 0}
+.rv .kv{display:grid;gap:4px;font-size:.95rem;margin-bottom:8px}
+
+/* lớp phủ */
+.overlay{position:fixed;inset:0;background:rgba(13,27,62,.6);display:grid;place-items:center;padding:16px;z-index:50;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.modal{background:var(--surface);border:3px solid var(--ink);border-radius:24px;padding:22px;max-width:580px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 8px 0 rgba(13,27,62,.3);animation:enter .25s both}
+.modal h2{font-size:1.9rem;margin-bottom:12px}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label,.field .lbl{font-weight:700}
+.field select,.field input[type=text]{font:inherit;padding:.5em .7em;border:2px solid var(--ink);border-radius:12px;background:var(--surface);color:var(--ink);min-height:44px;width:100%}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.check input{width:22px;height:22px;margin-top:3px;accent-color:var(--primary)}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pause-box{text-align:center;display:grid;gap:12px;justify-items:center}
+
+/* hiệu ứng chúc mừng */
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+@media (max-width:860px){
+  .start{grid-template-columns:1fr;min-height:0}
+  .stage{order:-1}
+  .stage svg{width:min(60%,240px)}
+  .play{grid-template-columns:1fr}
+  .side{grid-template-columns:1fr;order:2}
+  .boss-card{grid-template-columns:auto 1fr;text-align:left;justify-items:stretch;align-items:center}
+  .boss-card svg{width:92px}
+  .result{grid-template-columns:1fr}
+  .hud{grid-template-columns:1fr auto}
+  .hud-c{grid-column:1 / -1;order:3}
+}
+@media (max-width:560px){
+  .answers.mcq{grid-template-columns:1fr}
+  .topic{grid-template-columns:1fr auto}
+  .topic .bar{grid-column:1 / -1;order:3}
+  .names{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
+<div class="app">
+
+<!-- MÀN HÌNH KHỞI ĐỘNG -->
+<section class="screen" id="s-start">
+  <div class="start">
+    <div>
+      <div class="tags">
+        <span class="chip lv">Hóa học</span><span class="chip lv">Lớp 12</span><span class="chip sub">Este – Lipit</span>
+      </div>
+      <h1>Đại chiến Trùm <em>Esteron</em></h1>
+      <p class="lead">Trùm Esteron đã trộn lẫn mọi phản ứng trong phòng thí nghiệm. Trả lời đúng để tung đòn, vượt 3 cấp độ và hạ gục Trùm bằng kiến thức về este và chất béo.</p>
+      <div class="row">
+        <button class="btn primary big" id="btnStart" type="button">Bắt đầu</button>
+        <button class="btn" id="btnGuide" type="button">Hướng dẫn</button>
+        <button class="btn small" id="btnSetStart" type="button">Chế độ giáo viên</button>
+        <button class="btn small" id="btnSound" type="button" aria-pressed="true">Âm thanh: Bật</button>
+      </div>
+    </div>
+    <div class="stage boss" id="bossStart"></div>
+  </div>
+</section>
+
+<!-- MÀN HÌNH HƯỚNG DẪN -->
+<section class="screen guide" id="s-guide" hidden>
+  <div class="head"><div><div class="eyebrow">Hóa học 12 · Este – Lipit</div><h2>Hướng dẫn chơi</h2></div>
+    <button class="btn" type="button" data-go="start">Quay lại</button></div>
+  <div class="guide-grid">
+    <div class="card"><h3>Nhiệm vụ</h3>
+      <p>Trùm Esteron đang giữ phòng thí nghiệm. Mỗi câu trả lời đúng là một đòn đánh. Hạ Trùm bằng cách trả lời đúng ít nhất <b>60% số câu</b> (làm tròn lên), rồi hoàn thành hết các câu hỏi để nhận điểm tối đa.</p>
+      <div class="note" style="margin-top:10px">Hành trình đầy đủ có 3 cấp độ: Khởi động (5 câu), Thử thách (6 câu), Chinh phục (5 câu). Bản rút gọn có 10 câu.</div>
+    </div>
+    <div class="card"><h3>Cách thao tác</h3>
+      <ul>
+        <li>Trắc nghiệm: bấm vào đáp án, hoặc nhấn phím <b>1, 2, 3, 4</b>.</li>
+        <li>Đúng/Sai: bấm nút Đúng hoặc Sai (phím <b>1</b> hoặc <b>2</b>).</li>
+        <li>Điền số: nhập đáp án rồi nhấn <b>Enter</b>. Có thể dùng dấu phẩy hoặc dấu chấm.</li>
+        <li>Sau mỗi câu, đọc lời giải rồi bấm <b>Câu tiếp theo</b> (hoặc phím Enter).</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Cách tính điểm</h3>
+      <div class="scroll-x"><table class="table">
+        <tr><th>Cấp độ</th><th>Điểm cơ bản</th><th>Thời gian</th></tr>
+        <tr><td>1 · Khởi động</td><td>100</td><td>25 giây</td></tr>
+        <tr><td>2 · Thử thách</td><td>150</td><td>45 giây</td></tr>
+        <tr><td>3 · Chinh phục</td><td>200</td><td>75 giây</td></tr>
+      </table></div>
+      <ul style="margin-top:10px">
+        <li><b>Thưởng tốc độ:</b> tới +50% điểm cơ bản, tỉ lệ với thời gian còn lại.</li>
+        <li><b>Thưởng chuỗi:</b> đúng liên tiếp từ câu thứ 2 được +10, +20, +30, tối đa +40.</li>
+        <li><b>Sai hoặc hết giờ:</b> 0 điểm, không bị trừ điểm, chuỗi về 0.</li>
+        <li><b>Trợ giúp:</b> 3 lượt cho cả ván (50:50 và Gợi ý). Câu dùng trợ giúp chỉ nhận 50% điểm cơ bản và không có thưởng tốc độ.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Chơi theo đội</h3>
+      <p>Trong <b>Chế độ giáo viên</b>, chọn 2 đến 4 đội. Các đội lần lượt nhận từng câu hỏi, điểm tính riêng cho từng đội, còn Trùm chịu đòn chung của cả lớp.</p>
+      <div class="note" style="margin-top:10px">Trò chơi chạy trên một thiết bị. Không có thi đấu nhiều máy và không có bảng xếp hạng trực tuyến; bảng xếp hạng chỉ so sánh các đội trong cùng một ván.</div>
+    </div>
+  </div>
+  <div class="row"><button class="btn primary big" type="button" data-go="levels">Chọn cấp độ</button></div>
+</section>
+
+<!-- MÀN HÌNH CHỌN CẤP ĐỘ -->
+<section class="screen" id="s-levels" hidden>
+  <div class="head"><div><div class="eyebrow">Hóa học 12 · Este – Lipit</div><h2>Chọn cấp độ</h2></div>
+    <div class="row"><button class="btn small" id="btnSetLevels" type="button">Chế độ giáo viên</button><button class="btn" type="button" data-go="start">Trang chủ</button></div></div>
+  <div class="card journey" style="margin-bottom:16px">
+    <div><h3>Hành trình đối đầu Trùm</h3><p id="journeyInfo"></p></div>
+    <button class="btn hot big" id="btnJourney" type="button">Vào trận</button>
+  </div>
+  <div class="levels" id="levelCards"></div>
+  <p class="summary" id="setSummary"></p>
+</section>
+
+<!-- MÀN HÌNH CHƠI -->
+<section class="screen" id="s-game" hidden>
+  <div class="hud">
+    <div class="hud-l"><span class="chip lv" id="hudLevel"></span><span class="chip" id="hudCount"></span></div>
+    <div class="hud-c">
+      <div class="bar prog" id="progBar" role="progressbar" aria-label="Tiến trình" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <div class="bar" id="timerBar" aria-hidden="true"><i></i></div>
+    </div>
+    <div class="hud-r">
+      <span class="timer-t" id="timerText" aria-live="off">0</span>
+      <span class="score" id="hudScore"></span>
+      <button class="btn small" id="btnPause" type="button">Tạm dừng</button>
+    </div>
+  </div>
+  <div class="play">
+    <aside class="side">
+      <div class="card boss-card">
+        <div class="boss" id="bossGame"></div>
+        <div style="width:100%;display:grid;gap:8px">
+          <div class="hp-label"><span>Trùm Esteron</span><span id="hpText"></span></div>
+          <div class="hp" role="progressbar" aria-label="Năng lượng của Trùm"><i id="hpFill"></i></div>
+        </div>
+      </div>
+      <div class="card"><h3 style="font-size:1.2rem;margin-bottom:8px" id="teamTitle">Điểm số</h3><ul class="teams" id="teamList"></ul></div>
+    </aside>
+    <main class="card" id="qCard">
+      <div class="qmeta" id="qMeta"></div>
+      <div class="qtext" id="qText"></div>
+      <div class="qnote" id="qNote"></div>
+      <div class="answers" id="answers"></div>
+      <div class="hint" id="hintBox" hidden></div>
+      <div class="tools" id="tools">
+        <button class="btn small" id="helpFifty" type="button">50:50</button>
+        <button class="btn small" id="helpHint" type="button">Gợi ý</button>
+        <span class="chip" id="helpLeft"></span>
+        <span class="spacer"></span>
+        <button class="btn small" id="gvReveal" type="button" hidden>Hiện đáp án (GV)</button>
+      </div>
+      <div class="fb" id="fb" role="status" aria-live="polite" hidden></div>
+    </main>
+  </div>
+</section>
+
+<!-- XEN KẼ CẤP ĐỘ -->
+<section class="screen" id="s-interlude" hidden>
+  <div class="center">
+    <div class="lock" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0d1b3e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5" fill="#fff"/><path class="shackle" d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    </div>
+    <div class="eyebrow" id="ilEyebrow"></div>
+    <h2 id="ilTitle"></h2>
+    <p id="ilText" style="font-size:1.1rem;color:var(--muted)"></p>
+    <div class="stats" id="ilStats"></div>
+    <button class="btn primary big" id="btnIlNext" type="button">Vào cấp tiếp theo</button>
+  </div>
+</section>
+
+<!-- KẾT QUẢ -->
+<section class="screen" id="s-result" hidden>
+  <div class="result">
+    <div>
+      <div class="stage boss" id="bossResult"></div>
+    </div>
+    <div class="card">
+      <div class="eyebrow" id="rsEyebrow"></div>
+      <h2 id="rsTitle" style="font-size:clamp(1.9rem,4.5vw,3rem);margin:4px 0 6px"></h2>
+      <p id="rsSub" style="color:var(--muted);margin-bottom:6px"></p>
+      <div class="stars" id="rsStars" aria-hidden="true"></div>
+      <div class="stats" id="rsStats" style="margin:12px 0"></div>
+      <div id="rsTeams"></div>
+      <h3 class="panel-title">Huy hiệu đạt được</h3>
+      <div class="badges" id="rsBadges"></div>
+      <h3 class="panel-title">Phân tích theo nội dung</h3>
+      <div id="rsTopics"></div>
+      <h3 class="panel-title">Gợi ý ôn tập</h3>
+      <ul class="recs" id="rsRecs"></ul>
+      <div class="row" style="margin-top:22px">
+        <button class="btn primary" id="btnAgain" type="button">Chơi lại</button>
+        <button class="btn hot" id="btnReview" type="button">Xem đáp án và lời giải</button>
+        <button class="btn" type="button" data-go="start">Trang chủ</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- XEM LẠI ĐÁP ÁN -->
+<section class="screen" id="s-review" hidden>
+  <div class="head"><div><div class="eyebrow">Ôn lại sau trận đấu</div><h2>Đáp án và lời giải</h2></div>
+    <div class="row"><button class="btn" id="btnBackResult" type="button">Về kết quả</button><button class="btn primary" id="btnAgain2" type="button">Chơi lại</button></div></div>
+  <div class="rv" id="rvList"></div>
+</section>
+
+</div>
+
+<!-- CÀI ĐẶT GIÁO VIÊN -->
+<div class="overlay" id="ovSettings" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <h2 id="setTitle">Chế độ giáo viên</h2>
+    <div class="field"><label for="setTeams">Hình thức chơi</label>
+      <select id="setTeams"><option value="1">Cá nhân</option><option value="2">2 đội</option><option value="3">3 đội</option><option value="4">4 đội</option></select></div>
+    <div class="field" id="namesWrap" hidden><span class="lbl">Tên các đội</span><div class="names" id="names"></div></div>
+    <div class="field"><label for="setCount">Số câu hỏi</label>
+      <select id="setCount"><option value="full">Đầy đủ: 16 câu (khoảng 15 phút)</option><option value="short">Rút gọn: 10 câu (khoảng 10 phút)</option></select></div>
+    <div class="field"><label for="setTime">Thời gian mỗi câu</label>
+      <select id="setTime"><option value="auto">Theo cấp độ (25 / 45 / 75 giây)</option><option value="15">15 giây</option><option value="30">30 giây</option><option value="45">45 giây</option><option value="60">60 giây</option><option value="90">90 giây</option><option value="inf">Không giới hạn</option></select></div>
+    <div class="field"><label class="check"><input type="checkbox" id="setGV"><span>Hiện nút “Hiện đáp án (GV)” trong lúc chơi, để giáo viên công bố đáp án sớm khi cần</span></label></div>
+    <div class="field"><label class="check"><input type="checkbox" id="setSound"><span>Bật âm thanh</span></label></div>
+    <div class="note" style="margin-bottom:14px">Cài đặt có hiệu lực từ ván mới. Trò chơi chạy trên một thiết bị, không có bảng xếp hạng trực tuyến.</div>
+    <div class="row"><button class="btn primary" id="btnSaveSet" type="button">Lưu và đóng</button></div>
+  </div>
+</div>
+
+<!-- TẠM DỪNG -->
+<div class="overlay" id="ovPause" hidden>
+  <div class="modal pause-box" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <h2 id="pauseTitle">Tạm dừng</h2>
+    <p>Đồng hồ đã dừng. Câu hỏi được ẩn cho đến khi bạn tiếp tục.</p>
+    <button class="btn primary big" id="btnResume" type="button">Tiếp tục</button>
+    <div class="row" style="justify-content:center">
+      <button class="btn" id="btnRestart" type="button">Chơi lại từ đầu</button>
+      <button class="btn" id="btnQuit" type="button">Về trang chủ</button>
+    </div>
+  </div>
+</div>
+
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============ DỮ LIỆU: NGÂN HÀNG CÂU HỎI ============ */
+/* Mỗi câu: id, level (1-3), bloom, topic, type (mcq | tf | num), q, options+answer (chỉ số) | answer (true/false) | answer + tol + unit, hint, explain, short */
+var AM = '(Cho C = 12; H = 1; O = 16; Na = 23)';
+var BANK = [
+ {id:'HH12-ESTE-01',level:1,bloom:'Nhận biết',topic:'danhphap',type:'mcq',short:true,
+  q:'Este có công thức CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> có tên gọi là gì?',
+  options:['Etyl axetat','Metyl propionat','Metyl axetat','Etyl fomat'],answer:0,
+  hint:'Tên este = tên gốc hiđrocacbon của ancol + tên gốc axit (đuôi -at).',
+  explain:'Gốc axit CH<sub>3</sub>COO– là axetat, gốc ancol C<sub>2</sub>H<sub>5</sub>– là etyl. Tên gọi: <b>etyl axetat</b>.'},
+ {id:'HH12-ESTE-02',level:1,bloom:'Nhận biết',topic:'phanung',type:'mcq',
+  q:'Phản ứng este hóa giữa axit cacboxylic và ancol có đặc điểm nào sau đây?',
+  options:['Phản ứng một chiều, xúc tác là NaOH','Phản ứng thuận nghịch, xúc tác H<sub>2</sub>SO<sub>4</sub> đặc, đun nóng','Phản ứng một chiều, không cần xúc tác','Phản ứng thuận nghịch, xúc tác là NaOH'],answer:1,
+  hint:'RCOOH + R′OH ⇌ RCOOR′ + H<sub>2</sub>O. Chú ý dấu mũi tên hai chiều.',
+  explain:'Este hóa là phản ứng thuận nghịch, cần H<sub>2</sub>SO<sub>4</sub> đặc làm xúc tác và đun nóng. NaOH sẽ làm este bị thủy phân (xà phòng hóa) chứ không tạo este.'},
+ {id:'HH12-ESTE-03',level:1,bloom:'Nhận biết',topic:'chatbeo',type:'mcq',short:true,
+  q:'Chất béo là',
+  options:['Đieste của glixerol với axit béo','Trieste của glixerol với axit béo','Trieste của etylen glicol với axit béo','Este của ancol etylic với axit béo'],answer:1,
+  hint:'Glixerol có 3 nhóm –OH.',
+  explain:'Glixerol C<sub>3</sub>H<sub>5</sub>(OH)<sub>3</sub> có 3 nhóm –OH, mỗi nhóm tạo este với một axit béo, nên chất béo là <b>trieste của glixerol với axit béo</b>.'},
+ {id:'HH12-ESTE-04',level:1,bloom:'Thông hiểu',topic:'phanung',type:'tf',short:true,
+  q:'Nhận định sau đúng hay sai? “Thủy phân este trong môi trường axit là phản ứng một chiều.”',
+  answer:false,
+  hint:'So sánh với xà phòng hóa: phản ứng nào mới là một chiều?',
+  explain:'<b>Sai.</b> Thủy phân trong môi trường axit là phản ứng thuận nghịch (ngược của este hóa). Chỉ thủy phân trong môi trường kiềm (xà phòng hóa) mới là phản ứng một chiều.'},
+ {id:'HH12-ESTE-05',level:1,bloom:'Thông hiểu',topic:'chatbeo',type:'mcq',
+  q:'Axit nào sau đây là axit béo không no?',
+  options:['Axit panmitic C<sub>15</sub>H<sub>31</sub>COOH','Axit stearic C<sub>17</sub>H<sub>35</sub>COOH','Axit oleic C<sub>17</sub>H<sub>33</sub>COOH','Axit axetic CH<sub>3</sub>COOH'],answer:2,
+  hint:'Axit béo không no có liên kết đôi C=C trong gốc hiđrocacbon.',
+  explain:'Axit oleic có 1 liên kết đôi C=C trong gốc C<sub>17</sub>H<sub>33</sub>–. Axit panmitic và stearic là axit béo no; axit axetic chỉ có 2 nguyên tử C nên không phải axit béo.'},
+
+ {id:'HH12-ESTE-06',level:2,bloom:'Vận dụng',topic:'btEste',type:'num',short:true,
+  q:'Thủy phân hoàn toàn 8,8 gam etyl axetat bằng dung dịch NaOH dư, đun nóng. Tính khối lượng muối CH<sub>3</sub>COONa thu được.',
+  note:AM+'. Nhập số, đơn vị gam.',
+  answer:8.2,tol:0.01,unit:'gam',
+  hint:'n = m / M. Este và muối có tỉ lệ mol 1 : 1.',
+  explain:'n(CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub>) = 8,8 / 88 = 0,1 mol.<br>CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub> + NaOH → CH<sub>3</sub>COONa + C<sub>2</sub>H<sub>5</sub>OH.<br>n(CH<sub>3</sub>COONa) = 0,1 mol, nên m = 0,1 × 82 = <b>8,2 gam</b>.'},
+ {id:'HH12-ESTE-07',level:2,bloom:'Vận dụng',topic:'danhphap',type:'mcq',
+  q:'Este X có công thức phân tử C<sub>4</sub>H<sub>8</sub>O<sub>2</sub>. Số đồng phân cấu tạo là este của X là',
+  options:['2','3','4','5'],answer:2,
+  hint:'Liệt kê theo gốc axit: HCOO–, CH<sub>3</sub>COO–, C<sub>2</sub>H<sub>5</sub>COO–.',
+  explain:'Các đồng phân este: HCOOCH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub>; HCOOCH(CH<sub>3</sub>)<sub>2</sub>; CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub>; C<sub>2</sub>H<sub>5</sub>COOCH<sub>3</sub>. Tổng cộng <b>4 đồng phân</b>.'},
+ {id:'HH12-ESTE-08',level:2,bloom:'Vận dụng',topic:'btEste',type:'mcq',short:true,
+  q:'Đốt cháy hoàn toàn 0,1 mol este no, đơn chức, mạch hở X thu được 0,3 mol CO<sub>2</sub>. Công thức phân tử của X là',
+  options:['C<sub>2</sub>H<sub>4</sub>O<sub>2</sub>','C<sub>3</sub>H<sub>6</sub>O<sub>2</sub>','C<sub>4</sub>H<sub>8</sub>O<sub>2</sub>','C<sub>3</sub>H<sub>4</sub>O<sub>2</sub>'],answer:1,
+  hint:'Este no, đơn chức, mạch hở: C<sub>n</sub>H<sub>2n</sub>O<sub>2</sub>. Số C = n(CO<sub>2</sub>) / n(este).',
+  explain:'Este no, đơn chức, mạch hở có công thức C<sub>n</sub>H<sub>2n</sub>O<sub>2</sub>. Số C = 0,3 / 0,1 = 3, nên X là <b>C<sub>3</sub>H<sub>6</sub>O<sub>2</sub></b>.'},
+ {id:'HH12-ESTE-09',level:2,bloom:'Vận dụng',topic:'btEste',type:'mcq',short:true,
+  q:'Đun nóng 6 gam axit axetic với lượng dư ancol etylic (xúc tác H<sub>2</sub>SO<sub>4</sub> đặc), hiệu suất phản ứng este hóa là 60%. Khối lượng etyl axetat thu được là',
+  options:['5,28 gam','8,80 gam','3,17 gam','4,40 gam'],answer:0,
+  hint:'Ancol dư nên tính theo axit, sau đó nhân với hiệu suất.',
+  explain:'n(CH<sub>3</sub>COOH) = 6 / 60 = 0,1 mol. Lý thuyết thu 0,1 mol este, m = 0,1 × 88 = 8,8 g. Với H = 60%: m = 8,8 × 0,6 = <b>5,28 gam</b>.'},
+ {id:'HH12-ESTE-10',level:2,bloom:'Vận dụng',topic:'chatbeo',type:'mcq',
+  q:'Xà phòng hóa hoàn toàn triolein (C<sub>17</sub>H<sub>33</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub> bằng dung dịch NaOH dư, thu được sản phẩm gồm',
+  options:['Glixerol và natri oleat','Glixerol và natri stearat','Etylen glicol và natri oleat','Glixerol và axit oleic'],answer:0,
+  hint:'Xà phòng hóa chất béo cho glixerol và muối của axit béo.',
+  explain:'(C<sub>17</sub>H<sub>33</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub> + 3NaOH → 3C<sub>17</sub>H<sub>33</sub>COONa + C<sub>3</sub>H<sub>5</sub>(OH)<sub>3</sub>. Sản phẩm là <b>glixerol và natri oleat</b>. Axit oleic chỉ thu được khi thủy phân trong môi trường axit.'},
+ {id:'HH12-ESTE-11',level:2,bloom:'Vận dụng',topic:'tinhchat',type:'mcq',short:true,
+  q:'Phát biểu nào sau đây <b>sai</b>?',
+  options:['Este thường ít tan trong nước và nhẹ hơn nước.','Este có nhiệt độ sôi thấp hơn axit cacboxylic có phân tử khối tương đương.','Thủy phân este trong môi trường axit là phản ứng thuận nghịch.','Dầu thực vật ở trạng thái lỏng vì chủ yếu chứa gốc axit béo no.'],answer:3,
+  hint:'Gốc axit béo no hay không no quyết định chất béo ở thể rắn hay lỏng.',
+  explain:'Dầu thực vật ở thể lỏng vì chứa nhiều gốc axit béo <b>không no</b>; chất béo chứa chủ yếu gốc axit béo no (mỡ động vật) thường ở thể rắn. Este không tạo liên kết hiđro giữa các phân tử nên sôi thấp hơn axit tương ứng.'},
+
+ {id:'HH12-ESTE-12',level:3,bloom:'Vận dụng cao',topic:'btBeo',type:'num',short:true,
+  q:'Xà phòng hóa hoàn toàn 17,8 gam tristearin (C<sub>17</sub>H<sub>35</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub> bằng dung dịch NaOH vừa đủ. Tính khối lượng muối natri stearat thu được.',
+  note:'Cho M(tristearin) = 890; M(natri stearat) = 306. Nhập số, đơn vị gam.',
+  answer:18.36,tol:0.01,unit:'gam',
+  hint:'Tỉ lệ tristearin : NaOH : muối = 1 : 3 : 3.',
+  explain:'n(tristearin) = 17,8 / 890 = 0,02 mol. (C<sub>17</sub>H<sub>35</sub>COO)<sub>3</sub>C<sub>3</sub>H<sub>5</sub> + 3NaOH → 3C<sub>17</sub>H<sub>35</sub>COONa + C<sub>3</sub>H<sub>5</sub>(OH)<sub>3</sub>.<br>n(muối) = 0,06 mol, m = 0,06 × 306 = <b>18,36 gam</b>.<br>Kiểm tra bảo toàn khối lượng: 17,8 + 0,06×40 = 20,2 = 18,36 + 0,02×92.'},
+ {id:'HH12-ESTE-13',level:3,bloom:'Vận dụng cao',topic:'btEste',type:'mcq',short:true,
+  q:'Cho 13,6 gam phenyl axetat (CH<sub>3</sub>COOC<sub>6</sub>H<sub>5</sub>) tác dụng vừa đủ với dung dịch NaOH, đun nóng. Tổng khối lượng muối thu được là',
+  options:['19,8 gam','8,2 gam','11,6 gam','17,6 gam'],answer:0,
+  hint:'Este của phenol phản ứng với NaOH theo tỉ lệ mol 1 : 2.',
+  explain:'M(CH<sub>3</sub>COOC<sub>6</sub>H<sub>5</sub>) = 136 nên n = 0,1 mol.<br>CH<sub>3</sub>COOC<sub>6</sub>H<sub>5</sub> + 2NaOH → CH<sub>3</sub>COONa + C<sub>6</sub>H<sub>5</sub>ONa + H<sub>2</sub>O.<br>Muối gồm 0,1 mol CH<sub>3</sub>COONa (8,2 g) và 0,1 mol C<sub>6</sub>H<sub>5</sub>ONa (11,6 g), tổng <b>19,8 gam</b>.'},
+ {id:'HH12-ESTE-14',level:3,bloom:'Vận dụng cao',topic:'btBeo',type:'mcq',
+  q:'Cho glixerol tác dụng với hỗn hợp hai axit béo: axit panmitic và axit oleic. Số triglixerit (trieste) khác nhau chứa đồng thời cả hai gốc axit trên là',
+  options:['2','3','4','6'],answer:2,
+  hint:'Xét gốc axit còn lại nằm ở đầu hay ở giữa mạch glixerol.',
+  explain:'Gọi P là gốc panmitat, O là gốc oleat. Có 2 gốc P + 1 gốc O (O ở đầu hoặc O ở giữa) và 1 gốc P + 2 gốc O (P ở đầu hoặc P ở giữa), tổng cộng <b>4 triglixerit</b> (không tính đồng phân quang học).'},
+ {id:'HH12-ESTE-15',level:3,bloom:'Vận dụng cao',topic:'btBeo',type:'num',
+  q:'Hiđro hóa hoàn toàn 44,2 gam triolein (xúc tác Ni, đun nóng) thu được tristearin. Tính khối lượng tristearin.',
+  note:'Cho M(triolein) = 884. Nhập số, đơn vị gam.',
+  answer:44.5,tol:0.01,unit:'gam',
+  hint:'Mỗi gốc oleat có 1 liên kết C=C.',
+  explain:'n(triolein) = 44,2 / 884 = 0,05 mol. Mỗi phân tử có 3 gốc oleat, tức 3 liên kết C=C, nên n(H<sub>2</sub>) = 0,15 mol, m(H<sub>2</sub>) = 0,3 g.<br>Bảo toàn khối lượng: m(tristearin) = 44,2 + 0,3 = <b>44,5 gam</b> (kiểm tra: 0,05 × 890 = 44,5).'},
+ {id:'HH12-ESTE-16',level:3,bloom:'Vận dụng cao',topic:'btEste',type:'mcq',short:true,
+  q:'Đốt cháy hoàn toàn 7,4 gam este X no, đơn chức, mạch hở thu được 0,3 mol CO<sub>2</sub>. Mặt khác, thủy phân 7,4 gam X bằng NaOH vừa đủ thu được 6,8 gam muối. Tên gọi của X là',
+  options:['Etyl fomat','Metyl axetat','Propyl fomat','Etyl axetat'],answer:0,
+  hint:'Từ số mol CO<sub>2</sub> suy ra số C, rồi dùng khối lượng muối để tìm gốc axit.',
+  explain:'Gọi X là C<sub>n</sub>H<sub>2n</sub>O<sub>2</sub>: 7,4n / (14n + 32) = 0,3, suy ra n = 3 (C<sub>3</sub>H<sub>6</sub>O<sub>2</sub>, M = 74, n(X) = 0,1 mol).<br>M(muối) = 6,8 / 0,1 = 68, đó là HCOONa. Vậy X là HCOOC<sub>2</sub>H<sub>5</sub>: <b>etyl fomat</b>.'}
+];
+
+var LEVELS = {
+  1:{name:'Khởi động',base:100,time:25,bloom:'Nhận biết – Thông hiểu'},
+  2:{name:'Thử thách',base:150,time:45,bloom:'Vận dụng'},
+  3:{name:'Chinh phục',base:200,time:75,bloom:'Vận dụng cao'}
+};
+var TOPICS = {
+  danhphap:{name:'Khái niệm và danh pháp este',note:'Ôn cách gọi tên este (tên gốc ancol + tên gốc axit đuôi -at) và cách viết đồng phân este theo gốc axit.'},
+  phanung:{name:'Phản ứng este hóa và thủy phân',note:'Ôn điều kiện của phản ứng este hóa, tính thuận nghịch khi thủy phân trong axit và tính một chiều của xà phòng hóa.'},
+  chatbeo:{name:'Chất béo và axit béo',note:'Ôn cấu tạo chất béo (trieste của glixerol), các axit béo thường gặp và phản ứng xà phòng hóa chất béo.'},
+  tinhchat:{name:'Tính chất vật lí của este và chất béo',note:'Ôn mối liên hệ giữa gốc axit béo no/không no với trạng thái của chất béo, và nhiệt độ sôi của este.'},
+  btEste:{name:'Bài toán về este',note:'Luyện tính theo phương trình, hiệu suất este hóa, este của phenol (tỉ lệ 1 : 2) và bài toán đốt cháy este no, đơn chức.'},
+  btBeo:{name:'Bài toán về chất béo',note:'Luyện xà phòng hóa, hiđro hóa chất béo, bảo toàn khối lượng và đếm số triglixerit.'}
+};
+
+/* ============ TRẠNG THÁI ============ */
+var S = {teams:1,names:['Đội 1','Đội 2','Đội 3','Đội 4'],count:'full',time:'auto',gv:false,sound:true};
+var G = null;
+var tHandle = null, tLast = 0;
+var $ = function(id){return document.getElementById(id);};
+var SCREENS = ['start','guide','levels','game','interlude','result','review'];
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function fmt(n){return String(n).replace('.',',');}
+function show(name){
+  SCREENS.forEach(function(s){$('s-'+s).hidden = (s!==name);});
+  window.scrollTo(0,0);
+}
+
+/* ============ ÂM THANH ============ */
+var ac = null;
+function tone(f,d,type,when,vol){
+  if(!S.sound) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended') ac.resume();
+    var o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+(when||0), v=vol||0.07;
+    o.type=type||'triangle'; o.frequency.value=f; o.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.start(t); o.stop(t+d+0.03);
+  }catch(e){}
+}
+var SFX = {
+  click:function(){tone(520,.07);},
+  ok:function(){tone(660,.12);tone(880,.2,'triangle',.1);},
+  bad:function(){tone(210,.2,'sawtooth',0,.04);tone(150,.28,'sawtooth',.14,.04);},
+  level:function(){tone(523,.12);tone(659,.12,'triangle',.12);tone(784,.12,'triangle',.24);tone(1047,.3,'triangle',.36);},
+  win:function(){[523,659,784,1047,784,1047,1319].forEach(function(f,i){tone(f,.2,'triangle',i*.12);});},
+  lose:function(){tone(330,.25,'sawtooth',0,.04);tone(262,.25,'sawtooth',.2,.04);tone(196,.5,'sawtooth',.4,.04);}
+};
+function sfx(n){if(S.sound&&SFX[n]) SFX[n]();}
+function updateSoundUI(){
+  var b=$('btnSound'); b.textContent='Âm thanh: '+(S.sound?'Bật':'Tắt'); b.setAttribute('aria-pressed',S.sound?'true':'false');
+}
+
+/* ============ TRÙM ESTERON (SVG gốc) ============ */
+var BOSS = '<svg viewBox="0 0 300 330" role="img" aria-label="Trùm Esteron, chiếc bình thí nghiệm hung dữ">'+
+ '<ellipse cx="150" cy="314" rx="96" ry="11" fill="rgba(13,27,62,.18)"/>'+
+ '<path d="M58 236 Q20 218 20 180" fill="none" stroke="#0d1b3e" stroke-width="9" stroke-linecap="round"/>'+
+ '<circle cx="20" cy="174" r="14" fill="#ffb067" stroke="#0d1b3e" stroke-width="5"/>'+
+ '<path d="M242 236 Q280 218 280 180" fill="none" stroke="#0d1b3e" stroke-width="9" stroke-linecap="round"/>'+
+ '<circle cx="280" cy="174" r="14" fill="#ffb067" stroke="#0d1b3e" stroke-width="5"/>'+
+ '<rect x="118" y="14" width="64" height="30" rx="8" fill="#b9722f" stroke="#0d1b3e" stroke-width="5"/>'+
+ '<path d="M126 44 L126 122 L50 252 Q38 284 72 284 L228 284 Q262 284 250 252 L174 122 L174 44 Z" fill="#e4f4ff" stroke="#0d1b3e" stroke-width="6" stroke-linejoin="round"/>'+
+ '<path d="M85 192 Q150 178 215 192 L250 252 Q262 284 228 284 L72 284 Q38 284 50 252 Z" fill="#ff7a1a" opacity=".93"/>'+
+ '<circle cx="95" cy="168" r="6" fill="#fff" stroke="#0d1b3e" stroke-width="3"/><circle cx="212" cy="150" r="4" fill="#fff" stroke="#0d1b3e" stroke-width="3"/><circle cx="196" cy="176" r="7" fill="#fff" stroke="#0d1b3e" stroke-width="3"/>'+
+ '<text x="150" y="152" text-anchor="middle" font-size="18" font-weight="800" fill="#0d1b3e" fill-opacity=".55" font-family="Baloo 2, Be Vietnam Pro, sans-serif">RCOOR′</text>'+
+ '<g class="eyes-n"><circle cx="118" cy="230" r="17" fill="#fff" stroke="#0d1b3e" stroke-width="4"/><circle cx="182" cy="230" r="17" fill="#fff" stroke="#0d1b3e" stroke-width="4"/><circle cx="122" cy="233" r="7" fill="#0d1b3e"/><circle cx="178" cy="233" r="7" fill="#0d1b3e"/></g>'+
+ '<g class="eyes-x" stroke="#0d1b3e" stroke-width="6" stroke-linecap="round"><path d="M104 216 L132 244 M132 216 L104 244 M168 216 L196 244 M196 216 L168 244"/></g>'+
+ '<g class="brows" stroke="#0d1b3e" stroke-width="7" stroke-linecap="round"><path d="M96 204 L134 216 M204 204 L166 216"/></g>'+
+ '<path d="M120 260 Q150 246 180 260 Q150 280 120 260 Z" fill="#5c1022" stroke="#0d1b3e" stroke-width="4" stroke-linejoin="round"/>'+
+ '</svg>';
+function placeBoss(){['bossStart','bossGame','bossResult'].forEach(function(id){$(id).innerHTML=BOSS;});}
+function bossState(id,cls){
+  var el=$(id); el.classList.remove('hurt','taunt');
+  if(cls==='dead'){el.classList.add('dead');return;}
+  if(cls==='alive'){el.classList.remove('dead');return;}
+  void el.offsetWidth; el.classList.add(cls);
+  setTimeout(function(){el.classList.remove(cls);},700);
+}
+
+/* ============ CÀI ĐẶT GIÁO VIÊN ============ */
+function openSettings(){
+  $('setTeams').value=String(S.teams); $('setCount').value=S.count; $('setTime').value=String(S.time);
+  $('setGV').checked=S.gv; $('setSound').checked=S.sound;
+  renderNames(); $('ovSettings').hidden=false; $('setTeams').focus();
+}
+function renderNames(){
+  var n=+$('setTeams').value, w=$('namesWrap');
+  w.hidden = n<2;
+  var html='';
+  for(var i=0;i<n && n>1;i++){
+    html+='<input type="text" maxlength="18" id="nm'+i+'" aria-label="Tên đội '+(i+1)+'" value="'+esc(S.names[i])+'">';
+  }
+  $('names').innerHTML=html;
+}
+function saveSettings(){
+  S.teams=+$('setTeams').value;
+  if(S.teams>1){
+    for(var i=0;i<S.teams;i++){var v=($('nm'+i).value||'').trim(); S.names[i]=v||('Đội '+(i+1));}
+  }
+  S.count=$('setCount').value; S.time=$('setTime').value; S.gv=$('setGV').checked; S.sound=$('setSound').checked;
+  $('ovSettings').hidden=true; updateSoundUI(); renderLevels();
+}
+
+/* ============ CHỌN CẤP ĐỘ ============ */
+function pool(levels){return BANK.filter(function(q){return levels.indexOf(q.level)>-1 && (S.count==='full'||q.short);});}
+function limitFor(q){
+  if(S.time==='inf') return 0;
+  if(S.time==='auto') return LEVELS[q.level].time;
+  return +S.time;
+}
+function timeLabel(lv){
+  if(S.time==='inf') return 'không giới hạn thời gian';
+  return (S.time==='auto'?LEVELS[lv].time:+S.time)+' giây mỗi câu';
+}
+function renderLevels(){
+  var html='';
+  [1,2,3].forEach(function(lv){
+    var n=pool([lv]).length;
+    html+='<button type="button" class="card lvcard l'+lv+'" data-level="'+lv+'"><div class="num">'+lv+'</div><h3>'+LEVELS[lv].name+'</h3>'+
+      '<div class="meta">'+n+' câu · '+LEVELS[lv].bloom+'<br>'+timeLabel(lv)+' · '+LEVELS[lv].base+' điểm/câu</div>'+
+      '<span class="chip">Chơi riêng cấp này</span></button>';
+  });
+  $('levelCards').innerHTML=html;
+  var total=pool([1,2,3]).length;
+  $('journeyInfo').textContent=total+' câu qua 3 cấp độ. Cần đúng ít nhất '+Math.ceil(total*0.6)+' câu để hạ Trùm.';
+  var mode = S.teams===1?'Cá nhân':(S.teams+' đội: '+S.names.slice(0,S.teams).join(', '));
+  $('setSummary').textContent='Hình thức: '+mode+' · Số câu: '+(S.count==='full'?'đầy đủ':'rút gọn')+' · Thời gian: '+(S.time==='auto'?'theo cấp độ':S.time==='inf'?'không giới hạn':S.time+' giây')+'.';
+}
+
+/* ============ KHỞI TẠO VÁN CHƠI ============ */
+function startGame(levels,mode){
+  clearTimer();
+  var list=pool(levels);
+  var teams=[];
+  for(var i=0;i<S.teams;i++) teams.push({name:S.teams===1?'Bạn':S.names[i],score:0,correct:0,wrong:0,streak:0,best:0});
+  G={mode:mode,levels:levels,list:list,idx:-1,need:Math.max(1,Math.ceil(list.length*0.6)),hits:0,teams:teams,records:[],helps:3,helpUsed:0,fast:0,cur:null,paused:false};
+  placeBoss(); bossState('bossGame','alive');
+  $('ovPause').hidden=true; $('confetti').innerHTML='';
+  nextQuestion();
+}
+function nextQuestion(){
+  clearTimer();
+  var prev=G.list[G.idx];
+  G.idx++;
+  if(G.idx>=G.list.length){finish();return;}
+  var q=G.list[G.idx];
+  if(prev && prev.level!==q.level && G.mode==='journey'){showInterlude(prev.level,q.level);return;}
+  loadQuestion();
+}
+function showInterlude(from,to){
+  var rs=G.records.filter(function(r){return r.q.level===from;});
+  var ok=rs.filter(function(r){return r.correct;}).length;
+  $('ilEyebrow').textContent='Hoàn thành cấp '+from+' · '+LEVELS[from].name;
+  $('ilTitle').textContent='Mở khóa cấp '+to+': '+LEVELS[to].name;
+  $('ilText').textContent='Trùm Esteron còn '+Math.max(0,G.need-G.hits)+' đòn nữa là gục. Cấp tiếp theo thuộc mức '+LEVELS[to].bloom.toLowerCase()+', mỗi câu '+LEVELS[to].base+' điểm cơ bản.';
+  var sc=G.teams.reduce(function(a,t){return a+t.score;},0);
+  $('ilStats').innerHTML='<div class="card stat"><b>'+ok+'/'+rs.length+'</b><span>Câu đúng ở cấp '+from+'</span></div>'+
+    '<div class="card stat"><b>'+sc+'</b><span>Tổng điểm hiện tại</span></div>'+
+    '<div class="card stat"><b>'+G.helps+'</b><span>Lượt trợ giúp còn lại</span></div>';
+  show('interlude'); sfx('level');
+}
+
+/* ============ MÀN HÌNH CHƠI ============ */
+function loadQuestion(){
+  var q=G.list[G.idx], team=G.idx % G.teams.length;
+  var cur={q:q,team:team,perm:q.type==='mcq'?shuffle(q.options.map(function(_,i){return i;})):null,out:[],helped:false,hinted:false,fifty:false,locked:false,limit:limitFor(q)};
+  cur.remaining=cur.limit; G.cur=cur;
+
+  $('hudLevel').textContent='Cấp '+q.level+' · '+LEVELS[q.level].name;
+  $('hudCount').textContent='Câu '+(G.idx+1)+'/'+G.list.length;
+  $('qMeta').innerHTML='<span class="chip sub">'+q.bloom+'</span><span class="chip">'+esc(TOPICS[q.topic].name)+'</span><span class="chip">'+q.id+'</span><span class="chip">'+LEVELS[q.level].base+' điểm</span>';
+  $('qText').innerHTML=q.q;
+  $('qNote').innerHTML=q.note||(q.type==='mcq'?'Chọn một đáp án đúng.':q.type==='tf'?'Chọn Đúng hoặc Sai.':'');
+  var a=$('answers');
+  if(q.type==='mcq'){
+    a.className='answers mcq';
+    a.innerHTML=cur.perm.map(function(orig,pos){
+      return '<button type="button" class="opt" data-pos="'+pos+'"><span class="key">'+'ABCD'.charAt(pos)+'</span><span>'+q.options[orig]+'</span></button>';
+    }).join('');
+  }else if(q.type==='tf'){
+    a.className='answers tf';
+    a.innerHTML='<button type="button" class="opt" data-tf="true">Đúng</button><button type="button" class="opt" data-tf="false">Sai</button>';
+  }else{
+    a.className='answers';
+    a.innerHTML='<form id="numForm" class="numform" novalidate><label class="sr" for="numIn">Đáp án</label><input id="numIn" inputmode="decimal" autocomplete="off" placeholder="Nhập số"><span class="unit">'+esc(q.unit||'')+'</span><button class="btn primary" type="submit">Trả lời</button></form><div class="numerr" id="numErr" aria-live="polite"></div>';
+  }
+  $('hintBox').hidden=true; $('hintBox').innerHTML='';
+  $('fb').hidden=true; $('fb').innerHTML='';
+  $('gvReveal').hidden=!S.gv;
+  updateHelpUI(); updateHud(); renderTeams();
+  show('game');
+  if(q.type==='num'){var inp=$('numIn'); if(inp) inp.focus({preventScroll:true});}
+  startTimer();
+}
+function updateHelpUI(){
+  var c=G.cur, locked=c.locked;
+  $('helpFifty').disabled = locked || G.helps<=0 || c.fifty || c.q.type!=='mcq';
+  $('helpHint').disabled = locked || G.helps<=0 || c.hinted;
+  $('helpLeft').textContent='Trợ giúp còn '+G.helps+' lượt';
+  $('gvReveal').disabled = locked;
+}
+function updateHud(){
+  var pct=Math.round(Math.max(0,G.idx)/G.list.length*100);
+  $('progBar').firstElementChild.style.width=pct+'%';
+  $('progBar').setAttribute('aria-valuenow',String(pct));
+  var c=G.cur;
+  if(G.teams.length===1) $('hudScore').textContent=G.teams[0].score+' điểm';
+  else $('hudScore').textContent='Lượt: '+G.teams[c.team].name;
+  var left=Math.max(0,G.need-G.hits);
+  $('hpFill').style.width=(G.need? left/G.need*100 : 0)+'%';
+  $('hpText').textContent= left>0 ? 'Còn '+left+' đòn' : 'Đã gục';
+  $('teamTitle').textContent=G.teams.length===1?'Điểm số':'Bảng điểm các đội';
+}
+function renderTeams(pop){
+  $('teamList').innerHTML=G.teams.map(function(t,i){
+    var act=(G.cur && i===G.cur.team)?' active':'';
+    var p=(pop===i)?' pop':'';
+    var streak=t.streak>=2?' <span class="chip" title="Chuỗi đúng liên tiếp">Chuỗi '+t.streak+'</span>':'';
+    return '<li class="'+(act+p).trim()+'"><span>'+esc(t.name)+streak+'</span><b>'+t.score+'</b></li>';
+  }).join('');
+}
+
+/* ============ ĐỒNG HỒ ============ */
+function clearTimer(){if(tHandle){clearInterval(tHandle);tHandle=null;}}
+function updateTimerUI(){
+  var c=G.cur, bar=$('timerBar'), txt=$('timerText');
+  if(c.limit===0){txt.textContent='∞'; bar.firstElementChild.style.width='100%'; bar.className='bar'; return;}
+  var r=c.remaining, p=r/c.limit;
+  txt.textContent=Math.ceil(r)+'s';
+  bar.firstElementChild.style.width=(p*100)+'%';
+  bar.className='bar'+(p<=.15?' danger':p<=.33?' warn':'');
+}
+function startTimer(){
+  clearTimer();
+  var c=G.cur; updateTimerUI();
+  if(c.limit===0) return;
+  tLast=performance.now();
+  tHandle=setInterval(function(){
+    var now=performance.now(), dt=(now-tLast)/1000; tLast=now;
+    if(G.paused||c.locked||G.cur!==c) return;
+    c.remaining=Math.max(0,c.remaining-dt);
+    updateTimerUI();
+    if(c.remaining<=0) resolve({status:'time'});
+  },100);
+}
+
+/* ============ TRỢ GIÚP ============ */
+function useFifty(){
+  var c=G.cur; if(!c||c.locked||c.fifty||G.helps<=0||c.q.type!=='mcq') return;
+  var wrong=[]; c.perm.forEach(function(orig,pos){if(orig!==c.q.answer) wrong.push(pos);});
+  c.out=shuffle(wrong).slice(0,2); c.fifty=true; c.helped=true; G.helps--; G.helpUsed++;
+  var btns=$('answers').querySelectorAll('.opt');
+  c.out.forEach(function(pos){btns[pos].classList.add('out'); btns[pos].disabled=true;});
+  sfx('click'); updateHelpUI();
+}
+function useHint(){
+  var c=G.cur; if(!c||c.locked||c.hinted||G.helps<=0) return;
+  c.hinted=true; c.helped=true; G.helps--; G.helpUsed++;
+  $('hintBox').innerHTML='<b>Kiến thức cần nhớ.</b> '+c.q.hint; $('hintBox').hidden=false;
+  sfx('click'); updateHelpUI();
+}
+
+/* ============ CHẤM ĐIỂM ============ */
+function parseNum(s){
+  s=String(s).trim().replace(/\s+/g,'').replace(',','.');
+  if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN;
+  return parseFloat(s);
+}
+function answerText(q){
+  if(q.type==='mcq') return q.options[q.answer];
+  if(q.type==='tf') return q.answer?'Đúng':'Sai';
+  return fmt(q.answer)+' '+(q.unit||'');
+}
+function resolve(res){
+  var c=G.cur; if(!c||c.locked) return;
+  c.locked=true; clearTimer();
+  var q=c.q, team=G.teams[c.team];
+  var correct=false, given='Không trả lời';
+  if(res.status==='answered'){
+    if(q.type==='mcq'){var orig=c.perm[res.pos]; correct=(orig===q.answer); given=q.options[orig];}
+    else if(q.type==='tf'){correct=(res.value===q.answer); given=res.value?'Đúng':'Sai';}
+    else{correct=Math.abs(res.value-q.answer)<=q.tol+1e-9; given=fmt(res.value)+' '+(q.unit||'');}
+  }
+  var base=LEVELS[q.level].base, pts={base:0,speed:0,streak:0,total:0};
+  if(correct){
+    pts.base=c.helped?Math.round(base/2):base;
+    pts.speed=(!c.helped && c.limit>0)?Math.round(base*0.5*c.remaining/c.limit):0;
+    team.streak++; team.correct++; if(team.streak>team.best) team.best=team.streak;
+    pts.streak=team.streak>=2?Math.min(team.streak-1,4)*10:0;
+    pts.total=pts.base+pts.speed+pts.streak;
+    team.score+=pts.total; G.hits++;
+    if(!c.helped && c.limit>0 && c.remaining/c.limit>=2/3) G.fast++;
+  }else{
+    team.streak=0; team.wrong++;
+  }
+  G.records.push({q:q,team:c.team,status:res.status,correct:correct,given:given,pts:pts.total,helped:c.helped});
+  markAnswers(res,correct);
+  showFeedback(res,correct,pts,team);
+  updateHelpUI(); updateHud(); renderTeams(correct?c.team:undefined);
+  if(correct){sfx('ok'); if(G.hits===G.need){bossState('bossGame','dead');} else bossState('bossGame','hurt');}
+  else{sfx('bad'); bossState('bossGame','taunt');}
+}
+function markAnswers(res,correct){
+  var c=G.cur, q=c.q, btns=$('answers').querySelectorAll('.opt');
+  btns.forEach(function(b){b.disabled=true;});
+  if(q.type==='mcq'){
+    var cp=c.perm.indexOf(q.answer);
+    btns[cp].classList.add('correct');
+    if(res.status==='answered' && !correct) btns[res.pos].classList.add('wrong');
+  }else if(q.type==='tf'){
+    btns.forEach(function(b){
+      var v=(b.getAttribute('data-tf')==='true');
+      if(v===q.answer) b.classList.add('correct');
+      else if(res.status==='answered' && res.value===v) b.classList.add('wrong');
+    });
+  }else{
+    var inp=$('numIn'); if(inp) inp.disabled=true;
+    var sb=$('numForm') && $('numForm').querySelector('button'); if(sb) sb.disabled=true;
+  }
+}
+function showFeedback(res,correct,pts,team){
+  var q=G.cur.q, fb=$('fb'), who=G.teams.length>1?esc(team.name)+': ':'';
+  var head, line='';
+  if(correct){
+    head='Chính xác!';
+    line=who+'+'+pts.total+' điểm (cơ bản '+pts.base+(pts.speed?' + tốc độ '+pts.speed:'')+(pts.streak?' + chuỗi '+pts.streak:'')+')'+(G.cur.helped?'. Câu có dùng trợ giúp nên chỉ nhận một nửa điểm cơ bản':'')+'.';
+  }else if(res.status==='time'){
+    head='Hết giờ rồi!'; line=who+'0 điểm, không bị trừ điểm. Cùng xem đáp án nhé.';
+  }else if(res.status==='reveal'){
+    head='Đáp án do giáo viên công bố'; line=who+'0 điểm cho câu này.';
+  }else{
+    head='Chưa đúng, cùng xem lại nhé'; line=who+'0 điểm, không bị trừ điểm.';
+  }
+  var ansLine = correct?'':'<div class="ans">Đáp án đúng: '+answerText(q)+'</div>';
+  var last=(G.idx>=G.list.length-1), nxt=G.list[G.idx+1];
+  var label = last?'Xem kết quả':(G.mode==='journey' && nxt && nxt.level!==q.level?'Hoàn thành cấp '+q.level:'Câu tiếp theo');
+  var bossMsg = (G.hits>=G.need && correct && G.hits===G.need)?'<div class="ans">Trùm Esteron đã gục! '+(last?'':'Tiếp tục để nhận thêm điểm.')+'</div>':'';
+  fb.className='fb '+(correct?'ok':'bad');
+  fb.innerHTML='<h3>'+head+'</h3><div class="pts">'+line+'</div>'+ansLine+bossMsg+'<div class="explain"><b>Giải thích.</b> '+q.explain+'</div><div class="btnrow"><button class="btn primary" id="btnNext" type="button">'+label+'</button></div>';
+  fb.hidden=false;
+  var nb=$('btnNext'); nb.addEventListener('click',function(){sfx('click');nextQuestion();});
+  setTimeout(function(){try{nb.focus({preventScroll:true});fb.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){}},50);
+}
+
+/* ============ KẾT THÚC VÀ KẾT QUẢ ============ */
+function starSVG(on){
+  return '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="'+(on?'#f5b800':'#fff')+'" stroke="#0d1b3e" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+}
+function finish(){
+  clearTimer();
+  var N=G.list.length, ok=G.records.filter(function(r){return r.correct;}).length, bad=N-ok;
+  var acc=Math.round(ok/N*100), victory=G.hits>=G.need;
+  var total=G.teams.reduce(function(a,t){return a+t.score;},0);
+  var best=G.teams.reduce(function(a,t){return Math.max(a,t.best);},0);
+  var stars=victory?(acc>=90?3:acc>=75?2:1):0;
+
+  placeBoss(); bossState('bossResult',victory?'dead':'alive');
+  $('rsEyebrow').textContent=victory?'Chiến thắng':'Kết quả trận đấu';
+  $('rsTitle').textContent=victory?'Trùm Esteron đã bị hạ gục!':'Trùm Esteron vẫn đứng vững';
+  $('rsSub').textContent=victory?'Bạn trả lời đúng '+ok+'/'+N+' câu, vượt mốc '+G.need+' câu cần để hạ Trùm.':'Cần đúng ít nhất '+G.need+'/'+N+' câu để hạ Trùm, bạn đạt '+ok+'/'+N+'. Xem lời giải rồi thử lại nhé.';
+  $('rsStars').innerHTML=starSVG(stars>=1)+starSVG(stars>=2)+starSVG(stars>=3);
+  $('rsStats').innerHTML=
+    '<div class="card stat"><b>'+total+'</b><span>Tổng điểm</span></div>'+
+    '<div class="card stat"><b>'+ok+'</b><span>Câu đúng</span></div>'+
+    '<div class="card stat"><b>'+bad+'</b><span>Câu sai hoặc hết giờ</span></div>'+
+    '<div class="card stat"><b>'+acc+'%</b><span>Tỉ lệ đúng</span></div>'+
+    '<div class="card stat"><b>'+best+'</b><span>Chuỗi đúng dài nhất</span></div>';
+
+  // xếp hạng đội
+  var tw=$('rsTeams');
+  if(G.teams.length>1){
+    var sorted=G.teams.slice().sort(function(a,b){return b.score-a.score;});
+    tw.innerHTML='<h3 class="panel-title" style="margin-top:6px">Xếp hạng các đội trong ván này</h3><ol class="rank">'+
+      sorted.map(function(t,i){return '<li><span class="no">'+(i+1)+'</span><span>'+esc(t.name)+'<br><small style="color:var(--muted)">Đúng '+t.correct+' · Sai '+t.wrong+'</small></span><span class="sc">'+t.score+'</span></li>';}).join('')+'</ol>';
+  }else tw.innerHTML='';
+
+  // huy hiệu
+  var badges=[];
+  if(G.fast>=3) badges.push('Phản xạ nhanh');
+  if(best>=5) badges.push('Chuỗi lửa');
+  var l3=G.records.filter(function(r){return r.q.level===3;});
+  if(l3.length && l3.every(function(r){return r.correct;})) badges.push('Chinh phục cấp 3');
+  if(G.helpUsed===0 && acc>=70) badges.push('Tự lực hoàn toàn');
+  if(ok===N) badges.push('Hoàn hảo');
+  if(victory) badges.push('Hạ gục Trùm');
+  $('rsBadges').innerHTML=badges.length?badges.map(function(b){return '<span class="badge">★ '+b+'</span>';}).join(''):'<span style="color:var(--muted)">Chưa có huy hiệu. Chơi lại để mở khóa.</span>';
+
+  // phân tích chủ đề
+  var agg={};
+  G.records.forEach(function(r){var k=r.q.topic; agg[k]=agg[k]||{c:0,t:0}; agg[k].t++; if(r.correct) agg[k].c++;});
+  var rows='', weak=[], strong=[];
+  Object.keys(agg).forEach(function(k){
+    var a=agg[k], p=a.c/a.t, cls=p>=.75?'':(p<.6?'weak':'mid');
+    if(p>=.75) strong.push(k); else if(p<.6) weak.push(k);
+    rows+='<div class="topic '+cls+'"><span>'+esc(TOPICS[k].name)+'</span><div class="bar"><i style="width:'+Math.round(p*100)+'%"></i></div><b>'+a.c+'/'+a.t+'</b></div>';
+  });
+  $('rsTopics').innerHTML=rows;
+  var recs='';
+  if(strong.length) recs+='<li>Làm tốt: '+strong.map(function(k){return esc(TOPICS[k].name);}).join('; ')+'.</li>';
+  weak.forEach(function(k){recs+='<li><b>'+esc(TOPICS[k].name)+'.</b> '+TOPICS[k].note+'</li>';});
+  if(!weak.length) recs+='<li>Không có nội dung nào dưới mức yêu cầu. Hãy thử chơi cấp 3 với thời gian ngắn hơn để thử thách bản thân.</li>';
+  $('rsRecs').innerHTML=recs;
+
+  show('result');
+  if(victory){sfx('win'); confetti();} else sfx('lose');
+}
+function confetti(){
+  var box=$('confetti'), colors=['#ff7a1a','#3a37d1','#f5b800','#0e7f45','#c42b38'], h='';
+  for(var i=0;i<70;i++){
+    h+='<i style="left:'+(Math.random()*100)+'%;background:'+colors[i%5]+';animation-duration:'+(2.4+Math.random()*2.2)+'s;animation-delay:'+(Math.random()*.9)+'s"></i>';
+  }
+  box.innerHTML=h; setTimeout(function(){box.innerHTML='';},6000);
+}
+function renderReview(){
+  $('rvList').innerHTML=G.records.map(function(r,i){
+    var q=r.q, who=G.teams.length>1?' · '+esc(G.teams[r.team].name):'';
+    var status=r.correct?'Đúng, +'+r.pts+' điểm':(r.status==='time'?'Hết giờ':r.status==='reveal'?'Giáo viên công bố đáp án':'Sai');
+    return '<div class="card item'+(r.correct?'':' bad')+'"><div class="qmeta"><span class="chip lv">Câu '+(i+1)+who+'</span><span class="chip sub">'+q.bloom+'</span><span class="chip">'+esc(TOPICS[q.topic].name)+'</span><span class="chip">'+status+'</span></div>'+
+      '<div class="qline">'+q.q+'</div><div class="kv"><div>Bạn chọn: <b>'+r.given+'</b></div><div>Đáp án đúng: <b>'+answerText(q)+'</b></div></div>'+
+      '<div class="note" style="background:var(--surface)"><b>Lời giải.</b> '+q.explain+'</div></div>';
+  }).join('');
+}
+
+/* ============ TẠM DỪNG ============ */
+function pauseGame(){
+  if(!G||G.paused||$('s-game').hidden) return;
+  G.paused=true; $('ovPause').hidden=false; $('qCard').style.visibility='hidden'; $('btnResume').focus();
+}
+function resumeGame(){
+  if(!G||!G.paused) return;
+  G.paused=false; $('ovPause').hidden=true; $('qCard').style.visibility='visible'; tLast=performance.now();
+}
+
+/* ============ SỰ KIỆN ============ */
+document.addEventListener('click',function(e){
+  var go=e.target.closest('[data-go]');
+  if(go){
+    var t=go.getAttribute('data-go'); sfx('click');
+    if(t==='levels') renderLevels();
+    if(t==='start'){clearTimer(); if(G) G.paused=false; $('confetti').innerHTML=''; }
+    show(t); return;
+  }
+});
+$('btnStart').addEventListener('click',function(){sfx('click');renderLevels();show('levels');});
+$('btnGuide').addEventListener('click',function(){sfx('click');show('guide');});
+$('btnSound').addEventListener('click',function(){S.sound=!S.sound;updateSoundUI();sfx('click');});
+$('btnSetStart').addEventListener('click',openSettings);
+$('btnSetLevels').addEventListener('click',openSettings);
+$('setTeams').addEventListener('change',renderNames);
+$('btnSaveSet').addEventListener('click',function(){saveSettings();sfx('click');});
+$('btnJourney').addEventListener('click',function(){sfx('click');startGame([1,2,3],'journey');});
+$('levelCards').addEventListener('click',function(e){
+  var b=e.target.closest('[data-level]'); if(!b) return; sfx('click'); startGame([+b.getAttribute('data-level')],'single');
+});
+$('btnIlNext').addEventListener('click',function(){sfx('click');loadQuestion();});
+$('btnPause').addEventListener('click',pauseGame);
+$('btnResume').addEventListener('click',resumeGame);
+$('btnRestart').addEventListener('click',function(){startGame(G.levels,G.mode);});
+$('btnQuit').addEventListener('click',function(){clearTimer();G.paused=false;$('ovPause').hidden=true;$('qCard').style.visibility='visible';show('start');});
+$('btnAgain').addEventListener('click',function(){startGame(G.levels,G.mode);});
+$('btnAgain2').addEventListener('click',function(){startGame(G.levels,G.mode);});
+$('btnReview').addEventListener('click',function(){renderReview();show('review');});
+$('btnBackResult').addEventListener('click',function(){show('result');});
+$('helpFifty').addEventListener('click',useFifty);
+$('helpHint').addEventListener('click',useHint);
+$('gvReveal').addEventListener('click',function(){resolve({status:'reveal'});});
+$('answers').addEventListener('click',function(e){
+  var c=G&&G.cur; if(!c||c.locked||G.paused) return;
+  var o=e.target.closest('.opt'); if(!o||o.disabled) return;
+  if(o.hasAttribute('data-pos')) resolve({status:'answered',pos:+o.getAttribute('data-pos')});
+  else if(o.hasAttribute('data-tf')) resolve({status:'answered',value:o.getAttribute('data-tf')==='true'});
+});
+$('answers').addEventListener('submit',function(e){
+  e.preventDefault();
+  var c=G&&G.cur; if(!c||c.locked||G.paused) return;
+  var v=parseNum($('numIn').value);
+  if(isNaN(v)){$('numErr').textContent='Hãy nhập một số, ví dụ 8,2.';return;}
+  $('numErr').textContent='';
+  resolve({status:'answered',value:v});
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    if(!$('ovSettings').hidden){$('ovSettings').hidden=true;return;}
+    if(G&&G.paused){resumeGame();return;}
+  }
+  if(!G||$('s-game').hidden||G.paused||!$('ovSettings').hidden) return;
+  var c=G.cur; if(!c) return;
+  if(c.locked){
+    if(e.key==='Enter'&&document.activeElement&&document.activeElement.id!=='btnNext'){var nb=$('btnNext'); if(nb) nb.click();}
+    return;
+  }
+  if(e.target&&e.target.tagName==='INPUT') return;
+  if(c.q.type==='mcq'&&/^[1-4]$/.test(e.key)){
+    var pos=+e.key-1; if(c.out.indexOf(pos)>-1) return; resolve({status:'answered',pos:pos});
+  }else if(c.q.type==='tf'&&(e.key==='1'||e.key==='2')){
+    resolve({status:'answered',value:e.key==='1'});
+  }
+});
+
+/* ============ KHỞI ĐỘNG ============ */
+placeBoss(); updateSoundUI(); renderLevels();
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đấu Trường Tri Thức PK - Tournament Arena</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Be Vietnam Pro & Lexend (Sans-serif chuẩn sư phạm, dễ đọc) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Lexend:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --amber: #fbbf24;
+            --red-fighter: #f87171;
+            --blue-fighter: #60a5fa;
+            --arena-bg-1: #0b1120;
+            --arena-bg-2: #172554;
+            --arena-bg-3: #1e1b4b;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: "Be Vietnam Pro", sans-serif;
+            background: radial-gradient(circle at 50% 0%, #1e3a8a 0%, #0f172a 52%, #090d16 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: "Lexend", "Be Vietnam Pro", sans-serif;
+        }
+
+        /* ==========================================================================
+           CORE PK TOURNAMENT STYLES (KẾ THỪA & PHÁT TRIỂN TỪ CSS CỦA BẠN)
+           ========================================================================== */
+        .pk-duel {
+            display: flex;
+            gap: 12px;
+            align-items: stretch;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        .pk-fighter {
+            flex: 1;
+            max-width: 260px;
+            border-radius: 18px;
+            border: 3px solid rgba(255, 255, 255, .5);
+            background: rgba(255, 255, 255, .1);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            padding: 18px 14px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: transform .15s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+            font-family: inherit;
+            position: relative;
+        }
+
+        .pk-fighter:hover {
+            transform: translateY(-4px) scale(1.03);
+        }
+
+        .pk-fighter.red {
+            border-color: #f87171;
+            background: linear-gradient(180deg, rgba(239, 68, 68, 0.22) 0%, rgba(127, 29, 29, 0.28) 100%);
+        }
+
+        .pk-fighter.blue {
+            border-color: #60a5fa;
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.22) 0%, rgba(30, 58, 138, 0.28) 100%);
+        }
+
+        .pk-fighter.active-buzz {
+            border-color: var(--amber) !important;
+            background: rgba(251, 191, 36, 0.22) !important;
+            box-shadow: 0 0 28px rgba(251, 191, 36, 0.65);
+            transform: translateY(-4px) scale(1.03);
+        }
+
+        .pk-fighter.win {
+            border-color: #fbbf24;
+            background: rgba(251, 191, 36, .25);
+            box-shadow: 0 0 26px rgba(251, 191, 36, .6);
+        }
+
+        .pk-fighter-ava {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: #fff;
+            border: 2px solid #fff;
+            flex: none;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        .pk-fighter.red .pk-fighter-ava {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+        }
+
+        .pk-fighter.blue .pk-fighter-ava {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        }
+
+        .pk-fighter-name {
+            font-weight: 800;
+            font-size: 1.05rem;
+            word-break: break-word;
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        .pk-vs {
+            align-self: center;
+            font-family: "Be Vietnam Pro", sans-serif;
+            font-weight: 800;
+            font-size: 2rem;
+            color: #fbbf24;
+            text-shadow: 0 4px 14px rgba(0, 0, 0, .5), 0 0 22px rgba(251, 191, 36, 0.55);
+            padding: 0 6px;
+        }
+
+        .pk-bracket-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .pk-seed {
+            background: rgba(255, 255, 255, .1);
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(255, 255, 255, .35);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-weight: 800;
+            color: #fff;
+            min-width: 126px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .pk-seed.win {
+            border-color: #fbbf24;
+            background: rgba(251, 191, 36, .25);
+            box-shadow: 0 0 22px rgba(251, 191, 36, .5);
+        }
+
+        .pk-seed.champ {
+            background: var(--amber);
+            color: #231a00;
+            border-color: #fff;
+            box-shadow: 0 0 32px rgba(251, 191, 36, 0.85);
+            transform: scale(1.05);
+        }
+
+        .pk-seed.dim {
+            opacity: .3;
+            filter: grayscale(0.7);
+        }
+
+        /* ==========================================================================
+           ARENA UI ENHANCEMENTS & ANIMATIONS
+           ========================================================================== */
+        .arena-panel {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        .option-tile {
+            background: rgba(30, 41, 59, 0.85);
+            border: 2px solid rgba(148, 163, 184, 0.35);
+            transition: all 0.18s ease;
+        }
+
+        .option-tile:hover:not(:disabled) {
+            border-color: #fbbf24;
+            background: rgba(51, 65, 85, 0.95);
+            transform: translateY(-2px);
+        }
+
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55); }
+            50% { box-shadow: 0 0 0 12px rgba(251, 191, 36, 0); }
+        }
+        .btn-gold-pulse {
+            animation: pulseGold 2s infinite;
+        }
+
+        @keyframes shakeHit {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-7px); }
+            75% { transform: translateX(7px); }
+        }
+        .animate-shake {
+            animation: shakeHit 0.38s ease-in-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.94); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 99px;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen">
+
+    <!-- ==================== TOP ARENA HEADER ==================== -->
+    <header class="bg-slate-950/85 backdrop-blur-md border-b border-white/10 px-4 py-3 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Title -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="arena.confirmGoHome()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-slate-950 flex items-center justify-center font-black text-xl shadow-lg shadow-amber-500/30">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <h1 class="font-heading font-black text-base sm:text-xl tracking-wide bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-500 bg-clip-text text-transparent">
+                        ĐẤU TRƯỜNG TRI THỨC PK
+                    </h1>
+                    <p class="text-[11px] text-slate-400 font-medium hidden sm:block">
+                        Tournament PK Duel Arena • Thi Đấu Đối Kháng Loại Trực Tiếp
+                    </p>
+                </div>
+            </div>
+
+            <!-- Toolbar Actions -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <!-- Bracket View Toggle (when tournament active) -->
+                <button id="headerBracketBtn" onclick="arena.showBracketScreen()" class="hidden px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-400/40 text-xs sm:text-sm font-bold items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-sitemap"></i>
+                    <span class="hidden md:inline">Sơ đồ nhánh đấu</span>
+                </button>
+
+                <!-- Sound Toggle -->
+                <button onclick="soundFX.toggle()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 border border-white/15 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer" title="Bật / Tắt Âm thanh">
+                    <i id="soundIcon" class="fa-solid fa-volume-high text-amber-400"></i>
+                    <span id="soundLabel" class="hidden md:inline">Âm thanh</span>
+                </button>
+
+                <!-- Question Bank Manager -->
+                <button onclick="arena.openBankModal()" class="px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-database text-indigo-300"></i>
+                    <span class="hidden sm:inline">Ngân hàng câu hỏi</span>
+                </button>
+
+                <!-- New Tournament -->
+                <button onclick="arena.confirmGoHome()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer" title="Thiết lập giải đấu mới">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span class="hidden md:inline">Giải mới</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN ARENA VIEWPORT ==================== -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 flex flex-col justify-center">
+
+        <!-- ================================================================
+             MÀN HÌNH 1: SẢNH KHỞI TẠO GIẢI ĐẤU (TOURNAMENT SETUP)
+        ================================================================ -->
+        <section id="screen-setup" class="w-full max-w-4xl mx-auto animate-pop">
+            <div class="arena-panel rounded-3xl p-5 sm:p-8 space-y-6">
+                
+                <!-- Header Banner -->
+                <div class="text-center space-y-2 border-b border-white/10 pb-5">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
+                        <i class="fa-solid fa-bolt"></i> Sân Khấu Đấu Trí Loại Trực Tiếp
+                    </span>
+                    <h2 class="font-heading text-2xl sm:text-4xl font-black text-white">
+                        THIẾT LẬP GIẢI ĐẤU PK
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto">
+                        Chọn quy mô nhánh đấu (4 hoặc 8 đội/thí sinh), thể thức phân thắng bại và bộ câu hỏi môn học để bắt đầu tranh cúp vô địch!
+                    </p>
+                </div>
+
+                <!-- Tournament Parameters Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                    <!-- Bracket Size -->
+                    <div class="bg-slate-900/80 p-3.5 rounded-2xl border border-white/10">
+                        <label class="block text-xs font-bold text-amber-300 uppercase mb-1.5">
+                            <i class="fa-solid fa-users mr-1"></i> Quy mô giải đấu:
+                        </label>
+                        <select id="bracketSizeSelect" onchange="arena.renderParticipantInputs()" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 font-bold text-white focus:outline-none focus:border-amber-400">
+                            <option value="4">4 Đội / Thí sinh (Bán kết)</option>
+                            <option value="8" selected>8 Đội / Thí sinh (Tứ kết)</option>
+                        </select>
+                    </div>
+
+                    <!-- Match Format -->
+                    <div class="bg-slate-900/80 p-3.5 rounded-2xl border border-white/10">
+                        <label class="block text-xs font-bold text-amber-300 uppercase mb-1.5">
+                            <i class="fa-solid fa-fire mr-1"></i> Thể thức mỗi trận:
+                        </label>
+                        <select id="matchFormatSelect" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 font-bold text-white focus:outline-none focus:border-amber-400">
+                            <option value="BO1" selected>Đấu 1 câu quyết định (BO1)</option>
+                            <option value="BO3">Chạm 2 điểm thắng (BO3)</option>
+                            <option value="JUDGE">Giáo viên chấm trực tiếp</option>
+                        </select>
+                    </div>
+
+                    <!-- Subject Topic -->
+                    <div class="bg-slate-900/80 p-3.5 rounded-2xl border border-white/10">
+                        <label class="block text-xs font-bold text-amber-300 uppercase mb-1.5">
+                            <i class="fa-solid fa-book-open mr-1"></i> Chủ đề câu hỏi:
+                        </label>
+                        <select id="subjectSelect" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 font-bold text-white focus:outline-none focus:border-amber-400">
+                            <option value="ALL" selected>Tổng hợp kiến thức THPT</option>
+                            <option value="TOAN">Toán học THPT</option>
+                            <option value="LY_HOA_SINH">Khoa học Tự nhiên (Lí-Hóa-Sinh)</option>
+                            <option value="SU_DIA">Khoa học Xã hội (Sử-Địa)</option>
+                            <option value="TIN">Tin học & Công nghệ số</option>
+                            <option value="CUSTOM">Bộ câu hỏi Giáo viên tự nhập</option>
+                        </select>
+                    </div>
+
+                    <!-- Timer Config -->
+                    <div class="bg-slate-900/80 p-3.5 rounded-2xl border border-white/10">
+                        <label class="block text-xs font-bold text-amber-300 uppercase mb-1.5">
+                            <i class="fa-regular fa-clock mr-1"></i> Thời gian suy nghĩ:
+                        </label>
+                        <select id="timerConfigSelect" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 font-bold text-white focus:outline-none focus:border-amber-400">
+                            <option value="15">15 Giây / Câu</option>
+                            <option value="20" selected>20 Giây / Câu</option>
+                            <option value="30">30 Giây / Câu</option>
+                            <option value="0">Không giới hạn</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Participants Roster Editor -->
+                <div class="bg-slate-900/70 p-4 sm:p-5 rounded-2xl border border-white/10 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-heading font-bold text-sm sm:text-base text-white flex items-center gap-2">
+                            <i class="fa-solid fa-id-badge text-amber-400"></i>
+                            <span>Danh sách Hạt giống tham gia thi đấu:</span>
+                        </h3>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="arena.fillSampleNames('teams')" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 text-xs font-bold transition cursor-pointer">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Tên Tổ / Nhóm mẫu
+                            </button>
+                            <button type="button" onclick="arena.fillSampleNames('students')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 text-xs font-bold transition cursor-pointer">
+                                <i class="fa-solid fa-user-graduate mr-1"></i>Tên Học sinh mẫu
+                            </button>
+                            <button type="button" onclick="arena.shuffleParticipantInputs()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 text-xs font-bold transition cursor-pointer" title="Bốc thăm xáo trộn hạt giống">
+                                <i class="fa-solid fa-shuffle"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="participantsInputGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+                        <!-- Rendered dynamically by JS -->
+                    </div>
+                </div>
+
+                <!-- Start Tournament CTA -->
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="arena.startTournament()" class="btn-gold-pulse w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-heading font-black text-lg sm:text-xl tracking-wide shadow-xl flex items-center justify-center gap-3 cursor-pointer transition transform active:scale-95">
+                        <i class="fa-solid fa-swords"></i>
+                        <span>KHỞI TRANH GIẢI ĐẤU</span>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================
+             MÀN HÌNH 2: SƠ ĐỒ NHÁNH ĐẤU (TOURNAMENT BRACKET VIEW)
+        ================================================================ -->
+        <section id="screen-bracket" class="w-full hidden animate-pop space-y-6">
+            <div class="arena-panel rounded-3xl p-5 sm:p-8 space-y-6">
+                
+                <!-- Bracket Header & Next Match Callout -->
+                <div class="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-white/10 pb-5">
+                    <div>
+                        <span id="bracketStatusChip" class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold uppercase">
+                            Sơ đồ thi đấu loại trực tiếp
+                        </span>
+                        <h2 class="font-heading text-2xl sm:text-3xl font-black text-white mt-1.5">
+                            BẢNG NHÁNH ĐẤU PK
+                        </h2>
+                    </div>
+
+                    <div id="nextMatchCalloutBox" class="flex flex-col sm:flex-row items-center gap-3 bg-slate-900/90 px-4 py-3 rounded-2xl border border-amber-400/40">
+                        <div class="text-center sm:text-left">
+                            <div class="text-[11px] font-bold text-slate-400 uppercase" id="nextMatchRoundLabel">Trận tiếp theo • Tứ kết 1</div>
+                            <div class="font-heading font-extrabold text-sm sm:text-base text-amber-300" id="nextMatchPairLabel">
+                                Đội 1 vs Đội 2
+                            </div>
+                        </div>
+                        <button id="enterDuelBtn" onclick="arena.launchCurrentMatch()" class="btn-gold-pulse px-6 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-heading font-black text-sm sm:text-base flex items-center gap-2 cursor-pointer whitespace-nowrap">
+                            <i class="fa-solid fa-fire"></i>
+                            <span>VÀO TRẬN ĐẤU</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Bracket Tree Container using .pk-bracket-row & .pk-seed -->
+                <div id="bracketTreeContainer" class="space-y-6">
+                    <!-- Rounds & .pk-bracket-row rendered here -->
+                </div>
+
+                <!-- Legend -->
+                <div class="pt-4 border-t border-white/10 flex flex-wrap items-center justify-center gap-5 text-xs font-semibold text-slate-300">
+                    <span class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-amber-400/25 border-2 border-amber-400 inline-block"></span> Đã chiến thắng</span>
+                    <span class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-amber-400 border-2 border-white inline-block"></span> Nhà Vô Địch</span>
+                    <span class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-white/10 border-2 border-white/35 opacity-30 inline-block"></span> Đã dừng bước</span>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================
+             MÀN HÌNH 3: SÀN ĐẤU ĐỐI KHÁNG TRỰC TIẾP (.pk-duel & .pk-fighter)
+        ================================================================ -->
+        <section id="screen-duel" class="w-full max-w-5xl mx-auto hidden animate-pop space-y-5">
+            
+            <!-- Match Header Info Bar -->
+            <div class="arena-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span id="duelRoundBadge" class="px-3.5 py-1 rounded-xl bg-amber-400 text-slate-950 font-heading font-black text-xs sm:text-sm uppercase">
+                        BÁN KẾT 1
+                    </span>
+                    <span id="duelFormatBadge" class="px-3 py-1 rounded-xl bg-white/10 text-slate-200 border border-white/15 text-xs font-bold">
+                        Thể thức: BO1
+                    </span>
+                </div>
+
+                <!-- Timer Control -->
+                <div id="duelTimerWrapper" class="flex items-center gap-2 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-white/15">
+                    <i class="fa-regular fa-clock text-amber-400"></i>
+                    <span id="duelTimerText" class="font-heading font-black text-lg text-white">20s</span>
+                    <button onclick="arena.toggleTimer()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center text-xs cursor-pointer" title="Tạm dừng / Chạy tiếp">
+                        <i id="duelTimerIcon" class="fa-solid fa-pause"></i>
+                    </button>
+                    <button onclick="arena.resetTimer()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center text-xs cursor-pointer" title="Đặt lại đồng hồ">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                </div>
+
+                <button onclick="arena.showBracketScreen()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-sitemap"></i>
+                    <span>Xem nhánh đấu</span>
+                </button>
+            </div>
+
+            <!-- CORE DUEL ARENA STAGE (.pk-duel, .pk-fighter.red, .pk-vs, .pk-fighter.blue) -->
+            <div class="pk-duel">
+                <!-- RED FIGHTER -->
+                <button type="button" id="fighterRedCard" onclick="arena.buzzFighter('red')" class="pk-fighter red">
+                    <div class="w-full flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-rose-300">
+                        <span>GÓC ĐỎ</span>
+                        <span class="px-2 py-0.5 rounded bg-rose-500/30 border border-rose-400/40 text-white">Phím A</span>
+                    </div>
+                    <div id="fighterRedAva" class="pk-fighter-ava">Đ1</div>
+                    <div id="fighterRedName" class="pk-fighter-name">Tổ 1</div>
+                    <div id="fighterRedScore" class="px-3.5 py-1 rounded-full bg-black/35 border border-rose-400/50 text-xs font-extrabold text-amber-300">
+                        Điểm trận: 0
+                    </div>
+                    <div id="fighterRedStatus" class="text-[11px] font-bold text-rose-200">
+                        Bấm để giành quyền!
+                    </div>
+                </button>
+
+                <!-- VS BADGE -->
+                <div class="pk-vs flex flex-col items-center justify-center">
+                    <span>VS</span>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">PK DUEL</span>
+                </div>
+
+                <!-- BLUE FIGHTER -->
+                <button type="button" id="fighterBlueCard" onclick="arena.buzzFighter('blue')" class="pk-fighter blue">
+                    <div class="w-full flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-sky-300">
+                        <span>GÓC XANH</span>
+                        <span class="px-2 py-0.5 rounded bg-sky-500/30 border border-sky-400/40 text-white">Phím L</span>
+                    </div>
+                    <div id="fighterBlueAva" class="pk-fighter-ava">Đ2</div>
+                    <div id="fighterBlueName" class="pk-fighter-name">Tổ 2</div>
+                    <div id="fighterBlueScore" class="px-3.5 py-1 rounded-full bg-black/35 border border-sky-400/50 text-xs font-extrabold text-amber-300">
+                        Điểm trận: 0
+                    </div>
+                    <div id="fighterBlueStatus" class="text-[11px] font-bold text-sky-200">
+                        Bấm để giành quyền!
+                    </div>
+                </button>
+            </div>
+
+            <!-- QUESTION & ANSWER STAGE CARD -->
+            <div class="arena-panel rounded-3xl p-5 sm:p-7 space-y-5">
+                
+                <!-- Status & Instruction Banner -->
+                <div id="duelInstructionBanner" class="bg-amber-400/15 border border-amber-400/40 rounded-2xl px-4 py-3 text-center text-xs sm:text-sm font-extrabold text-amber-300 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-bell animate-bounce"></i>
+                    <span id="duelInstructionText">Hai đấu thủ sẵn sàng! Nhấn vào thẻ đội hoặc phím A / L để giành quyền trả lời!</span>
+                </div>
+
+                <!-- Question Box (Hidden in JUDGE-only mode if desired, shown in Quiz mode) -->
+                <div id="duelQuizContainer" class="space-y-4">
+                    <div class="bg-slate-900/90 border border-white/15 rounded-2xl p-4 sm:p-6">
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-400 mb-2">
+                            <span id="duelQTopic" class="text-amber-300">Chủ đề: Tổng hợp kiến thức</span>
+                            <span id="duelQCount">Câu hỏi đối kháng</span>
+                        </div>
+                        <h3 id="duelQText" class="font-heading font-bold text-lg sm:text-xl md:text-2xl text-white leading-relaxed">
+                            Nội dung câu hỏi sẽ hiển thị tại đây...
+                        </h3>
+                    </div>
+
+                    <!-- 4 Multiple Choice Options -->
+                    <div id="duelOptionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Direct Teacher Judge Panel (For JUDGE mode or manual override) -->
+                <div id="judgeManualPanel" class="bg-slate-900/70 border border-white/10 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-xs font-bold text-slate-300">
+                        <i class="fa-solid fa-gavel text-amber-400 mr-1.5"></i>
+                        <span>Quyền Trọng Tài Giáo Viên (Chấm điểm / Phân thắng nhanh):</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="arena.awardPointTo('red')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition cursor-pointer">
+                            +1 Điểm Góc Đỏ
+                        </button>
+                        <button onclick="arena.awardPointTo('blue')" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition cursor-pointer">
+                            +1 Điểm Góc Xanh
+                        </button>
+                        <button onclick="arena.loadNewDuelQuestion()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold transition cursor-pointer">
+                            <i class="fa-solid fa-shuffle mr-1"></i>Đổi câu hỏi
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Explanation & Next Step Bar -->
+                <div id="duelFeedbackBox" class="hidden rounded-2xl p-4 sm:p-5 border-2 space-y-2 animate-pop">
+                    <div class="flex items-center gap-2 font-heading font-extrabold text-base sm:text-lg" id="duelFeedbackTitleRow">
+                        <i id="duelFeedbackIcon" class="fa-solid fa-circle-check"></i>
+                        <span id="duelFeedbackTitle">Chính xác!</span>
+                    </div>
+                    <p id="duelFeedbackExp" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                        Giải thích kiến thức trọng tâm...
+                    </p>
+                    <div class="pt-2 flex justify-end gap-3">
+                        <button id="duelNextRoundQBtn" onclick="arena.nextQuestionInMatch()" class="hidden px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-heading font-black text-sm cursor-pointer">
+                            CÂU TIẾP THEO TRONG TRẬN <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                        <button id="duelFinishMatchBtn" onclick="arena.returnToBracketAfterWin()" class="hidden px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-heading font-black text-sm shadow-lg cursor-pointer">
+                            CẬP NHẬT NHÁNH ĐẤU <i class="fa-solid fa-sitemap ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================
+             MÀN HÌNH 4: BỤC VINH QUANG NHÀ VÔ ĐỊCH (CHAMPION PODIUM)
+        ================================================================ -->
+        <section id="screen-champion" class="w-full max-w-3xl mx-auto hidden animate-pop">
+            <div class="arena-panel rounded-3xl p-6 sm:p-10 text-center space-y-6 border-2 border-amber-400/60 relative overflow-hidden">
+                
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-heading font-black text-xs uppercase tracking-wider shadow-lg">
+                    <i class="fa-solid fa-crown"></i> Quán Quân Đấu Trường Tri Thức PK
+                </div>
+
+                <h2 class="font-heading text-3xl sm:text-5xl font-black text-white tracking-tight">
+                    NHÀ VÔ ĐỊCH GIẢI ĐẤU!
+                </h2>
+
+                <!-- Champion Seed Card (.pk-seed.champ) -->
+                <div class="flex justify-center py-2">
+                    <div class="pk-seed champ px-8 py-6 rounded-3xl min-w-[240px]">
+                        <div class="text-4xl">👑</div>
+                        <div id="champAvaCircle" class="w-20 h-20 rounded-full bg-slate-950 text-amber-400 border-4 border-white flex items-center justify-center font-heading font-black text-2xl shadow-xl">
+                            W1
+                        </div>
+                        <div id="champWinnerName" class="font-heading font-black text-2xl sm:text-3xl">
+                            Tổ 1
+                        </div>
+                        <div class="text-xs font-extrabold uppercase tracking-widest opacity-80">
+                            Đỉnh Cao Tri Thức
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-sm sm:text-base text-slate-300 max-w-lg mx-auto">
+                    Xin chúc mừng nhà vô địch đã xuất sắc vượt qua mọi đối thủ trên sàn đấu loại trực tiếp!
+                </p>
+
+                <!-- Action Buttons -->
+                <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="arena.replaySameRoster()" class="px-7 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-heading font-black text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Đấu lại cùng danh sách</span>
+                    </button>
+                    <button onclick="arena.confirmGoHome()" class="px-7 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-heading font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>Thiết lập giải đấu mới</span>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="text-center py-3 px-4 text-xs text-slate-400 border-t border-white/10 bg-slate-950/60">
+        <strong>Đấu Trường Tri Thức PK</strong> • Công cụ tổ chức thi đấu đối kháng loại trực tiếp cho lớp học
+    </footer>
+
+    <!-- ================================================================
+         MODAL QUẢN LÝ NGÂN HÀNG CÂU HỎI & NHẬP NHANH CHO GIÁO VIÊN
+    ================================================================ -->
+    <div id="bankModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-slate-900 border border-white/20 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-slate-100">
+            
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-slate-800 border-b border-white/10 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-database text-amber-400 text-xl"></i>
+                    <div>
+                        <h3 class="font-heading font-bold text-lg text-white">Quản Lý Ngân Hàng Câu Hỏi Đấu Trường</h3>
+                        <p class="text-xs text-slate-400">Xem câu hỏi theo môn học, thêm câu mới hoặc dán nhanh danh sách câu hỏi</p>
+                    </div>
+                </div>
+                <button onclick="arena.closeBankModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 overflow-y-auto flex-grow space-y-4">
+                
+                <!-- Controls Row -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800/80 p-3 rounded-2xl border border-white/10">
+                    <select id="bankFilterSubject" onchange="arena.renderBankList()" class="bg-slate-900 border border-slate-600 rounded-xl px-3 py-1.5 text-xs font-bold text-white">
+                        <option value="ALL">Tất cả môn học</option>
+                        <option value="TOAN">Toán học THPT</option>
+                        <option value="LY_HOA_SINH">Lí - Hóa - Sinh</option>
+                        <option value="SU_DIA">Lịch sử - Địa lí</option>
+                        <option value="TIN">Tin học THPT</option>
+                        <option value="CUSTOM">Câu hỏi Giáo viên tự nhập</option>
+                    </select>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="arena.toggleSingleAddForm()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-plus"></i> Thêm 1 câu
+                        </button>
+                        <button onclick="arena.toggleBulkPasteForm()" class="px-3 py-1.5 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 text-sky-300 border border-sky-400/40 text-xs font-bold flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-paste"></i> Dán nhanh nhiều câu
+                        </button>
+                        <button onclick="arena.resetDefaultBank()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-400/40 text-xs font-bold cursor-pointer">
+                            Khôi phục mặc định
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Single Add Form -->
+                <div id="singleAddForm" class="hidden bg-slate-800 p-4 rounded-2xl border border-amber-400/40 space-y-3 text-xs">
+                    <h4 class="font-bold text-amber-300 text-sm">Thêm Câu Hỏi Trắc Nghiệm Mới</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <select id="addQSubject" class="p-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white font-bold">
+                            <option value="CUSTOM">Bộ câu hỏi Giáo viên tự nhập</option>
+                            <option value="TOAN">Toán học THPT</option>
+                            <option value="LY_HOA_SINH">Lí - Hóa - Sinh</option>
+                            <option value="SU_DIA">Lịch sử - Địa lí</option>
+                            <option value="TIN">Tin học THPT</option>
+                        </select>
+                        <input type="text" id="addQText" placeholder="Nhập nội dung câu hỏi..." class="p-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white">
+                        <input type="text" id="addOptA" placeholder="Phương án A" class="p-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white">
+                        <input type="text" id="addOptB" placeholder="Phương án B" class="p-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white">
+                        <input type="text" id="addOptC" placeholder="Phương án C" class="p-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white">
+                        <input type="text" id="addOptD" placeholder="Phương án D" class="p-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white">
+                        <select id="addQCorrect" class="p-2.5 rounded-xl bg-slate-900 border border-slate-600 text-emerald-400 font-bold">
+                            <option value="0">Đáp án đúng: A</option>
+                            <option value="1">Đáp án đúng: B</option>
+                            <option value="2">Đáp án đúng: C</option>
+                            <option value="3">Đáp án đúng: D</option>
+                        </select>
+                        <input type="text" id="addQExp" placeholder="Giải thích ngắn gọn..." class="p-2.5 rounded-xl bg-slate-900 border border-slate-600 text-white">
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="arena.toggleSingleAddForm()" class="px-4 py-1.5 rounded-xl bg-slate-700 font-bold">Hủy</button>
+                        <button onclick="arena.saveSingleQuestion()" class="px-4 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold">Lưu câu hỏi</button>
+                    </div>
+                </div>
+
+                <!-- Bulk Paste Form -->
+                <div id="bulkPasteForm" class="hidden bg-slate-800 p-4 rounded-2xl border border-sky-400/40 space-y-3 text-xs">
+                    <h4 class="font-bold text-sky-300 text-sm">Dán Nhanh Nhiều Câu Hỏi (Mỗi câu 1 dòng theo định dạng)</h4>
+                    <p class="text-slate-400">Định dạng mỗi dòng: <code class="text-amber-300">Câu hỏi | Đáp án A | Đáp án B | Đáp án C | Đáp án D | A (hoặc B/C/D) | Giải thích</code></p>
+                    <textarea id="bulkPasteTextarea" rows="4" placeholder="Ví dụ: Thủ đô của Việt Nam là gì? | Hà Nội | TP.HCM | Đà Nẵng | Huế | A | Hà Nội là thủ đô của nước CHXHCN Việt Nam." class="w-full p-3 rounded-xl bg-slate-900 border border-slate-600 text-white font-mono text-xs"></textarea>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="arena.toggleBulkPasteForm()" class="px-4 py-1.5 rounded-xl bg-slate-700 font-bold">Hủy</button>
+                        <button onclick="arena.importBulkQuestions()" class="px-4 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold">Nhập danh sách</button>
+                    </div>
+                </div>
+
+                <!-- List of Questions -->
+                <div id="bankListContainer" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-3.5 bg-slate-800 border-t border-white/10 flex justify-end">
+                <button onclick="arena.closeBankModal()" class="px-6 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer">Hoàn tất</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal (No alert/confirm!) -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-white/20 rounded-3xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl animate-pop">
+            <div class="w-14 h-14 rounded-2xl bg-amber-400/20 text-amber-400 flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="font-heading font-extrabold text-xl text-white">Quay về Sảnh Thiết Lập?</h3>
+            <p class="text-sm text-slate-300">Tiến trình giải đấu hiện tại sẽ được đặt lại để bạn cấu hình danh sách đội mới.</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="document.getElementById('confirmModal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm cursor-pointer">Tiếp tục đấu</button>
+                <button onclick="arena.executeGoHome()" class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm cursor-pointer">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT TOURNAMENT ENGINE ==================== -->
+    <script>
+        /* ==========================================================================
+           1. WEB AUDIO API SOUND SYNTHESIZER
+           ========================================================================== */
+        class ArenaSoundFX {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                const icon = document.getElementById('soundIcon');
+                const label = document.getElementById('soundLabel');
+                if (this.enabled) {
+                    icon.className = 'fa-solid fa-volume-high text-amber-400';
+                    if (label) label.innerText = 'Âm thanh';
+                    this.playClick();
+                } else {
+                    icon.className = 'fa-solid fa-volume-xmark text-slate-500';
+                    if (label) label.innerText = 'Đã tắt';
+                }
+            }
+
+            playClick() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.07);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.07);
+                } catch (e) {}
+            }
+
+            // Tiếng cồng khai trận đấu PK
+            playGong() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    [196, 293.66, 392].forEach(freq => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now);
+                        gain.gain.setValueAtTime(0.2, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.65);
+                    });
+                } catch (e) {}
+            }
+
+            // Tiếng chuông giành quyền trả lời
+            playBuzz(isRed) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(isRed ? 587.33 : 783.99, now);
+                    osc.frequency.setValueAtTime(isRed ? 783.99 : 1046.50, now + 0.08);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } catch (e) {}
+            }
+
+            // Tiếng trả lời đúng / thắng trận
+            playWin() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((f, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(f, now + idx * 0.08);
+                        gain.gain.setValueAtTime(0.2, now + idx * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + idx * 0.08);
+                        osc.stop(now + idx * 0.08 + 0.35);
+                    });
+                } catch (e) {}
+            }
+
+            // Tiếng trả lời sai
+            playWrong() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(200, now);
+                    osc.frequency.linearRampToValueAtTime(130, now + 0.35);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } catch (e) {}
+            }
+        }
+
+        const soundFX = new ArenaSoundFX();
+
+        /* ==========================================================================
+           2. DEFAULT MULTI-SUBJECT HIGH SCHOOL QUESTION BANK (GDPT 2018)
+           ========================================================================== */
+        const DEFAULT_ARENA_QUESTIONS = [
+            // TOÁN HỌC
+            {
+                id: 1,
+                subject: "TOAN",
+                subjectLabel: "Toán học THPT",
+                question: "Trong các câu sau, câu nào là một mệnh đề toán học?",
+                options: [
+                    "Hôm nay trời đẹp quá!",
+                    "Bạn đã làm bài tập Toán chưa?",
+                    "Số 15 chia hết cho 3.",
+                    "x + 2 = 5"
+                ],
+                correct: 2,
+                explanation: "'Số 15 chia hết cho 3' là một khẳng định có tính đúng sai rõ ràng (mệnh đề đúng)."
+            },
+            {
+                id: 2,
+                subject: "TOAN",
+                subjectLabel: "Toán học THPT",
+                question: "Cho tập hợp A = {1; 2; 3; 4} và B = {3; 4; 5; 6}. Tập hợp A ∩ B là:",
+                options: [
+                    "{1; 2; 3; 4; 5; 6}",
+                    "{3; 4}",
+                    "{1; 2}",
+                    "{5; 6}"
+                ],
+                correct: 1,
+                explanation: "Giao của hai tập hợp A ∩ B gồm các phần tử thuộc cả A và B, đó là {3; 4}."
+            },
+            {
+                id: 3,
+                subject: "TOAN",
+                subjectLabel: "Toán học THPT",
+                question: "Giá trị của sin(30°) bằng bao nhiêu?",
+                options: [
+                    "1/2",
+                    "√2/2",
+                    "√3/2",
+                    "1"
+                ],
+                correct: 0,
+                explanation: "Theo bảng giá trị lượng giác các góc đặc biệt: sin(30°) = 1/2."
+            },
+            // LÍ - HÓA - SINH
+            {
+                id: 4,
+                subject: "LY_HOA_SINH",
+                subjectLabel: "Vật lí THPT",
+                question: "Đơn vị nào sau đây là đơn vị cơ bản trong hệ đo lường quốc tế SI?",
+                options: [
+                    "Newton (N)",
+                    "Joule (J)",
+                    "Kilôgam (kg)",
+                    "Watt (W)"
+                ],
+                correct: 2,
+                explanation: "Kilôgam (kg) là một trong 7 đơn vị cơ bản của hệ SI; N, J, W là các đơn vị dẫn xuất."
+            },
+            {
+                id: 5,
+                subject: "LY_HOA_SINH",
+                subjectLabel: "Hóa học THPT",
+                question: "Hạt mang điện tích dương nằm trong hạt nhân nguyên tử là:",
+                options: [
+                    "Electron",
+                    "Proton",
+                    "Neutron",
+                    "Photon"
+                ],
+                correct: 1,
+                explanation: "Hạt nhân nguyên tử gồm proton mang điện tích dương (+1) và neutron không mang điện."
+            },
+            {
+                id: 6,
+                subject: "LY_HOA_SINH",
+                subjectLabel: "Sinh học THPT",
+                question: "Bốn nhóm đại phân tử sinh học chính cấu tạo nên tế bào sống gồm:",
+                options: [
+                    "Carbohydrate, lipid, protein và nucleic acid.",
+                    "Nước, muối khoáng, vitamin và lipid.",
+                    "Glucose, tinh bột, cellulose và chitin.",
+                    "DNA, RNA, ATP và enzyme."
+                ],
+                correct: 0,
+                explanation: "4 đại phân tử hữu cơ chính của tế bào là Carbohydrate, Lipid, Protein và Nucleic acid."
+            },
+            // LỊCH SỬ - ĐỊA LÍ
+            {
+                id: 7,
+                subject: "SU_DIA",
+                subjectLabel: "Lịch sử THPT",
+                question: "Nguyên tắc quan trọng nhất trong nghiên cứu và phản ánh lịch sử của Sử học là:",
+                options: [
+                    "Khách quan.",
+                    "Chủ quan.",
+                    "Hư cấu nghệ thuật.",
+                    "Hiện đại hóa quá khứ."
+                ],
+                correct: 0,
+                explanation: "Tính khách quan (tôn trọng sự thật lịch sử dựa trên sử liệu xác thực) là nguyên tắc hàng đầu của Sử học."
+            },
+            {
+                id: 8,
+                subject: "SU_DIA",
+                subjectLabel: "Lịch sử THPT",
+                question: "Con đường thương mại huyền thoại nối Trung Hoa qua Trung Á tới Địa Trung Hải thời cổ – trung đại gọi là:",
+                options: [
+                    "Con đường gốm sứ.",
+                    "Con đường tơ lụa.",
+                    "Con đường gia vị.",
+                    "Con đường trà mã."
+                ],
+                correct: 1,
+                explanation: "Con đường tơ lụa là tuyến giao thương huyết mạch kết nối văn minh phương Đông và phương Tây."
+            },
+            {
+                id: 9,
+                subject: "SU_DIA",
+                subjectLabel: "Địa lí THPT",
+                question: "Hệ thống định vị toàn cầu GPS bao gồm mấy phân đoạn chính?",
+                options: [
+                    "2 phân đoạn.",
+                    "3 phân đoạn (Không gian, Điều khiển và Người dùng).",
+                    "4 phân đoạn.",
+                    "5 phân đoạn."
+                ],
+                correct: 1,
+                explanation: "GPS gồm 3 phân đoạn: Phân đoạn không gian (vệ tinh), Phân đoạn điều khiển mặt đất và Phân đoạn người dùng."
+            },
+            {
+                id: 10,
+                subject: "SU_DIA",
+                subjectLabel: "Địa lí THPT",
+                question: "Vỏ lục địa khác vỏ đại dương ở điểm nào sau đây?",
+                options: [
+                    "Mỏng hơn vỏ đại dương.",
+                    "Không có tầng đá trầm tích.",
+                    "Dày hơn (35–70 km) và có thêm tầng đá granit.",
+                    "Chỉ cấu tạo bởi tầng đá ba-zan."
+                ],
+                correct: 2,
+                explanation: "Vỏ lục địa dày từ 35–70 km và gồm đủ 3 tầng đá: trầm tích, granit và ba-zan."
+            },
+            // TIN HỌC
+            {
+                id: 11,
+                subject: "TIN",
+                subjectLabel: "Tin học THPT",
+                question: "Thông tin khi đưa vào máy tính đều được biến đổi thành dạng chung là:",
+                options: [
+                    "Văn bản.",
+                    "Âm thanh.",
+                    "Hình ảnh.",
+                    "Dãy bit."
+                ],
+                correct: 3,
+                explanation: "Mọi dữ liệu trong máy tính đều được số hóa thành dãy bit gồm các kí hiệu 0 và 1."
+            },
+            {
+                id: 12,
+                subject: "TIN",
+                subjectLabel: "Tin học THPT",
+                question: "Số 1100 trong hệ nhị phân (cơ số 2) đổi sang hệ thập phân (cơ số 10) bằng bao nhiêu?",
+                options: [
+                    "10",
+                    "11",
+                    "12",
+                    "13"
+                ],
+                correct: 2,
+                explanation: "1100₂ = 1×2³ + 1×2² + 0×2¹ + 0×2⁰ = 8 + 4 = 12₁₀."
+            },
+            {
+                id: 13,
+                subject: "TIN",
+                subjectLabel: "Tin học THPT",
+                question: "Các mạng cục bộ (LAN) có thể kết nối với nhau và kết nối Internet thông qua thiết bị nào?",
+                options: [
+                    "Switch.",
+                    "HUB.",
+                    "Router (Bộ định tuyến).",
+                    "Máy quét (Scanner)."
+                ],
+                correct: 2,
+                explanation: "Router dùng để định tuyến gói tin và kết nối các mạng LAN với nhau hoặc với Internet."
+            },
+            {
+                id: 14,
+                subject: "TIN",
+                subjectLabel: "Tin học THPT",
+                question: "Cần ít nhất bao nhiêu bit để biểu diễn dữ liệu lôgic (Đúng / Sai)?",
+                options: [
+                    "0 bit.",
+                    "1 bit.",
+                    "2 bit.",
+                    "8 bit."
+                ],
+                correct: 1,
+                explanation: "Dữ liệu lôgic chỉ có 2 giá trị (Đúng = 1, Sai = 0) nên chỉ cần tối thiểu 1 bit."
+            }
+        ];
+
+        /* ==========================================================================
+           3. TOURNAMENT ARENA CONTROLLER
+           ========================================================================== */
+        class TournamentPKArena {
+            constructor() {
+                this.bank = [];
+                this.activeQuestionPool = [];
+                this.bracketSize = 8; // 4 or 8
+                this.matchFormat = "BO1"; // 'BO1', 'BO3', 'JUDGE'
+                this.timerDuration = 20;
+
+                // Tournament Structure: rounds = [ [match0, match1...], [semi0, semi1], [final] ]
+                this.rounds = [];
+                this.currentRoundIdx = 0;
+                this.currentMatchIdx = 0;
+
+                // Active Match State
+                this.redScore = 0;
+                this.blueScore = 0;
+                this.targetWins = 1;
+                this.buzzedSide = null; // 'red' | 'blue' | null
+                this.lockedOutSide = null; // If one side answered wrong, pass turn to other
+                this.questionResolved = false;
+                this.currentQuestion = null;
+
+                // Timer
+                this.timeLeft = 20;
+                this.timerInterval = null;
+                this.isTimerPaused = false;
+            }
+
+            init() {
+                this.loadBank();
+                this.renderParticipantInputs();
+
+                // Keyboard Shortcuts for Buzzer (A = Red, L = Blue) & Options (1, 2, 3, 4)
+                window.addEventListener('keydown', (e) => {
+                    const duelScreen = document.getElementById('screen-duel');
+                    if (duelScreen.classList.contains('hidden')) return;
+
+                    const key = e.key.toLowerCase();
+                    if (!this.questionResolved) {
+                        if (key === 'a') {
+                            this.buzzFighter('red');
+                        } else if (key === 'l') {
+                            this.buzzFighter('blue');
+                        } else if (this.buzzedSide && ['1', '2', '3', '4'].includes(key)) {
+                            this.selectDuelOption(parseInt(key) - 1);
+                        }
+                    }
+                });
+            }
+
+            loadBank() {
+                const saved = localStorage.getItem('pk_arena_question_bank');
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            this.bank = parsed;
+                            return;
+                        }
+                    } catch (e) {}
+                }
+                this.bank = JSON.parse(JSON.stringify(DEFAULT_ARENA_QUESTIONS));
+            }
+
+            saveBank() {
+                localStorage.setItem('pk_arena_question_bank', JSON.stringify(this.bank));
+            }
+
+            /* ==========================================================================
+               SCREEN 1: TOURNAMENT SETUP
+               ========================================================================== */
+            renderParticipantInputs() {
+                const size = parseInt(document.getElementById('bracketSizeSelect').value) || 8;
+                this.bracketSize = size;
+                const grid = document.getElementById('participantsInputGrid');
+                const existingInputs = Array.from(grid.querySelectorAll('input')).map(inp => inp.value);
+
+                let html = '';
+                for (let i = 0; i < size; i++) {
+                    const defaultVal = existingInputs[i] || `Tổ ${i + 1}`;
+                    const seedColor = i % 2 === 0 ? 'border-rose-400/50 focus:border-rose-400' : 'border-sky-400/50 focus:border-sky-400';
+                    const badgeBg = i % 2 === 0 ? 'bg-rose-500' : 'bg-sky-500';
+
+                    html += `
+                        <div class="bg-slate-800/90 p-2.5 rounded-xl border border-white/10 flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg ${badgeBg} text-white font-heading font-black text-xs flex items-center justify-center shrink-0">
+                                #${i + 1}
+                            </span>
+                            <input type="text" id="seed-input-${i}" value="${defaultVal}" maxlength="22" placeholder="Tên đội ${i + 1}"
+                                   class="w-full bg-slate-900 border ${seedColor} rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-bold text-white focus:outline-none">
+                        </div>
+                    `;
+                }
+                grid.innerHTML = html;
+            }
+
+            fillSampleNames(type) {
+                soundFX.playClick();
+                const size = parseInt(document.getElementById('bracketSizeSelect').value) || 8;
+                const teamSamples = ["Tổ 1 - Tia Chớp", "Tổ 2 - Phượng Hoàng", "Tổ 3 - Đại Bàng", "Tổ 4 - Sư Tử", "Nhóm Sao Kim", "Nhóm Sao Hỏa", "Nhóm Thiên Hà", "Nhóm Mặt Trời"];
+                const studentSamples = ["Minh Anh", "Gia Huy", "Khánh Linh", "Đức Phúc", "Bảo Ngọc", "Tuấn Kiệt", "Thảo Vy", "Hoàng Nam"];
+                const source = type === 'teams' ? teamSamples : studentSamples;
+
+                for (let i = 0; i < size; i++) {
+                    const inp = document.getElementById(`seed-input-${i}`);
+                    if (inp) inp.value = source[i % source.length];
+                }
+            }
+
+            shuffleParticipantInputs() {
+                soundFX.playClick();
+                const size = parseInt(document.getElementById('bracketSizeSelect').value) || 8;
+                let names = [];
+                for (let i = 0; i < size; i++) {
+                    const inp = document.getElementById(`seed-input-${i}`);
+                    if (inp) names.push(inp.value.trim() || `Đội ${i + 1}`);
+                }
+                names = this.shuffleArray(names);
+                for (let i = 0; i < size; i++) {
+                    const inp = document.getElementById(`seed-input-${i}`);
+                    if (inp) inp.value = names[i];
+                }
+            }
+
+            getInitials(name) {
+                const clean = name.trim();
+                if (!clean) return "PK";
+                const parts = clean.split(/\s+/);
+                if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+                return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+            }
+
+            startTournament() {
+                soundFX.playGong();
+                this.bracketSize = parseInt(document.getElementById('bracketSizeSelect').value) || 8;
+                this.matchFormat = document.getElementById('matchFormatSelect').value;
+                this.timerDuration = parseInt(document.getElementById('timerConfigSelect').value);
+                const subject = document.getElementById('subjectSelect').value;
+
+                // Build Question Pool
+                let pool = [...this.bank];
+                if (subject !== 'ALL') {
+                    const filtered = pool.filter(q => q.subject === subject);
+                    if (filtered.length > 0) pool = filtered;
+                }
+                this.activeQuestionPool = this.shuffleArray(pool);
+
+                // Collect Participants
+                let players = [];
+                for (let i = 0; i < this.bracketSize; i++) {
+                    const rawName = document.getElementById(`seed-input-${i}`).value.trim() || `Đội ${i + 1}`;
+                    players.push({
+                        id: i + 1,
+                        name: rawName,
+                        ava: this.getInitials(rawName)
+                    });
+                }
+
+                // Initialize Tournament Bracket Rounds
+                this.rounds = [];
+                const firstRoundMatches = [];
+                for (let i = 0; i < players.length; i += 2) {
+                    firstRoundMatches.push({
+                        p1: players[i],
+                        p2: players[i + 1],
+                        winner: null
+                    });
+                }
+                this.rounds.push(firstRoundMatches);
+
+                if (this.bracketSize === 8) {
+                    // Semifinals (2 matches) & Final (1 match)
+                    this.rounds.push([
+                        { p1: null, p2: null, winner: null },
+                        { p1: null, p2: null, winner: null }
+                    ]);
+                    this.rounds.push([
+                        { p1: null, p2: null, winner: null }
+                    ]);
+                } else {
+                    // 4 players -> Final (1 match)
+                    this.rounds.push([
+                        { p1: null, p2: null, winner: null }
+                    ]);
+                }
+
+                this.currentRoundIdx = 0;
+                this.currentMatchIdx = 0;
+
+                document.getElementById('headerBracketBtn').classList.remove('hidden');
+                document.getElementById('headerBracketBtn').classList.add('flex');
+
+                this.showBracketScreen();
+            }
+
+            /* ==========================================================================
+               SCREEN 2: BRACKET VIEW (.pk-bracket-row & .pk-seed)
+               ========================================================================== */
+            showBracketScreen() {
+                this.stopTimer();
+                document.getElementById('screen-setup').classList.add('hidden');
+                document.getElementById('screen-duel').classList.add('hidden');
+                document.getElementById('screen-champion').classList.add('hidden');
+                document.getElementById('screen-bracket').classList.remove('hidden');
+
+                this.renderBracketTree();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            getRoundTitle(rIdx) {
+                const totalRounds = this.rounds.length;
+                if (rIdx === totalRounds - 1) return "CHUNG KẾT TRANH CÚP";
+                if (rIdx === totalRounds - 2) return "VÒNG BÁN KẾT";
+                return "VÒNG TỨ KẾT";
+            }
+
+            renderBracketTree() {
+                const container = document.getElementById('bracketTreeContainer');
+                let html = '';
+
+                this.rounds.forEach((matches, rIdx) => {
+                    const roundTitle = this.getRoundTitle(rIdx);
+                    const isFinalRound = (rIdx === this.rounds.length - 1);
+
+                    html += `
+                        <div class="bg-slate-900/60 border border-white/10 rounded-2xl p-4 space-y-3">
+                            <div class="text-center">
+                                <span class="px-3.5 py-1 rounded-full bg-white/10 text-amber-300 font-heading font-extrabold text-xs tracking-wider uppercase">
+                                    ${roundTitle}
+                                </span>
+                            </div>
+                            <div class="pk-bracket-row">
+                    `;
+
+                    matches.forEach((m, mIdx) => {
+                        const isCurrentMatch = (rIdx === this.currentRoundIdx && mIdx === this.currentMatchIdx && !m.winner);
+
+                        // Render Seed 1 & Seed 2 inside the match pair
+                        [m.p1, m.p2].forEach((player, slotIdx) => {
+                            let seedClass = "pk-seed";
+                            let statusTag = "";
+
+                            if (!player) {
+                                seedClass += " opacity-45";
+                                html += `
+                                    <div class="${seedClass}">
+                                        <div class="w-10 h-10 rounded-full bg-slate-700 border border-dashed border-slate-400 flex items-center justify-center text-xs text-slate-400">?</div>
+                                        <span class="text-xs text-slate-400">Chờ thắng trận</span>
+                                    </div>
+                                `;
+                                return;
+                            }
+
+                            if (m.winner) {
+                                if (m.winner.id === player.id) {
+                                    seedClass += isFinalRound ? " champ" : " win";
+                                    statusTag = isFinalRound ? "👑 VÔ ĐỊCH" : "★ THẮNG";
+                                } else {
+                                    seedClass += " dim";
+                                    statusTag = "Dừng bước";
+                                }
+                            } else if (isCurrentMatch) {
+                                seedClass += slotIdx === 0 ? " border-rose-400 bg-rose-500/20" : " border-sky-400 bg-sky-500/20";
+                                statusTag = slotIdx === 0 ? "Góc Đỏ" : "Góc Xanh";
+                            }
+
+                            const avaBg = (m.winner && m.winner.id === player.id && isFinalRound)
+                                ? "bg-slate-950 text-amber-400"
+                                : (slotIdx === 0 ? "bg-rose-600 text-white" : "bg-sky-600 text-white");
+
+                            html += `
+                                <div class="${seedClass}">
+                                    <div class="w-10 h-10 rounded-full ${avaBg} border-2 border-white flex items-center justify-center font-heading font-black text-sm shadow">
+                                        ${player.ava}
+                                    </div>
+                                    <div class="text-xs sm:text-sm text-center leading-tight">${player.name}</div>
+                                    ${statusTag ? `<span class="text-[10px] uppercase tracking-wider opacity-85">${statusTag}</span>` : ''}
+                                </div>
+                            `;
+                        });
+
+                        // Divider between matches in the same round
+                        if (mIdx < matches.length - 1) {
+                            html += `<div class="hidden sm:flex items-center px-2 text-slate-600 font-black">|</div>`;
+                        }
+                    });
+
+                    html += `</div></div>`;
+                });
+
+                container.innerHTML = html;
+
+                // Update Next Match Callout Box
+                const currentMatch = this.rounds[this.currentRoundIdx]?.[this.currentMatchIdx];
+                const calloutBox = document.getElementById('nextMatchCalloutBox');
+                if (currentMatch && currentMatch.p1 && currentMatch.p2 && !currentMatch.winner) {
+                    calloutBox.classList.remove('hidden');
+                    document.getElementById('nextMatchRoundLabel').innerText =
+                        `${this.getRoundTitle(this.currentRoundIdx)} • Trận ${this.currentMatchIdx + 1}`;
+                    document.getElementById('nextMatchPairLabel').innerText =
+                        `${currentMatch.p1.name}  ⚔️  ${currentMatch.p2.name}`;
+                } else {
+                    calloutBox.classList.add('hidden');
+                }
+            }
+
+            /* ==========================================================================
+               SCREEN 3: PK DUEL STAGE (.pk-duel & .pk-fighter)
+               ========================================================================== */
+            launchCurrentMatch() {
+                const match = this.rounds[this.currentRoundIdx]?.[this.currentMatchIdx];
+                if (!match || !match.p1 || !match.p2) return;
+
+                soundFX.playGong();
+
+                // Reset Match Scores
+                this.redScore = 0;
+                this.blueScore = 0;
+                this.targetWins = this.matchFormat === 'BO3' ? 2 : 1;
+
+                // Switch Screen
+                document.getElementById('screen-bracket').classList.add('hidden');
+                document.getElementById('screen-duel').classList.remove('hidden');
+
+                // Set Round & Format Badges
+                document.getElementById('duelRoundBadge').innerText =
+                    `${this.getRoundTitle(this.currentRoundIdx)} • TRẬN ${this.currentMatchIdx + 1}`;
+                const formatNames = {
+                    'BO1': 'Đấu 1 câu quyết định',
+                    'BO3': 'Chạm 2 điểm thắng (BO3)',
+                    'JUDGE': 'Giáo viên chấm trực tiếp'
+                };
+                document.getElementById('duelFormatBadge').innerText = `Thể thức: ${formatNames[this.matchFormat]}`;
+
+                // Populate Fighters (.pk-fighter.red & .pk-fighter.blue)
+                document.getElementById('fighterRedAva').innerText = match.p1.ava;
+                document.getElementById('fighterRedName').innerText = match.p1.name;
+                document.getElementById('fighterBlueAva').innerText = match.p2.ava;
+                document.getElementById('fighterBlueName').innerText = match.p2.name;
+
+                this.updateDuelFighterCards();
+
+                // Show or hide quiz container based on JUDGE mode
+                const quizBox = document.getElementById('duelQuizContainer');
+                if (this.matchFormat === 'JUDGE') {
+                    quizBox.classList.add('hidden');
+                    document.getElementById('duelTimerWrapper').classList.add('hidden');
+                    document.getElementById('duelInstructionText').innerText =
+                        "Chế độ Trọng tài trực tiếp: Giáo viên đặt câu hỏi vấn đáp và bấm cộng điểm cho đội thắng!";
+                } else {
+                    quizBox.classList.remove('hidden');
+                    document.getElementById('duelTimerWrapper').classList.remove('hidden');
+                    this.loadNewDuelQuestion();
+                }
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            updateDuelFighterCards(winnerSide = null) {
+                const redCard = document.getElementById('fighterRedCard');
+                const blueCard = document.getElementById('fighterBlueCard');
+
+                redCard.className = "pk-fighter red";
+                blueCard.className = "pk-fighter blue";
+
+                document.getElementById('fighterRedScore').innerText = `Điểm trận: ${this.redScore}/${this.targetWins}`;
+                document.getElementById('fighterBlueScore').innerText = `Điểm trận: ${this.blueScore}/${this.targetWins}`;
+
+                if (winnerSide === 'red') {
+                    redCard.classList.add('win');
+                    document.getElementById('fighterRedStatus').innerText = "🏆 CHIẾN THẮNG TRẬN ĐẤU!";
+                    document.getElementById('fighterBlueStatus').innerText = "Đã hoàn thành lượt đấu";
+                } else if (winnerSide === 'blue') {
+                    blueCard.classList.add('win');
+                    document.getElementById('fighterBlueStatus').innerText = "🏆 CHIẾN THẮNG TRẬN ĐẤU!";
+                    document.getElementById('fighterRedStatus').innerText = "Đã hoàn thành lượt đấu";
+                } else {
+                    if (this.buzzedSide === 'red') {
+                        redCard.classList.add('active-buzz');
+                        document.getElementById('fighterRedStatus').innerText = "🔔 ĐANG TRẢ LỜI!";
+                        document.getElementById('fighterBlueStatus').innerText = "Chờ đối thủ...";
+                    } else if (this.buzzedSide === 'blue') {
+                        blueCard.classList.add('active-buzz');
+                        document.getElementById('fighterBlueStatus').innerText = "🔔 ĐANG TRẢ LỜI!";
+                        document.getElementById('fighterRedStatus').innerText = "Chờ đối thủ...";
+                    } else {
+                        document.getElementById('fighterRedStatus').innerText =
+                            this.lockedOutSide === 'red' ? "Đã mất lượt câu này" : "Bấm để giành quyền!";
+                        document.getElementById('fighterBlueStatus').innerText =
+                            this.lockedOutSide === 'blue' ? "Đã mất lượt câu này" : "Bấm để giành quyền!";
+                    }
+                }
+            }
+
+            loadNewDuelQuestion() {
+                this.buzzedSide = null;
+                this.lockedOutSide = null;
+                this.questionResolved = false;
+
+                if (this.activeQuestionPool.length === 0) {
+                    this.activeQuestionPool = this.shuffleArray([...this.bank]);
+                }
+                this.currentQuestion = this.activeQuestionPool.pop();
+
+                document.getElementById('duelQTopic').innerText = `Chủ đề: ${this.currentQuestion.subjectLabel || 'Tổng hợp'}`;
+                document.getElementById('duelQText').innerText = this.currentQuestion.question;
+                document.getElementById('duelInstructionText').innerText =
+                    "Hai đấu thủ sẵn sàng! Nhấn vào thẻ đội hoặc phím A (Đỏ) / L (Xanh) để giành quyền!";
+
+                document.getElementById('duelFeedbackBox').classList.add('hidden');
+                document.getElementById('duelNextRoundQBtn').classList.add('hidden');
+                document.getElementById('duelFinishMatchBtn').classList.add('hidden');
+
+                // Render 4 Options
+                const grid = document.getElementById('duelOptionsGrid');
+                const letters = ['A', 'B', 'C', 'D'];
+                const badgeColors = ['bg-rose-500', 'bg-sky-500', 'bg-emerald-500', 'bg-amber-500'];
+
+                grid.innerHTML = this.currentQuestion.options.map((opt, idx) => `
+                    <button id="duel-opt-${idx}" onclick="arena.selectDuelOption(${idx})"
+                            class="option-tile w-full text-left p-4 rounded-2xl flex items-start gap-3.5 cursor-pointer">
+                        <span class="w-9 h-9 rounded-xl ${badgeColors[idx]} text-white font-heading font-black text-base flex items-center justify-center shrink-0 shadow">
+                            ${letters[idx]}
+                        </span>
+                        <span class="text-sm sm:text-base font-bold text-white leading-snug pt-1">
+                            ${opt}
+                        </span>
+                    </button>
+                `).join('');
+
+                this.updateDuelFighterCards();
+                this.resetTimer();
+            }
+
+            buzzFighter(side) {
+                if (this.matchFormat === 'JUDGE' || this.questionResolved) return;
+                if (this.buzzedSide !== null) return;
+                if (this.lockedOutSide === side) return;
+
+                soundFX.playBuzz(side === 'red');
+                this.buzzedSide = side;
+                this.updateDuelFighterCards();
+
+                const match = this.rounds[this.currentRoundIdx][this.currentMatchIdx];
+                const teamName = side === 'red' ? match.p1.name : match.p2.name;
+                document.getElementById('duelInstructionText').innerText =
+                    `🔔 ${teamName.toUpperCase()} giành quyền trả lời! Hãy chọn đáp án A, B, C hoặc D!`;
+            }
+
+            selectDuelOption(chosenIdx) {
+                if (this.questionResolved) return;
+
+                // If nobody buzzed yet, prompt to buzz first
+                if (!this.buzzedSide) {
+                    document.getElementById('duelInstructionText').innerText =
+                        "⚠️ Hãy bấm chuông (thẻ Đội Đỏ / Đội Xanh hoặc phím A / L) để giành quyền trước khi chọn đáp án!";
+                    soundFX.playWrong();
+                    return;
+                }
+
+                const q = this.currentQuestion;
+                const isCorrect = (chosenIdx === q.correct);
+                const match = this.rounds[this.currentRoundIdx][this.currentMatchIdx];
+                const activePlayerName = this.buzzedSide === 'red' ? match.p1.name : match.p2.name;
+                const chosenBtn = document.getElementById(`duel-opt-${chosenIdx}`);
+
+                if (isCorrect) {
+                    // CORRECT ANSWER -> AWARD POINT TO BUZZED TEAM
+                    this.questionResolved = true;
+                    this.stopTimer();
+
+                    chosenBtn.className = "option-tile w-full text-left p-4 rounded-2xl bg-emerald-600/40 border-2 border-emerald-400 flex items-start gap-3.5";
+                    document.querySelectorAll('#duelOptionsGrid button').forEach(b => b.disabled = true);
+
+                    this.awardPointTo(this.buzzedSide, `${activePlayerName} trả lời CHÍNH XÁC!`, q.explanation);
+                } else {
+                    // WRONG ANSWER -> LOCK OUT THIS TEAM & PASS TURN TO OPPONENT
+                    soundFX.playWrong();
+                    chosenBtn.disabled = true;
+                    chosenBtn.className = "option-tile w-full text-left p-4 rounded-2xl bg-rose-600/35 border-2 border-rose-500 opacity-60 flex items-start gap-3.5 animate-shake";
+
+                    const failedSide = this.buzzedSide;
+                    this.lockedOutSide = failedSide;
+                    this.buzzedSide = null;
+
+                    const otherSide = failedSide === 'red' ? 'blue' : 'red';
+                    const otherName = otherSide === 'red' ? match.p1.name : match.p2.name;
+
+                    // If both sides already failed, reveal answer
+                    if (this.lockedOutSide && chosenBtn.dataset.secondAttempt === 'true') {
+                        this.revealAndFinishQuestion(q);
+                        return;
+                    }
+
+                    // Auto-pass privilege to the opponent!
+                    this.buzzedSide = otherSide;
+                    this.updateDuelFighterCards();
+                    document.querySelectorAll('#duelOptionsGrid button').forEach(b => b.dataset.secondAttempt = 'true');
+                    document.getElementById('duelInstructionText').innerText =
+                        `❌ ${activePlayerName} trả lời chưa đúng! Quyền trả lời thuộc về ${otherName.toUpperCase()}!`;
+                }
+            }
+
+            revealAndFinishQuestion(q) {
+                this.questionResolved = true;
+                this.stopTimer();
+                document.querySelectorAll('#duelOptionsGrid button').forEach(b => b.disabled = true);
+                const correctBtn = document.getElementById(`duel-opt-${q.correct}`);
+                if (correctBtn) {
+                    correctBtn.className = "option-tile w-full text-left p-4 rounded-2xl bg-emerald-600/40 border-2 border-emerald-400 flex items-start gap-3.5";
+                }
+                const letters = ['A', 'B', 'C', 'D'];
+                this.showDuelFeedback(false, `Cả hai đội chưa chính xác! Đáp án đúng là ${letters[q.correct]}.`, q.explanation);
+                document.getElementById('duelNextRoundQBtn').classList.remove('hidden');
+            }
+
+            awardPointTo(side, customTitle = null, customExp = null) {
+                soundFX.playWin();
+                this.questionResolved = true;
+                this.stopTimer();
+
+                const match = this.rounds[this.currentRoundIdx][this.currentMatchIdx];
+                if (side === 'red') {
+                    this.redScore++;
+                } else {
+                    this.blueScore++;
+                }
+
+                const scorerName = side === 'red' ? match.p1.name : match.p2.name;
+                const title = customTitle || `+1 Điểm cho ${scorerName}!`;
+                const exp = customExp || (this.currentQuestion ? this.currentQuestion.explanation : "Điểm số đã được ghi nhận bởi Trọng tài.");
+
+                // Check if Match Winner is decided
+                if (this.redScore >= this.targetWins || this.blueScore >= this.targetWins) {
+                    const winnerSide = this.redScore >= this.targetWins ? 'red' : 'blue';
+                    const winnerObj = winnerSide === 'red' ? match.p1 : match.p2;
+                    match.winner = winnerObj;
+
+                    // Advance winner to next round bracket slot
+                    this.advanceWinnerToNextRound(winnerObj);
+
+                    this.updateDuelFighterCards(winnerSide);
+                    this.showDuelFeedback(true, `🏆 ${winnerObj.name.toUpperCase()} GIÀNH CHIẾN THẮNG TRẬN ĐẤU!`, exp);
+
+                    document.getElementById('duelNextRoundQBtn').classList.add('hidden');
+                    document.getElementById('duelFinishMatchBtn').classList.remove('hidden');
+
+                    if (window.confetti) {
+                        confetti({ particleCount: 90, spread: 70, origin: { y: 0.65 } });
+                    }
+                } else {
+                    this.updateDuelFighterCards();
+                    this.showDuelFeedback(true, title, exp);
+                    document.getElementById('duelNextRoundQBtn').classList.remove('hidden');
+                    document.getElementById('duelFinishMatchBtn').classList.add('hidden');
+                }
+            }
+
+            showDuelFeedback(isPositive, title, explanation) {
+                const box = document.getElementById('duelFeedbackBox');
+                const titleRow = document.getElementById('duelFeedbackTitleRow');
+                const icon = document.getElementById('duelFeedbackIcon');
+                const titleEl = document.getElementById('duelFeedbackTitle');
+                const expEl = document.getElementById('duelFeedbackExp');
+
+                box.classList.remove('hidden');
+                if (isPositive) {
+                    box.className = "rounded-2xl p-4 sm:p-5 border-2 bg-emerald-950/80 border-emerald-400 space-y-2 animate-pop";
+                    titleRow.className = "flex items-center gap-2 font-heading font-extrabold text-base sm:text-lg text-emerald-300";
+                    icon.className = "fa-solid fa-circle-check text-emerald-400 text-xl";
+                } else {
+                    box.className = "rounded-2xl p-4 sm:p-5 border-2 bg-amber-950/80 border-amber-400 space-y-2 animate-pop";
+                    titleRow.className = "flex items-center gap-2 font-heading font-extrabold text-base sm:text-lg text-amber-300";
+                    icon.className = "fa-solid fa-lightbulb text-amber-400 text-xl";
+                }
+
+                titleEl.innerText = title;
+                expEl.innerText = explanation;
+            }
+
+            nextQuestionInMatch() {
+                soundFX.playClick();
+                this.loadNewDuelQuestion();
+            }
+
+            advanceWinnerToNextRound(winnerObj) {
+                const nextRoundIdx = this.currentRoundIdx + 1;
+                if (nextRoundIdx < this.rounds.length) {
+                    const targetMatchIdx = Math.floor(this.currentMatchIdx / 2);
+                    const isFirstSlot = (this.currentMatchIdx % 2 === 0);
+                    if (isFirstSlot) {
+                        this.rounds[nextRoundIdx][targetMatchIdx].p1 = winnerObj;
+                    } else {
+                        this.rounds[nextRoundIdx][targetMatchIdx].p2 = winnerObj;
+                    }
+                }
+            }
+
+            returnToBracketAfterWin() {
+                soundFX.playClick();
+                // Move pointer to next unplayed match
+                const currentRoundMatches = this.rounds[this.currentRoundIdx];
+                if (this.currentMatchIdx + 1 < currentRoundMatches.length) {
+                    this.currentMatchIdx++;
+                    this.showBracketScreen();
+                } else if (this.currentRoundIdx + 1 < this.rounds.length) {
+                    this.currentRoundIdx++;
+                    this.currentMatchIdx = 0;
+                    this.showBracketScreen();
+                } else {
+                    // Final match finished -> Show Champion Screen!
+                    const finalMatch = this.rounds[this.rounds.length - 1][0];
+                    this.showChampionScreen(finalMatch.winner);
+                }
+            }
+
+            /* ==========================================================================
+               SCREEN 4: CHAMPION PODIUM
+               ========================================================================== */
+            showChampionScreen(champion) {
+                document.getElementById('screen-duel').classList.add('hidden');
+                document.getElementById('screen-bracket').classList.add('hidden');
+                document.getElementById('screen-champion').classList.remove('hidden');
+
+                document.getElementById('champAvaCircle').innerText = champion.ava;
+                document.getElementById('champWinnerName').innerText = champion.name;
+
+                soundFX.playWin();
+                if (window.confetti) {
+                    confetti({ particleCount: 180, spread: 95, origin: { y: 0.55 } });
+                }
+            }
+
+            replaySameRoster() {
+                soundFX.playClick();
+                document.getElementById('screen-champion').classList.add('hidden');
+                this.startTournament();
+            }
+
+            /* ==========================================================================
+               TIMER CONTROLS
+               ========================================================================== */
+            resetTimer() {
+                this.stopTimer();
+                if (this.timerDuration <= 0) {
+                    document.getElementById('duelTimerWrapper').classList.add('hidden');
+                    return;
+                }
+                document.getElementById('duelTimerWrapper').classList.remove('hidden');
+                this.timeLeft = this.timerDuration;
+                this.isTimerPaused = false;
+                document.getElementById('duelTimerIcon').className = 'fa-solid fa-pause';
+                document.getElementById('duelTimerText').innerText = `${this.timeLeft}s`;
+                document.getElementById('duelTimerText').classList.remove('text-rose-400');
+
+                this.timerInterval = setInterval(() => {
+                    if (this.timeLeft > 0) {
+                        this.timeLeft--;
+                        document.getElementById('duelTimerText').innerText = `${this.timeLeft}s`;
+                        if (this.timeLeft <= 5) {
+                            document.getElementById('duelTimerText').classList.add('text-rose-400');
+                        }
+                    } else {
+                        this.stopTimer();
+                        soundFX.playWrong();
+                        document.getElementById('duelInstructionText').innerText =
+                            "⏰ Hết giờ suy nghĩ! Trọng tài có thể mời đội trả lời hoặc đổi câu hỏi mới.";
+                    }
+                }, 1000);
+            }
+
+            stopTimer() {
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+            }
+
+            toggleTimer() {
+                if (this.timerDuration <= 0) return;
+                soundFX.playClick();
+                if (this.isTimerPaused) {
+                    this.isTimerPaused = false;
+                    document.getElementById('duelTimerIcon').className = 'fa-solid fa-pause';
+                    this.timerInterval = setInterval(() => {
+                        if (this.timeLeft > 0) {
+                            this.timeLeft--;
+                            document.getElementById('duelTimerText').innerText = `${this.timeLeft}s`;
+                        } else {
+                            this.stopTimer();
+                        }
+                    }, 1000);
+                } else {
+                    this.stopTimer();
+                    this.isTimerPaused = true;
+                    document.getElementById('duelTimerIcon').className = 'fa-solid fa-play';
+                }
+            }
+
+            /* ==========================================================================
+               NAVIGATION CONFIRMATION & QUESTION BANK MANAGER
+               ========================================================================== */
+            confirmGoHome() {
+                soundFX.playClick();
+                const setupVisible = !document.getElementById('screen-setup').classList.contains('hidden');
+                if (setupVisible) return;
+                document.getElementById('confirmModal').classList.remove('hidden');
+            }
+
+            executeGoHome() {
+                document.getElementById('confirmModal').classList.add('hidden');
+                this.stopTimer();
+                document.getElementById('screen-bracket').classList.add('hidden');
+                document.getElementById('screen-duel').classList.add('hidden');
+                document.getElementById('screen-champion').classList.add('hidden');
+                document.getElementById('headerBracketBtn').classList.add('hidden');
+                document.getElementById('screen-setup').classList.remove('hidden');
+            }
+
+            openBankModal() {
+                soundFX.playClick();
+                this.renderBankList();
+                document.getElementById('bankModal').classList.remove('hidden');
+            }
+
+            closeBankModal() {
+                soundFX.playClick();
+                document.getElementById('bankModal').classList.add('hidden');
+            }
+
+            renderBankList() {
+                const filter = document.getElementById('bankFilterSubject').value;
+                const container = document.getElementById('bankListContainer');
+                let list = [...this.bank];
+                if (filter !== 'ALL') {
+                    list = list.filter(q => q.subject === filter);
+                }
+
+                const letters = ['A', 'B', 'C', 'D'];
+                container.innerHTML = list.map(q => `
+                    <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-white/10 flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <span class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-extrabold">${q.subjectLabel || q.subject}</span>
+                            <p class="font-bold text-xs sm:text-sm text-white">${q.question}</p>
+                            <p class="text-xs font-bold text-emerald-400">Đáp án đúng: ${letters[q.correct]}. ${q.options[q.correct]}</p>
+                        </div>
+                        <button onclick="arena.deleteQuestion(${q.id})" class="text-rose-400 hover:text-rose-300 p-1.5 text-xs cursor-pointer" title="Xóa câu hỏi">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            toggleSingleAddForm() {
+                document.getElementById('singleAddForm').classList.toggle('hidden');
+                document.getElementById('bulkPasteForm').classList.add('hidden');
+            }
+
+            toggleBulkPasteForm() {
+                document.getElementById('bulkPasteForm').classList.toggle('hidden');
+                document.getElementById('singleAddForm').classList.add('hidden');
+            }
+
+            saveSingleQuestion() {
+                const subject = document.getElementById('addQSubject').value;
+                const question = document.getElementById('addQText').value.trim();
+                const optA = document.getElementById('addOptA').value.trim();
+                const optB = document.getElementById('addOptB').value.trim();
+                const optC = document.getElementById('addOptC').value.trim();
+                const optD = document.getElementById('addOptD').value.trim();
+                const correct = parseInt(document.getElementById('addQCorrect').value);
+                const exp = document.getElementById('addQExp').value.trim() || "Đáp án chính xác.";
+
+                if (!question || !optA || !optB || !optC || !optD) return;
+
+                const labels = {
+                    'CUSTOM': 'Giáo viên tự nhập',
+                    'TOAN': 'Toán học THPT',
+                    'LY_HOA_SINH': 'Lí - Hóa - Sinh',
+                    'SU_DIA': 'Lịch sử - Địa lí',
+                    'TIN': 'Tin học THPT'
+                };
+
+                this.bank.unshift({
+                    id: Date.now(),
+                    subject,
+                    subjectLabel: labels[subject] || 'Tổng hợp',
+                    question,
+                    options: [optA, optB, optC, optD],
+                    correct,
+                    explanation: exp
+                });
+
+                this.saveBank();
+                this.toggleSingleAddForm();
+                this.renderBankList();
+            }
+
+            importBulkQuestions() {
+                const raw = document.getElementById('bulkPasteTextarea').value.trim();
+                if (!raw) return;
+
+                const lines = raw.split('\n');
+                const letterMap = { 'A': 0, 'B': 1, 'C': 2, 'D': 3 };
+                let addedCount = 0;
+
+                lines.forEach((line, idx) => {
+                    const parts = line.split('|').map(s => s.trim());
+                    if (parts.length >= 6) {
+                        const ansLetter = parts[5].toUpperCase();
+                        const correctIdx = letterMap[ansLetter] !== undefined ? letterMap[ansLetter] : 0;
+                        this.bank.unshift({
+                            id: Date.now() + idx,
+                            subject: 'CUSTOM',
+                            subjectLabel: 'Giáo viên tự nhập',
+                            question: parts[0],
+                            options: [parts[1], parts[2], parts[3], parts[4]],
+                            correct: correctIdx,
+                            explanation: parts[6] || "Đáp án chính xác theo đề bài."
+                        });
+                        addedCount++;
+                    }
+                });
+
+                if (addedCount > 0) {
+                    this.saveBank();
+                    document.getElementById('bulkPasteTextarea').value = '';
+                    this.toggleBulkPasteForm();
+                    this.renderBankList();
+                }
+            }
+
+            deleteQuestion(id) {
+                if (this.bank.length <= 4) return;
+                this.bank = this.bank.filter(q => q.id !== id);
+                this.saveBank();
+                this.renderBankList();
+            }
+
+            resetDefaultBank() {
+                this.bank = JSON.parse(JSON.stringify(DEFAULT_ARENA_QUESTIONS));
+                this.saveBank();
+                this.renderBankList();
+            }
+
+            shuffleArray(arr) {
+                const a = [...arr];
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+        }
+
+        // Launch Application on Window Load
+        let arena;
+        window.onload = function () {
+            arena = new TournamentPKArena();
+            arena.init();
+        };
+    </script>
+</body>
+</html>

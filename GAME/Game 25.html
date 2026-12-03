@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101a33">
+<title>Giải Cứu Bảng Tuần Hoàn — Hóa học 10 KNTT</title>
+<style>
+:root{
+ --bg:#0b1226;--panel:#151f3a;--panel2:#1b2a4b;--line:#35496f;
+ --cyan:#52e2dc;--blue:#82a8ff;--gold:#ffd166;--pink:#ff86ad;
+ --green:#68e6a8;--red:#ff8197;--text:#f3f6ff;--muted:#b5c2dd;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+ background:radial-gradient(ellipse at 12% 7%,#174867 0,transparent 31%),
+ radial-gradient(ellipse at 90% 92%,#3d245b 0,transparent 30%),var(--bg)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1120px;margin:auto;padding:18px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.brand{font-weight:950;letter-spacing:.12em;color:var(--cyan);font-size:.94rem}
+.status{border:1px solid var(--line);background:#111d35;border-radius:99px;padding:8px 12px;color:var(--muted);font-size:.82rem}
+.screen{display:none;animation:appear .28s ease}
+.screen.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{min-height:590px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;
+ padding:clamp(26px,6vw,66px);border:1px solid #426889;border-radius:28px;
+ background:linear-gradient(105deg,#0a1428f2,#102a47df),radial-gradient(circle at 82% 43%,#2b7387,#171e40)}
+.hero:after{content:"⚛";position:absolute;right:5%;top:9%;font-size:clamp(10rem,28vw,20rem);line-height:1;
+ color:#5ce8e922;text-shadow:0 0 55px #52e2dc66;pointer-events:none}
+.hero>*{position:relative;z-index:1;max-width:680px}
+.eyebrow{font-size:.77rem;letter-spacing:.19em;text-transform:uppercase;font-weight:900;color:var(--gold)}
+.hero h1{font-size:clamp(2.7rem,7vw,5.7rem);line-height:.97;margin:15px 0}
+.hero h1 span{color:var(--cyan)}
+.hero p{max-width:590px;color:var(--muted);line-height:1.7;font-size:1.06rem}
+.actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:18px}
+.primary,.secondary,.small,.choice,.tile{border-radius:14px;padding:13px 18px;font-weight:850;transition:.16s}
+.primary{background:linear-gradient(135deg,var(--cyan),#7aabff);color:#08162a;box-shadow:0 8px 24px #52e2dc2b}
+.secondary,.small{background:#223654;color:var(--text);border:1px solid #4a638b}
+.primary:hover,.secondary:hover,.choice:hover,.tile:hover{transform:translateY(-2px)}
+.panel{background:linear-gradient(145deg,#182847,#111b33);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 18px 55px #0004}
+h2{font-size:clamp(1.7rem,4vw,2.5rem);margin:9px 0}
+h3{margin:8px 0}
+.muted{color:var(--muted);line-height:1.6}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.station{background:#1a2d4c;border:1px solid #3b567c;border-radius:17px;padding:17px;min-height:145px}
+.station .ico{font-size:2rem}.station h3{font-size:1rem}.station p{font-size:.85rem;color:var(--muted);margin:5px 0}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#101d34;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;color:var(--gold);font-size:1.25rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.73rem;color:var(--muted)}
+.mission-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.tag{border-radius:99px;padding:6px 10px;background:#1f4260;color:var(--cyan);font-size:.75rem;font-weight:900;letter-spacing:.04em}
+.progress{height:9px;border-radius:99px;background:#293c5c;overflow:hidden;margin:13px 0 18px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .25s}
+.scenebox{display:flex;align-items:center;gap:18px;padding:18px;border-radius:17px;
+ background:linear-gradient(120deg,#102d48,#1c2850);border:1px solid #385e83;margin:17px 0}
+.scenebox .big{font-size:clamp(2.7rem,7vw,4.3rem);filter:drop-shadow(0 0 13px #52e2dc55)}
+.scenebox p{margin:0;color:#d3e0f6;line-height:1.6}
+.question{font-size:clamp(1.12rem,2.7vw,1.5rem);font-weight:780;line-height:1.55;margin:20px 0}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.choice{text-align:left;min-height:58px;color:var(--text);background:#213957;border:1px solid #49678c}
+.choice:hover{background:#29496a;border-color:var(--cyan)}
+.choice:disabled{cursor:default;transform:none;opacity:.9}
+.choice.correct{background:#174b3e;border-color:var(--green)}
+.choice.wrong{background:#542a41;border-color:var(--red)}
+.task-area{margin-top:14px}
+.sortrow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sortslot{background:#10203a;border:1px solid #3a5578;border-radius:14px;padding:12px}
+.sortslot label{display:block;font-size:.75rem;color:var(--muted);margin-bottom:7px}
+.sortslot select,.classrow select{width:100%;border-radius:10px;padding:10px;background:#213957;color:var(--text);border:1px solid #4a678b}
+.classlist{display:grid;gap:9px}
+.classrow{display:grid;grid-template-columns:100px 1fr;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:#10203a;border:1px solid #334c70}
+.formula{font-size:1.08rem;font-weight:900;color:var(--gold)}
+.feedback{display:none;margin-top:17px;padding:15px 17px;border-radius:14px;line-height:1.65}
+.feedback.show{display:block}
+.feedback.good{background:#123e36;border:1px solid #3d9a7c}
+.feedback.bad{background:#4a273b;border:1px solid #a95777}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.hidden{display:none!important}
+.result-number{font-size:clamp(3rem,10vw,5.4rem);font-weight:950;color:var(--gold);font-variant-numeric:tabular-nums}
+.center{text-align:center}
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+.summary-grid .station{text-align:center;min-height:0}
+.review{border-bottom:1px solid #34496c;padding:13px 0;text-align:left}
+.review:last-child{border:0}
+.review p{margin:6px 0;color:var(--muted);line-height:1.6}
+.modalback{position:fixed;inset:0;background:#020817db;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modalback.show{display:flex}
+.modal{max-width:620px;width:100%;max-height:86vh;overflow:auto;background:#142641;border:1px solid #4c6c91;border-radius:21px;padding:23px}
+.modalhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+@media(max-width:760px){.grid4{grid-template-columns:1fr 1fr}.summary-grid{grid-template-columns:1fr 1fr}.sortrow{grid-template-columns:1fr 1fr}.hud{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){.topbar{align-items:flex-start;flex-direction:column}.hero{min-height:560px}.hero:after{right:-3%;top:1%;opacity:.65}.options{grid-template-columns:1fr}.scenebox{align-items:flex-start}.classrow{grid-template-columns:75px 1fr}.bottom>*{flex:1}.bottom button{width:100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar"><div class="brand">⚛ CHEM QUEST / HÓA HỌC 10</div><div class="status">● Bản chơi ngoại tuyến · 1 thiết bị</div></header>
+
+<section id="home" class="screen active">
+ <div class="hero">
+  <div class="eyebrow">Periodic system · Knowledge quest</div>
+  <h1>GIẢI CỨU<br><span>BẢNG TUẦN HOÀN</span></h1>
+  <p>Phòng thí nghiệm nguyên tố đang mất dữ liệu! Hãy vượt qua bốn trạm nghiên cứu, khôi phục quy luật tuần hoàn và kích hoạt lại lõi tri thức hóa học.</p>
+  <div class="actions"><button class="primary" onclick="showScreen('brief')">▶ BẮT ĐẦU NHIỆM VỤ</button><button class="secondary" onclick="openGuide()">HƯỚNG DẪN</button></div>
+  <p style="font-size:.88rem;margin-top:24px">HÓA HỌC · LỚP 10 · KẾT NỐI TRI THỨC · CHƯƠNG 2</p>
+ </div>
+</section>
+
+<section id="brief" class="screen">
+ <div class="panel">
+  <div class="eyebrow">Research map / Bản đồ nghiên cứu</div><h2>Bốn trạm khôi phục dữ liệu</h2>
+  <p class="muted">Vượt qua các nhiệm vụ ở từng trạm để nạp năng lượng cho lõi Bảng tuần hoàn. Trò chơi bao quát Bài 5–8 và nội dung ôn tập Bài 9.</p>
+  <div class="grid4">
+   <div class="station"><div class="ico">🧭</div><h3>Trạm 1 · Định vị</h3><p>Cấu tạo bảng tuần hoàn, ô nguyên tố, chu kì, nhóm.</p></div>
+   <div class="station"><div class="ico">📈</div><h3>Trạm 2 · Bán kính</h3><p>Xu hướng bán kính trong chu kì và nhóm.</p></div>
+   <div class="station"><div class="ico">🔬</div><h3>Trạm 3 · So sánh</h3><p>Độ âm điện, tính kim loại và phi kim.</p></div>
+   <div class="station"><div class="ico">🧪</div><h3>Trạm 4 · Hợp chất & định luật</h3><p>Oxide, hydroxide, acid – base và định luật tuần hoàn.</p></div>
+  </div>
+  <div class="panel" style="padding:16px;background:#10203a">
+   <b>Luật chơi</b>
+   <p class="muted" style="margin:6px 0">17 nhiệm vụ · 30 giây mỗi nhiệm vụ · 100 điểm cho câu đúng · thưởng tốc độ và chuỗi đúng. Sai không bị trừ điểm; hệ thống sẽ giải thích đáp án. Có câu trắc nghiệm, sắp xếp xu hướng và phân loại oxide.</p>
+  </div>
+  <div class="actions"><button class="primary" onclick="startGame()">KÍCH HOẠT TRẠM 1 →</button><button class="secondary" onclick="showScreen('home')">Quay lại</button></div>
+ </div>
+</section>
+
+<section id="play" class="screen">
+ <div class="hud">
+  <div class="stat"><b id="score">0</b><span>ĐIỂM TRI THỨC</span></div>
+  <div class="stat"><b id="timer">30</b><span>GIÂY CÒN LẠI</span></div>
+  <div class="stat"><b id="progressText">1 / 16</b><span>NHIỆM VỤ</span></div>
+  <div class="stat"><b id="streak">0×</b><span>CHUỖI ĐÚNG</span></div>
+ </div>
+ <div class="panel">
+  <div class="mission-head"><span class="tag" id="stationTag">TRẠM 1 · ĐỊNH VỊ</span><span class="tag" id="levelTag">NHẬN BIẾT</span></div>
+  <div class="progress"><i id="progressBar"></i></div>
+  <h2 id="stationTitle">Trạm định vị nguyên tố</h2>
+  <div class="scenebox"><div class="big" id="sceneIcon">🧭</div><p id="story">Dữ liệu đang được tải...</p></div>
+  <div class="question" id="question"></div>
+  <div id="taskArea" class="task-area"></div>
+  <div id="feedback" class="feedback"></div>
+  <div class="bottom"><span class="muted" id="pointNote">Câu đúng: 100 điểm + thưởng tốc độ</span><button id="nextBtn" class="primary hidden" onclick="nextTask()">NHIỆM VỤ TIẾP →</button></div>
+ </div>
+ <div class="bottom"><button class="small" onclick="pauseGame()">Ⅱ Tạm dừng</button><button class="small" onclick="restartConfirm()">↻ Chơi lại</button><span class="muted">Đọc kỹ dữ kiện trước khi trả lời.</span></div>
+</section>
+
+<section id="result" class="screen">
+ <div class="panel center">
+  <div class="eyebrow">Final research report</div><div class="result-number" id="resultIcon">🏆</div>
+  <h2 id="resultTitle">Lõi tuần hoàn đã khôi phục!</h2>
+  <div class="result-number" id="finalScore">0</div><p class="muted">TỔNG ĐIỂM</p>
+  <div class="summary-grid">
+   <div class="station"><h2 id="rightCount">0</h2><p class="muted">Nhiệm vụ đúng</p></div>
+   <div class="station"><h2 id="wrongCount">0</h2><p class="muted">Nhiệm vụ chưa đúng</p></div>
+   <div class="station"><h2 id="percent">0%</h2><p class="muted">Độ chính xác</p></div>
+   <div class="station"><h2 id="badge">C</h2><p class="muted">Huy hiệu</p></div>
+  </div>
+  <h3 id="badgeTitle">Nhà nghiên cứu tập sự</h3><p class="muted" id="advice"></p>
+  <div class="actions" style="justify-content:center"><button class="primary" onclick="showReview()">XEM ĐÁP ÁN & GIẢI THÍCH</button><button class="secondary" onclick="startGame()">CHƠI LẠI</button></div>
+ </div>
+</section>
+</div>
+
+<div class="modalback" id="modalback" onclick="if(event.target===this)closeModal()"><div class="modal">
+ <div class="modalhead"><h2 id="modalTitle">Hướng dẫn</h2><button class="small" onclick="closeModal()">✕</button></div>
+ <div id="modalBody"></div><div class="actions"><button id="modalAction" class="primary" onclick="closeModal()">ĐÓNG</button></div>
+</div></div>
+
+<script>
+const tasks = [
+ {station:0,level:"Nhận biết",type:"mc",story:"Bản đồ tuần hoàn đã bị xáo trộn. Hãy khôi phục nguyên tắc sắp xếp các nguyên tố.",q:"Trong bảng tuần hoàn hiện đại, các nguyên tố được sắp xếp theo chiều tăng dần của đại lượng nào?",o:["Nguyên tử khối","Số hiệu nguyên tử (điện tích hạt nhân)","Số neutron","Số lớp electron"],a:1,why:"Bảng tuần hoàn hiện đại sắp xếp các nguyên tố theo chiều tăng dần của số hiệu nguyên tử Z, tức điện tích hạt nhân."},
+ {station:0,level:"Nhận biết",type:"mc",story:"Hệ thống đang tìm số hàng ngang của bảng tuần hoàn.",q:"Bảng tuần hoàn các nguyên tố hóa học hiện nay có bao nhiêu chu kì?",o:["5","6","7","8"],a:2,why:"Bảng tuần hoàn hiện nay có 7 chu kì. Chu kì là hàng ngang, được đánh số từ 1 đến 7."},
+ {station:0,level:"Thông hiểu",type:"mc",story:"Một nguyên tố vừa được phát hiện có Z = 13 và cấu hình electron 1s² 2s² 2p⁶ 3s² 3p¹.",q:"Nguyên tố có Z = 13 thuộc chu kì và nhóm nào?",o:["Chu kì 2, nhóm 13 (IIIA)","Chu kì 3, nhóm 13 (IIIA)","Chu kì 3, nhóm 3","Chu kì 2, nhóm 3"],a:1,why:"Cấu hình có 3 lớp electron nên thuộc chu kì 3; có 3 electron lớp ngoài cùng nên thuộc nhóm IIIA (nhóm 13). Đó là Al."},
+ {station:0,level:"Nhận biết",type:"mc",story:"Một mảnh dữ liệu về cấu trúc bảng tuần hoàn đã được khôi phục.",q:"Theo cách đánh số nhóm hiện đại từ 1 đến 18, bảng tuần hoàn có bao nhiêu nhóm?",o:["7 nhóm","8 nhóm","18 nhóm","20 nhóm"],a:2,why:"Bảng tuần hoàn hiện đại có 18 nhóm (18 cột) và 7 chu kì (7 hàng ngang)."},
+ {station:1,level:"Nhận biết",type:"mc",story:"Trạm cảm biến cần xác định xu hướng kích thước nguyên tử theo hàng ngang.",q:"Trong một chu kì, khi đi từ trái sang phải, bán kính nguyên tử nhìn chung biến đổi như thế nào?",o:["Tăng dần","Giảm dần","Không đổi","Tăng rồi giảm không theo quy luật"],a:1,why:"Trong một chu kì, số lớp electron không đổi nhưng điện tích hạt nhân tăng, lực hút hạt nhân với electron tăng nên bán kính nguyên tử nhìn chung giảm."},
+ {station:1,level:"Thông hiểu",type:"mc",story:"Hãy chọn lời giải thích phù hợp cho dữ liệu bán kính ở chu kì 3.",q:"Vì sao bán kính nguyên tử thường giảm từ Na đến Cl trong chu kì 3?",o:["Số lớp electron tăng liên tục","Điện tích hạt nhân tăng, còn số lớp electron không đổi","Số proton giảm dần","Electron ngoài cùng chuyển sang lớp mới"],a:1,why:"Các nguyên tử trong cùng chu kì có cùng số lớp electron. Khi Z tăng từ trái sang phải, lực hút hạt nhân hiệu dụng tăng, kéo electron gần hạt nhân hơn."},
+ {station:1,level:"Nhận biết",type:"mc",story:"Chuyển sang cột dọc của bảng tuần hoàn để quan sát xu hướng.",q:"Trong một nhóm A, đi từ trên xuống dưới, bán kính nguyên tử thường:",o:["Giảm dần","Tăng dần","Không đổi","Bằng 0"],a:1,why:"Đi từ trên xuống dưới một nhóm A, số lớp electron tăng, electron ngoài cùng ở xa hạt nhân hơn nên bán kính nguyên tử tăng."},
+ {station:1,level:"Vận dụng",type:"order",story:"Sắp xếp các nguyên tố cùng nhóm IA theo bán kính nguyên tử tăng dần.",q:"Chọn thứ tự đúng từ nhỏ đến lớn về bán kính nguyên tử: Li, Na, K.",items:["Li","Na","K"],answer:["Li","Na","K"],why:"Li, Na, K cùng nhóm IA. Bán kính nguyên tử tăng từ trên xuống dưới nhóm nên Li < Na < K."},
+ {station:2,level:"Nhận biết",type:"mc",story:"Trạm liên kết cần khôi phục quy luật độ âm điện.",q:"Trong một chu kì, theo chiều tăng dần của điện tích hạt nhân, độ âm điện thường:",o:["Tăng dần","Giảm dần","Không đổi","Luôn bằng nhau"],a:0,why:"Độ âm điện đặc trưng cho khả năng hút electron của nguyên tử khi hình thành liên kết. Trong một chu kì, độ âm điện nhìn chung tăng từ trái sang phải."},
+ {station:2,level:"Thông hiểu",type:"mc",story:"Bộ phân tích đang so sánh tính kim loại của các nguyên tố trong cùng một nhóm A.",q:"Trong một nhóm A, đi từ trên xuống dưới, tính kim loại thường:",o:["Giảm dần","Tăng dần","Không đổi","Biến mất hoàn toàn"],a:1,why:"Trong một nhóm A, bán kính tăng và electron ngoài cùng được giữ kém chặt hơn, nguyên tử dễ nhường electron hơn nên tính kim loại tăng."},
+ {station:2,level:"Vận dụng",type:"mc",story:"So sánh các nguyên tố cùng chu kì để tìm nguyên tử có bán kính lớn hơn.",q:"Trong ba nguyên tố Na, Mg và Al (cùng chu kì 3), nguyên tử nào có bán kính lớn nhất?",o:["Na","Mg","Al","Ba nguyên tố bằng nhau"],a:0,why:"Bán kính nguyên tử giảm dần từ trái sang phải trong chu kì 3, nên Na có bán kính lớn nhất trong ba nguyên tố."},
+ {station:2,level:"Vận dụng cao",type:"mc",story:"Một mẫu nguyên tố cần được xác định bằng khả năng hút electron.",q:"Trong các nguyên tố sau, nguyên tố nào có độ âm điện lớn nhất?",o:["Na","Mg","Cl","F"],a:3,why:"Fluorine (F) là nguyên tố có độ âm điện lớn nhất trong thang Pauling; nguyên tử F hút electron rất mạnh khi tạo liên kết."},
+ {station:3,level:"Vận dụng",type:"classify",story:"Hãy phân loại các oxide để khôi phục kho dữ liệu tính chất hợp chất.",q:"Chọn tính chất acid – base phù hợp cho từng oxide sau.",rows:[["Na₂O","oxide base"],["Al₂O₃","oxide lưỡng tính"],["SO₃","oxide acid"],["MgO","oxide base"],["P₂O₅","oxide acid"]],why:"Na₂O và MgO là oxide base; Al₂O₃ là oxide lưỡng tính; SO₃ và P₂O₅ là oxide acid."},
+ {station:3,level:"Thông hiểu",type:"mc",story:"Dữ liệu chu kì 3 cho thấy các oxide thay đổi từ base qua lưỡng tính đến acid.",q:"Trong một chu kì, theo chiều tăng điện tích hạt nhân, tính base của oxide và hydroxide tương ứng nhìn chung biến đổi thế nào?",o:["Tăng dần","Giảm dần","Không đổi","Luôn là tính base mạnh"],a:1,why:"Trong một chu kì, từ trái sang phải, tính base của oxide và hydroxide tương ứng giảm dần, còn tính acid tăng dần."},
+ {station:3,level:"Vận dụng",type:"mc",story:"Bảng hợp chất của chu kì 3 đang thiếu một dữ kiện.",q:"Al₂O₃ và Al(OH)₃ được xếp vào loại nào?",o:["Chỉ có tính base","Chỉ có tính acid","Lưỡng tính","Trung tính hoàn toàn"],a:2,why:"Al₂O₃ là oxide lưỡng tính và Al(OH)₃ là hydroxide lưỡng tính; chúng có thể phản ứng với cả acid và base thích hợp."},
+ {station:3,level:"Nhận biết",type:"mc",story:"Lõi dữ liệu cần một phát biểu chính xác về định luật tuần hoàn.",q:"Phát biểu nào diễn đạt đúng định luật tuần hoàn hiện đại?",o:["Tính chất các nguyên tố biến đổi theo nguyên tử khối tăng dần","Tính chất nguyên tố, đơn chất và hợp chất biến đổi tuần hoàn theo chiều tăng điện tích hạt nhân","Mọi nguyên tố trong một chu kì có tính chất giống hệt nhau","Tính chất hóa học chỉ phụ thuộc số neutron"],a:1,why:"Định luật tuần hoàn: Tính chất của các nguyên tố và đơn chất, cũng như thành phần và tính chất của các hợp chất tạo nên từ các nguyên tố đó, biến đổi tuần hoàn theo chiều tăng của điện tích hạt nhân nguyên tử."},
+ {station:3,level:"Vận dụng cao",type:"mc",story:"Nhiệm vụ cuối: từ số hiệu nguyên tử, hãy suy ra vị trí và tính chất cơ bản của nguyên tố.",q:"Nguyên tố X có Z = 17. Kết luận nào phù hợp nhất?",o:["Chu kì 2, nhóm 17; kim loại kiềm","Chu kì 3, nhóm 17 (VIIA); phi kim","Chu kì 3, nhóm 2 (IIA); kim loại kiềm thổ","Chu kì 4, nhóm 17; khí hiếm"],a:1,why:"Z = 17 là chlorine (Cl), có cấu hình 1s²2s²2p⁶3s²3p⁵: 3 lớp electron nên thuộc chu kì 3, 7 electron lớp ngoài cùng nên thuộc nhóm VIIA (nhóm 17), là phi kim halogen."}
+];
+
+const stationInfo=[
+ {name:"Trạm định vị nguyên tố",tag:"TRẠM 1 · ĐỊNH VỊ",icon:"🧭"},
+ {name:"Trạm xu hướng bán kính",tag:"TRẠM 2 · BÁN KÍNH",icon:"📈"},
+ {name:"Trạm so sánh tính chất nguyên tử",tag:"TRẠM 3 · SO SÁNH",icon:"🔬"},
+ {name:"Trạm hợp chất và định luật",tag:"TRẠM 4 · TỔNG HỢP",icon:"🧪"}
+];
+let index=0,score=0,right=0,wrong=0,streak=0,seconds=30,timer=null,locked=false,paused=false,history=[],currentOrder=[];
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active")}
+function startGame(){clearInterval(timer);index=0;score=0;right=0;wrong=0;streak=0;history=[];paused=false;showScreen("play");renderTask()}
+function updateHud(){
+ document.getElementById("score").textContent=score;
+ document.getElementById("timer").textContent=seconds;
+ document.getElementById("progressText").textContent=(index+1)+" / "+tasks.length;
+ document.getElementById("streak").textContent=streak+"×";
+ document.getElementById("progressBar").style.width=(index/tasks.length*100)+"%";
+}
+function renderTask(){
+ clearInterval(timer);locked=false;paused=false;seconds=30;
+ const t=tasks[index],s=stationInfo[t.station];
+ document.getElementById("stationTag").textContent=s.tag;
+ document.getElementById("levelTag").textContent=t.level.toUpperCase();
+ document.getElementById("stationTitle").textContent=s.name;
+ document.getElementById("sceneIcon").textContent=s.icon;
+ document.getElementById("story").textContent=t.story;
+ document.getElementById("question").textContent=(index+1)+". "+t.q;
+ document.getElementById("feedback").className="feedback";
+ document.getElementById("feedback").textContent="";
+ document.getElementById("nextBtn").classList.add("hidden");
+ document.getElementById("nextBtn").textContent=index===tasks.length-1?"XEM KẾT QUẢ →":"NHIỆM VỤ TIẾP →";
+ const area=document.getElementById("taskArea");area.innerHTML="";
+ if(t.type==="mc"){
+  const box=document.createElement("div");box.className="options";
+  t.o.forEach((v,i)=>{const b=document.createElement("button");b.className="choice";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>submitAnswer(i);box.appendChild(b)});
+  area.appendChild(box);
+ } else if(t.type==="order"){
+  const box=document.createElement("div");box.className="sortrow";
+  for(let i=0;i<t.items.length;i++){
+   const slot=document.createElement("div");slot.className="sortslot";
+   const label=document.createElement("label");label.textContent="VỊ TRÍ "+(i+1);
+   const select=document.createElement("select");select.id="order"+i;
+   const blank=document.createElement("option");blank.value="";blank.textContent="Chọn nguyên tố";select.appendChild(blank);
+   t.items.forEach(item=>{const opt=document.createElement("option");opt.value=item;opt.textContent=item;select.appendChild(opt)});
+   slot.append(label,select);box.appendChild(slot);
+  }
+  area.appendChild(box);
+  const check=document.createElement("button");check.className="primary";check.style.marginTop="13px";check.textContent="KIỂM TRA THỨ TỰ";check.onclick=()=>{const vals=t.items.map((_,i)=>document.getElementById("order"+i).value);if(vals.some(v=>!v)){showHint("Hãy chọn đủ các vị trí trước khi kiểm tra.");return}submitAnswer(vals)};
+  area.appendChild(check);
+ } else if(t.type==="classify"){
+  const list=document.createElement("div");list.className="classlist";
+  t.rows.forEach((row,i)=>{const line=document.createElement("div");line.className="classrow";const f=document.createElement("div");f.className="formula";f.textContent=row[0];const sel=document.createElement("select");sel.id="class"+i;sel.innerHTML='<option value="">Chọn tính chất…</option><option value="oxide base">Oxide base</option><option value="oxide lưỡng tính">Oxide lưỡng tính</option><option value="oxide acid">Oxide acid</option>';line.append(f,sel);list.appendChild(line)});
+  area.appendChild(list);
+  const check=document.createElement("button");check.className="primary";check.style.marginTop="13px";check.textContent="NẠP PHÂN LOẠI";check.onclick=()=>{const vals=t.rows.map((_,i)=>document.getElementById("class"+i).value);if(vals.some(v=>!v)){showHint("Hãy phân loại tất cả các oxide.");return}submitAnswer(vals)};
+  area.appendChild(check);
+ }
+ updateHud();
+ timer=setInterval(()=>{if(locked||paused)return;seconds--;document.getElementById("timer").textContent=seconds;if(seconds<=0)timeoutTask()},1000);
+}
+function showHint(msg){const f=document.getElementById("feedback");f.className="feedback show bad";f.textContent=msg}
+function submitAnswer(value){
+ if(locked)return;
+ const t=tasks[index];let ok=false;
+ if(t.type==="mc")ok=value===t.a;
+ if(t.type==="order")ok=Array.isArray(value)&&value.every((v,i)=>v===t.answer[i]);
+ if(t.type==="classify")ok=Array.isArray(value)&&value.every((v,i)=>v===t.rows[i][1]);
+ resolveTask(ok,value,false);
+}
+function timeoutTask(){if(locked)return;resolveTask(false,null,true)}
+function resolveTask(ok,value,timedOut){
+ if(locked)return;locked=true;clearInterval(timer);
+ const t=tasks[index];let earned=0;
+ if(ok){right++;streak++;earned=100+(seconds>=20?20:seconds>=10?10:0)+(streak%3===0?30:0);score+=earned}
+ else{wrong++;streak=0}
+ history.push({question:t.q,ok,explain:t.why,answer:formatCorrect(t),chosen:formatChosen(t,value),timedOut});
+ if(t.type==="mc"){
+  document.querySelectorAll(".choice").forEach((b,i)=>{b.disabled=true;if(i===t.a)b.classList.add("correct");if(!ok&&i===value)b.classList.add("wrong")});
+ }
+ document.querySelectorAll("#taskArea select,#taskArea button").forEach(el=>el.disabled=true);
+ const f=document.getElementById("feedback");f.className="feedback show "+(ok?"good":"bad");
+ f.innerHTML=(ok?"<b>✓ Chính xác! +"+earned+" điểm.</b>":"<b>"+(timedOut?"⌛ Hết giờ!":"✦ Chưa chính xác — hãy ghi nhớ lời giải.")+"</b>")+
+ "<br>"+t.why+"<br><b>Đáp án:</b> "+formatCorrect(t);
+ document.getElementById("nextBtn").classList.remove("hidden");
+ updateHud();
+}
+function formatCorrect(t){
+ if(t.type==="mc")return String.fromCharCode(65+t.a)+". "+t.o[t.a];
+ if(t.type==="order")return t.answer.join(" < "+ " ");
+ return t.rows.map(r=>r[0]+": "+r[1]).join("; ");
+}
+function formatChosen(t,value){
+ if(value===null)return "Không trả lời";
+ if(t.type==="mc")return t.o[value]||"";
+ return Array.isArray(value)?value.join(" → "):String(value);
+}
+function nextTask(){if(!locked)return;if(index<tasks.length-1){index++;renderTask()}else finishGame()}
+function finishGame(){
+ clearInterval(timer);showScreen("result");
+ const pct=Math.round(right/tasks.length*100);
+ const grade=pct>=90?"S":pct>=75?"A":pct>=55?"B":"C";
+ document.getElementById("resultIcon").textContent=pct>=75?"🏆":"⚗️";
+ document.getElementById("resultTitle").textContent=pct>=90?"Xuất sắc! Lõi tuần hoàn đã khôi phục!":pct>=65?"Hoàn thành nhiệm vụ nghiên cứu!":"Bạn đã hoàn thành lượt ôn tập!";
+ document.getElementById("finalScore").textContent=score;
+ document.getElementById("rightCount").textContent=right;
+ document.getElementById("wrongCount").textContent=wrong;
+ document.getElementById("percent").textContent=pct+"%";
+ document.getElementById("badge").textContent=grade;
+ document.getElementById("badgeTitle").textContent=grade==="S"?"💎 Huy hiệu Chuyên gia tuần hoàn":grade==="A"?"🥇 Huy hiệu Nhà nghiên cứu":grade==="B"?"⭐ Huy hiệu Nhà khám phá":"🌱 Huy hiệu Nhà nghiên cứu tập sự";
+ document.getElementById("advice").textContent=pct>=90?"Bạn nắm chắc kiến thức chương 2. Hãy thử giải thích các xu hướng bằng cấu tạo electron và lực hút hạt nhân.":pct>=65?"Hãy ôn thêm những câu chưa đúng, đặc biệt là mối liên hệ giữa vị trí, cấu hình electron và tính chất nguyên tố.":"Nên xem lại Bài 5 về ô – chu kì – nhóm; Bài 6 về xu hướng nguyên tử; Bài 7 về oxide/hydroxide và Bài 8 về định luật tuần hoàn.";
+}
+function showReview(){
+ let html="<p class='muted'>Xem lại lựa chọn, đáp án và giải thích cho từng nhiệm vụ.</p>";
+ history.forEach((h,i)=>{html+="<div class='review'><b>"+(i+1)+". "+h.question+"</b><p style='color:"+(h.ok?"#68e6a8":"#ff9db4")+"'>"+(h.ok?"✓ Đúng":"✗ Chưa đúng")+(h.timedOut?" · Hết giờ":"")+"</p><p><b>Đáp án:</b> "+h.answer+"</p><p>"+h.explain+"</p></div>"});
+ document.getElementById("modalTitle").textContent="Đáp án & giải thích";
+ document.getElementById("modalBody").innerHTML=html;
+ document.getElementById("modalAction").textContent="ĐÓNG";
+ document.getElementById("modalAction").onclick=closeModal;
+ document.getElementById("modalback").classList.add("show");
+}
+function openGuide(){
+ document.getElementById("modalTitle").textContent="Hướng dẫn chơi";
+ document.getElementById("modalBody").innerHTML="<p><b>Mục tiêu:</b> hoàn thành 17 nhiệm vụ ở bốn trạm kiến thức của Chương 2 Hóa học 10.</p><ul><li>Mỗi nhiệm vụ có 30 giây.</li><li>Trắc nghiệm: chọn một đáp án đúng.</li><li>Sắp xếp: chọn nguyên tố theo thứ tự được yêu cầu.</li><li>Phân loại: chọn tính chất acid – base cho từng oxide.</li><li>Mỗi nhiệm vụ đúng được 100 điểm; có thưởng tốc độ và thưởng chuỗi 3 đáp án đúng liên tiếp.</li><li>Trả lời sai không bị trừ điểm; hệ thống sẽ hiện đáp án và giải thích.</li></ul><p><b>Phạm vi:</b> Bài 5, 6, 7, 8 và ôn tập chương 2 (Bài 9), sách Hóa học 10 – Kết nối tri thức với cuộc sống.</p><p class='muted'>Trò chơi chạy trên một thiết bị, không có thi đấu hoặc bảng xếp hạng trực tuyến.</p>";
+ document.getElementById("modalAction").textContent="BẮT ĐẦU";
+ document.getElementById("modalAction").onclick=closeModal;
+ document.getElementById("modalback").classList.add("show");
+}
+function pauseGame(){
+ if(locked||paused)return;
+ paused=true;clearInterval(timer);
+ document.getElementById("modalTitle").textContent="Đã tạm dừng";
+ document.getElementById("modalBody").innerHTML="<p>Thời gian của nhiệm vụ hiện tại đã được giữ lại. Đóng cửa sổ này hoặc nhấn Tiếp tục để quay lại trò chơi.</p>";
+ document.getElementById("modalAction").textContent="TIẾP TỤC";
+ document.getElementById("modalAction").onclick=closeModal;
+ document.getElementById("modalback").classList.add("show");
+}
+function closeModal(){
+ document.getElementById("modalback").classList.remove("show");
+ if(paused){
+  paused=false;
+  timer=setInterval(()=>{if(locked||paused)return;seconds--;document.getElementById("timer").textContent=seconds;if(seconds<=0)timeoutTask()},1000);
+ }
+ document.getElementById("modalAction").textContent="ĐÓNG";
+ document.getElementById("modalAction").onclick=closeModal;
+}
+function restartConfirm(){if(confirm("Bạn có chắc muốn chơi lại từ đầu? Điểm hiện tại sẽ được đặt lại."))startGame()}
+</script>
+</body>
+</html>

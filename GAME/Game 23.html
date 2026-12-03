@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHÒNG THÍ NGHIỆM ĐỘNG LỰC HỌC: GIẢI MÃ LÒ PHẢN ỨNG — Vật Lí 10</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX CDN for Physics Formula Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" crossorigin="anonymous">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-primary: #070d1a;
+            --bg-secondary: #0e1a2f;
+            --accent-cyan: #00e5ff;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-amber: #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #070d1a;
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(0, 229, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 75%, rgba(16, 185, 129, 0.06) 0%, transparent 45%),
+                linear-gradient(to bottom right, #070d1a, #0b1528, #070d1a);
+            color: #f1f5f9;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-lab {
+            font-family: 'Chakra Petch', sans-serif;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Subtle scientific lab grid overlay */
+        .lab-grid {
+            background-size: 36px 36px;
+            background-image:
+                linear-gradient(to right, rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+        }
+
+        .lab-panel {
+            background: rgba(14, 26, 47, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 229, 255, 0.22);
+            box-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .cyan-glow {
+            box-shadow: 0 0 22px rgba(0, 229, 255, 0.28);
+        }
+
+        .option-card {
+            transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+        }
+
+        .option-card:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: #00e5ff;
+            background-color: rgba(0, 229, 255, 0.08);
+        }
+
+        .option-card:active:not(:disabled) {
+            transform: scale(0.99);
+        }
+
+        @keyframes screenFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .screen-enter {
+            animation: screenFadeIn 0.28s ease-out forwards;
+        }
+
+        @keyframes shakeWrong {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-7px); }
+            40% { transform: translateX(7px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        .anim-shake {
+            animation: shakeWrong 0.36s ease-in-out;
+        }
+
+        /* Ensure KaTeX text remains crisp on dark background */
+        .katex {
+            color: #f8fafc;
+            font-size: 1.04em;
+        }
+    </style>
+</head>
+<body class="lab-grid flex flex-col justify-between selection:bg-cyan-400 selection:text-slate-950">
+
+    <!-- TOP NAVIGATION & LAB TELEMETRY BAR -->
+    <header class="sticky top-0 z-40 border-b border-cyan-500/20 bg-[#070d1a]/90 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand / Title -->
+            <button type="button" onclick="goHomeWithGuard()" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 flex items-center justify-center font-bold text-lg shadow-lg shadow-cyan-500/25 group-hover:scale-105 transition">
+                    <i class="fa-solid fa-atom"></i>
+                </div>
+                <div>
+                    <div class="font-lab font-bold text-sm sm:text-base tracking-wide text-cyan-300 leading-tight">
+                        PHÒNG THÍ NGHIỆM ĐỘNG LỰC HỌC
+                    </div>
+                    <div class="text-[11px] sm:text-xs text-slate-400">
+                        Vật Lí 10 • GDPT 2018 • Giải Mã Lò Phản Ứng
+                    </div>
+                </div>
+            </button>
+
+            <!-- Right Controls: Sound & Teacher Mode -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button type="button" id="header-sound-btn" onclick="toggleSound()" aria-label="Bật hoặc tắt âm thanh"
+                    class="px-3 py-2 rounded-xl bg-[#0e1a2f] hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-2 transition">
+                    <i id="header-sound-icon" class="fa-solid fa-volume-high text-[#00e5ff]"></i>
+                    <span id="header-sound-label" class="hidden sm:inline">Âm thanh: Bật</span>
+                </button>
+
+                <button type="button" onclick="openTeacherModal()"
+                    class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs sm:text-sm font-semibold text-[#f59e0b] flex items-center gap-2 transition">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Chế độ Giáo viên</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- NON-INTRUSIVE TOAST / MESSAGE BANNER (Replaces alert/confirm) -->
+    <div id="toast-banner" class="hidden fixed top-20 right-4 z-50 max-w-sm rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-2xl backdrop-blur-md transition-all">
+        <div class="flex items-center gap-2.5">
+            <i id="toast-icon" class="fa-solid fa-circle-info"></i>
+            <span id="toast-text"></span>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-grow flex items-center justify-center px-3 py-6 sm:px-6 sm:py-8">
+        <div class="w-full max-w-5xl">
+
+            <!-- 1. START SCREEN -->
+            <section id="screen-start" class="screen-enter lab-panel rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 text-center space-y-6">
+                    <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-semibold tracking-wide">
+                        <i class="fa-solid fa-satellite-dish"></i>
+                        <span>TRẠM QUỸ ĐẠO ORION-10 • CHƯƠNG TRÌNH GDPT 2018 (KẾT NỐI TRI THỨC)</span>
+                    </div>
+
+                    <h1 class="text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white leading-tight">
+                        PHÒNG THÍ NGHIỆM ĐỘNG LỰC HỌC:<br>
+                        <span class="text-[#00e5ff]">GIẢI MÃ LÒ PHẢN ỨNG</span>
+                    </h1>
+
+                    <p class="max-w-2xl mx-auto text-sm sm:text-base text-slate-300 leading-relaxed">
+                        Lò phản ứng từ trường trên trạm quỹ đạo đang dao động mất ổn định. Trong vai <strong class="text-white">Kỹ sư Vật lí</strong>, hãy vượt qua 4 khu vực thử thách về <strong class="text-cyan-300">Động học</strong> (chuyển động thẳng biến đổi đều, rơi tự do, chuyển động ném) và <strong class="text-cyan-300">Tổng hợp - Phân tích lực / Định luật Newton</strong> để cân bằng lõi năng lượng!
+                    </p>
+
+                    <!-- Subject & Curriculum Metadata Badges -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 max-w-3xl mx-auto text-left pt-1">
+                        <div class="rounded-2xl bg-[#070d1a]/80 border border-slate-800 p-4">
+                            <div class="text-[11px] uppercase tracking-wider text-cyan-400 font-semibold mb-1">Môn & Khối lớp</div>
+                            <div class="font-semibold text-white text-sm">Vật Lí • Lớp 10</div>
+                            <div class="text-xs text-slate-400 mt-0.5">GDPT 2018 – Kết nối tri thức</div>
+                        </div>
+                        <div class="rounded-2xl bg-[#070d1a]/80 border border-slate-800 p-4">
+                            <div class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold mb-1">Chủ đề trọng tâm</div>
+                            <div class="font-semibold text-white text-sm">Động học & Định luật Newton</div>
+                            <div class="text-xs text-slate-400 mt-0.5">CĐTBĐ, Rơi tự do, Ném, Lực</div>
+                        </div>
+                        <div class="rounded-2xl bg-[#070d1a]/80 border border-slate-800 p-4">
+                            <div class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold mb-1">Cơ chế & Quy mô</div>
+                            <div class="font-semibold text-white text-sm">16 Thử thách • 4 Khu vực</div>
+                            <div class="text-xs text-slate-400 mt-0.5">Escape Room + Boss + Quiz</div>
+                        </div>
+                    </div>
+
+                    <!-- Primary Actions -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-3">
+                        <button type="button" onclick="openScreen('screen-levels')"
+                            class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2.5 transition cursor-pointer">
+                            <i class="fa-solid fa-play"></i>
+                            <span>BẮT ĐẦU NHIỆM VỤ</span>
+                        </button>
+
+                        <button type="button" onclick="openScreen('screen-instructions')"
+                            class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-[#0e1a2f] hover:bg-slate-800 border border-cyan-500/30 text-cyan-200 font-semibold text-sm sm:text-base flex items-center justify-center gap-2.5 transition cursor-pointer">
+                            <i class="fa-solid fa-compass-drafting text-[#00e5ff]"></i>
+                            <span>HƯỚNG DẪN</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. INSTRUCTIONS SCREEN -->
+            <section id="screen-instructions" class="hidden lab-panel rounded-3xl p-6 sm:p-10">
+                <div class="max-w-3xl mx-auto space-y-6">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-[#00e5ff] flex items-center justify-center">
+                                <i class="fa-solid fa-clipboard-list"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-bold text-white">HƯỚNG DẪN VẬN HÀNH LÒ PHẢN ỨNG</h2>
+                                <p class="text-xs text-slate-400">Cốt truyện, luật chơi, cách tính điểm và điều kiện khôi phục trạm</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="openScreen('screen-start')" aria-label="Đóng hướng dẫn"
+                            class="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <div class="rounded-2xl bg-[#070d1a]/80 border border-cyan-500/20 p-4 sm:p-5 space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-[#00e5ff]">
+                            <i class="fa-solid fa-rocket mr-1.5"></i> Cốt truyện & Mục tiêu chiến thắng
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Một xung từ trường bất ngờ làm khóa 4 khoang điều khiển trên trạm quỹ đạo và đẩy lõi lò phản ứng đến ngưỡng quá tải. Bạn cần giải mã lần lượt 4 khu vực — từ nhận biết chuyển động cơ bản, tính toán chuyển động thẳng biến đổi đều và rơi tự do, phân tích chuyển động ném &amp; định luật Newton, cho tới đối đầu <strong class="text-amber-300">Boss Lõi Năng Lượng Quá Tải</strong> — để ổn định hệ thống trước khi cạn năng lượng (mạng sống).
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                        <div class="rounded-2xl bg-[#070d1a]/80 border border-slate-800 p-4 space-y-2.5">
+                            <div class="font-bold text-[#10b981] flex items-center gap-2">
+                                <i class="fa-solid fa-shield-halved"></i> Luật chơi & Thao tác
+                            </div>
+                            <ul class="space-y-1.5 text-slate-300 list-disc list-inside">
+                                <li>Mỗi câu hỏi có <strong>4 phương án</strong>; thứ tự đáp án được <strong>xáo trộn</strong> mỗi lần hiển thị.</li>
+                                <li>Có đồng hồ đếm ngược cho từng câu. Hết giờ được tính là chưa trả lời đúng và hiện lời giải ngay.</li>
+                                <li>Bạn có <strong>3 mạng năng lượng</strong> (trái tim). Trả lời sai hoặc hết giờ sẽ mất 1 mạng.</li>
+                                <li>Mỗi màn chơi được dùng <strong>1 lần Trợ giúp</strong> (trừ 25 điểm, loại bỏ 2 phương án sai).</li>
+                            </ul>
+                        </div>
+
+                        <div class="rounded-2xl bg-[#070d1a]/80 border border-slate-800 p-4 space-y-2.5">
+                            <div class="font-bold text-[#f59e0b] flex items-center gap-2">
+                                <i class="fa-solid fa-bolt"></i> Cách tính điểm & Hoàn thành
+                            </div>
+                            <ul class="space-y-1.5 text-slate-300 list-disc list-inside">
+                                <li>Điểm cơ bản: <strong>100 điểm</strong> (Mức 1), <strong>150 điểm</strong> (Mức 2), <strong>200 điểm</strong> (Mức 3 / Boss).</li>
+                                <li>Thưởng tốc độ: tối đa <strong>+50 điểm</strong> dựa trên thời gian còn lại.</li>
+                                <li>Thưởng chuỗi đúng liên tiếp (Combo): <strong>+25 × (chuỗi - 1)</strong> điểm từ câu đúng thứ 2.</li>
+                                <li>Hoàn thành đủ 16 thử thách (hoặc vượt qua các màn) sẽ mở màn Tổng kết năng lực chi tiết.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+                        <button type="button" onclick="openScreen('screen-start')"
+                            class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">
+                            <i class="fa-solid fa-arrow-left mr-2"></i>Quay lại
+                        </button>
+                        <button type="button" onclick="openScreen('screen-levels')"
+                            class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+                            Chọn khu vực &amp; Bắt đầu <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. LEVEL / ZONE SELECTION SCREEN -->
+            <section id="screen-levels" class="hidden lab-panel rounded-3xl p-6 sm:p-10">
+                <div class="text-center max-w-2xl mx-auto space-y-2 mb-7">
+                    <div class="text-xs font-mono-tech uppercase tracking-widest text-[#00e5ff]">BẢN ĐỒ KHOANG LÒ PHẢN ỨNG</div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white">CHỌN KHU VỰC THỬ THÁCH</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">
+                        Tiến trình được sắp xếp theo mức độ nhận thức GDPT 2018. Bạn có thể chọn khu vực bất kỳ hoặc bắt đầu từ Khu 1.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                    <!-- Zone 1 -->
+                    <button type="button" onclick="startZone(1)"
+                        class="text-left rounded-2xl bg-[#070d1a]/85 hover:bg-[#112240] border border-cyan-500/30 hover:border-[#00e5ff] p-5 transition group cursor-pointer flex flex-col justify-between">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-[#00e5ff] font-mono-tech text-xs font-bold">KHU 01 • KHỞI ĐỘNG</span>
+                                <span class="text-xs text-slate-400 font-medium">Nhận biết – Thông hiểu • 4 câu</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white group-hover:text-[#00e5ff] transition">
+                                1. Động học cơ bản
+                            </h3>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                Khởi động cảm biến chuyển động thẳng biến đổi đều, dấu của gia tốc, rơi tự do và khái niệm lực – quán tính cơ bản.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-semibold text-[#00e5ff]">
+                            <span>Kích hoạt khoang 01</span>
+                            <i class="fa-solid fa-chevron-right group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </button>
+
+                    <!-- Zone 2 -->
+                    <button type="button" onclick="startZone(2)"
+                        class="text-left rounded-2xl bg-[#070d1a]/85 hover:bg-[#112240] border border-emerald-500/30 hover:border-[#10b981] p-5 transition group cursor-pointer flex flex-col justify-between">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-[#10b981] font-mono-tech text-xs font-bold">KHU 02 • GIẢI MÃ</span>
+                                <span class="text-xs text-slate-400 font-medium">Vận dụng • 4 câu</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white group-hover:text-[#10b981] transition">
+                                2. Chuyển động thẳng biến đổi đều &amp; Rơi tự do
+                            </h3>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                Giải mã thông số bằng hệ công thức $v = v_0 + at$, $d = v_0 t + \frac{1}{2}at^2$, $v^2 - v_0^2 = 2ad$ và rơi tự do $h = \frac{1}{2}gt^2$.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-semibold text-[#10b981]">
+                            <span>Kích hoạt khoang 02</span>
+                            <i class="fa-solid fa-chevron-right group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </button>
+
+                    <!-- Zone 3 -->
+                    <button type="button" onclick="startZone(3)"
+                        class="text-left rounded-2xl bg-[#070d1a]/85 hover:bg-[#112240] border border-blue-500/30 hover:border-blue-400 p-5 transition group cursor-pointer flex flex-col justify-between">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-300 font-mono-tech text-xs font-bold">KHU 03 • VẬN DỤNG</span>
+                                <span class="text-xs text-slate-400 font-medium">Vận dụng – Vận dụng cao • 4 câu</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white group-hover:text-blue-300 transition">
+                                3. Chuyển động ném &amp; Định luật Newton
+                            </h3>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                Tính tầm xa $L = v_0\sqrt{\frac{2h}{g}}$, tổng hợp lực $\vec{F}_{hl} = \vec{F}_1 + \vec{F}_2$ và gia tốc theo $\vec{F}_{hl} = m\vec{a}$.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-semibold text-blue-300">
+                            <span>Kích hoạt khoang 03</span>
+                            <i class="fa-solid fa-chevron-right group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </button>
+
+                    <!-- Zone 4 (Boss Battle) -->
+                    <button type="button" onclick="startZone(4)"
+                        class="text-left rounded-2xl bg-gradient-to-br from-[#18162a] to-[#070d1a] hover:from-[#221933] hover:to-[#0c172c] border border-amber-500/40 hover:border-[#f59e0b] p-5 transition group cursor-pointer flex flex-col justify-between">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-[#f59e0b] font-mono-tech text-xs font-bold">
+                                    <i class="fa-solid fa-fire-flame-curved mr-1"></i>KHU 04 • BOSS BATTLE
+                                </span>
+                                <span class="text-xs text-amber-300/90 font-medium">Vận dụng cao • 4 câu</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-white group-hover:text-[#f59e0b] transition">
+                                4. Lõi năng lượng quá tải
+                            </h3>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                Đối đầu xung cực đại của lõi lò phản ứng với các bài toán tổng hợp lực góc bất kỳ, mặt phẳng nghiêng và quỹ đạo ném.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-semibold text-[#f59e0b]">
+                            <span>Đối đầu Boss Lõi Năng Lượng</span>
+                            <i class="fa-solid fa-bolt group-hover:scale-110 transition"></i>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="mt-7 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800/80">
+                    <button type="button" onclick="openScreen('screen-start')"
+                        class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-medium transition">
+                        <i class="fa-solid fa-arrow-left mr-2"></i>Màn hình chính
+                    </button>
+                    <button type="button" onclick="startFullCampaign()"
+                        class="px-6 py-3 rounded-xl bg-gradient-to-r from-[#00e5ff] to-emerald-400 hover:opacity-95 text-slate-950 text-xs sm:text-sm font-bold shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+                        <i class="fa-solid fa-layer-group mr-2"></i>Chơi liền mạch toàn bộ 4 khu vực (16 câu)
+                    </button>
+                </div>
+            </section>
+
+            <!-- 4. GAMEPLAY SCREEN -->
+            <section id="screen-gameplay" class="hidden lab-panel rounded-3xl p-4 sm:p-8 space-y-6">
+                <!-- Telemetry Header -->
+                <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 bg-[#070d1a]/85 p-3.5 sm:p-4 rounded-2xl border border-slate-800">
+                    <!-- Zone & Progress -->
+                    <div class="col-span-2 lg:col-span-1 flex flex-col justify-center">
+                        <span id="gp-zone-badge" class="inline-flex items-center gap-1.5 text-[11px] font-mono-tech font-bold text-[#00e5ff] uppercase">
+                            KHU 01
+                        </span>
+                        <span id="gp-progress-text" class="text-xs sm:text-sm font-semibold text-white mt-0.5">
+                            Câu 1 / 4
+                        </span>
+                    </div>
+
+                    <!-- Lives / Core Energy -->
+                    <div class="flex flex-col justify-center">
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400">Năng lượng (Mạng)</span>
+                        <div id="gp-lives" class="flex items-center gap-1.5 mt-1 text-base"></div>
+                    </div>
+
+                    <!-- Streak -->
+                    <div class="flex flex-col justify-center">
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400">Chuỗi Combo</span>
+                        <div class="font-mono-tech font-bold text-sm sm:text-base text-[#f59e0b] mt-0.5">
+                            <i class="fa-solid fa-bolt mr-1"></i><span id="gp-streak">0</span>x
+                        </div>
+                    </div>
+
+                    <!-- Timer -->
+                    <div class="flex flex-col justify-center">
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400">Thời gian</span>
+                        <div id="gp-timer" class="font-mono-tech font-bold text-sm sm:text-base text-[#00e5ff] mt-0.5">
+                            35s
+                        </div>
+                    </div>
+
+                    <!-- Score -->
+                    <div class="flex flex-col justify-center lg:items-end">
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400">Điểm số</span>
+                        <div id="gp-score" class="font-mono-tech font-extrabold text-base sm:text-lg text-white mt-0.5">
+                            0
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                    <div id="gp-progress-bar" class="h-full bg-gradient-to-r from-[#00e5ff] to-[#10b981] transition-all duration-300" style="width: 0%;"></div>
+                </div>
+
+                <!-- Question Card -->
+                <div id="gp-question-card" class="rounded-2xl bg-[#070d1a]/75 border border-slate-800 p-4 sm:p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="gp-q-code" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-mono-tech text-xs">VL10-01</span>
+                            <span id="gp-q-topic" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 text-xs font-semibold">Động học</span>
+                            <span id="gp-q-level" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-semibold">Nhận biết</span>
+                        </div>
+                        <span id="gp-q-points" class="text-xs font-mono-tech text-slate-400">+100 điểm cơ bản</span>
+                    </div>
+
+                    <div id="gp-question-text" class="text-base sm:text-lg font-medium text-white leading-relaxed">
+                        Đang tải dữ liệu thử thách...
+                    </div>
+
+                    <!-- Hint Callout (when activated) -->
+                    <div id="gp-hint-box" class="hidden rounded-xl bg-amber-500/10 border border-amber-400/40 px-4 py-3 text-xs sm:text-sm text-amber-200">
+                        <strong class="text-[#f59e0b]"><i class="fa-solid fa-lightbulb mr-1.5"></i>Gợi ý kỹ thuật:</strong>
+                        <span id="gp-hint-text"></span>
+                    </div>
+
+                    <!-- 4 Shuffled Options -->
+                    <div id="gp-options" class="grid grid-cols-1 gap-3"></div>
+                </div>
+
+                <!-- Bottom Controls -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <button type="button" id="gp-hint-btn" onclick="useZoneHint()"
+                        class="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-lightbulb text-[#f59e0b]"></i>
+                        <span id="gp-hint-btn-label">Trợ giúp màn này (-25đ)</span>
+                    </button>
+
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="pauseGameplay()"
+                            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium flex items-center gap-2 transition cursor-pointer">
+                            <i class="fa-solid fa-pause"></i>
+                            <span>Tạm dừng</span>
+                        </button>
+                        <button type="button" onclick="restartCurrentMode()"
+                            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs sm:text-sm font-medium flex items-center gap-2 transition cursor-pointer">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Chơi lại</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. VICTORY & RESULTS SCREEN -->
+            <section id="screen-results" class="hidden lab-panel rounded-3xl p-6 sm:p-10 space-y-6">
+                <div class="text-center space-y-3">
+                    <div id="res-icon-wrap" class="w-16 h-16 mx-auto rounded-2xl bg-[#10b981]/20 border border-[#10b981]/40 text-[#10b981] flex items-center justify-center text-3xl">
+                        <i id="res-icon" class="fa-solid fa-award"></i>
+                    </div>
+                    <div id="res-kicker" class="text-xs font-mono-tech uppercase tracking-widest text-[#00e5ff]">BÁO CÁO KẾT QUẢ VẬN HÀNH</div>
+                    <h2 id="res-title" class="text-2xl sm:text-4xl font-bold text-white">LÒ PHẢN ỨNG ĐÃ CÂN BẰNG!</h2>
+                    <p id="res-subtitle" class="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto">
+                        Tổng hợp kết quả rèn luyện Vật lí 10 theo Chương trình GDPT 2018.
+                    </p>
+                </div>
+
+                <!-- Summary Metrics -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="rounded-2xl bg-[#070d1a]/85 border border-slate-800 p-4 text-center">
+                        <div class="text-[11px] uppercase text-slate-400">Tổng điểm</div>
+                        <div id="res-score" class="text-xl sm:text-2xl font-bold font-mono-tech text-[#00e5ff] mt-1">0</div>
+                    </div>
+                    <div class="rounded-2xl bg-[#070d1a]/85 border border-slate-800 p-4 text-center">
+                        <div class="text-[11px] uppercase text-slate-400">Số câu đúng / sai</div>
+                        <div id="res-ratio" class="text-xl sm:text-2xl font-bold font-mono-tech text-white mt-1">0 / 0</div>
+                    </div>
+                    <div class="rounded-2xl bg-[#070d1a]/85 border border-slate-800 p-4 text-center">
+                        <div class="text-[11px] uppercase text-slate-400">Tỷ lệ hoàn thành</div>
+                        <div id="res-percent" class="text-xl sm:text-2xl font-bold font-mono-tech text-[#10b981] mt-1">0%</div>
+                    </div>
+                    <div class="rounded-2xl bg-[#070d1a]/85 border border-slate-800 p-4 text-center">
+                        <div class="text-[11px] uppercase text-slate-400">Danh hiệu kỹ sư</div>
+                        <div id="res-badge" class="text-xs sm:text-sm font-bold text-[#f59e0b] mt-2">Kỹ sư Tập sự</div>
+                    </div>
+                </div>
+
+                <!-- Topic Breakdown & Pedagogical Recommendation -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="rounded-2xl bg-[#070d1a]/80 border border-slate-800 p-4 sm:p-5 space-y-2.5">
+                        <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#00e5ff]">
+                            <i class="fa-solid fa-chart-column mr-1.5"></i> Phân tích theo mảng kiến thức
+                        </h3>
+                        <div id="res-topic-breakdown" class="space-y-2 text-xs sm:text-sm text-slate-300"></div>
+                    </div>
+
+                    <div class="rounded-2xl bg-[#070d1a]/80 border border-slate-800 p-4 sm:p-5 space-y-2.5">
+                        <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#10b981]">
+                            <i class="fa-solid fa-book-reader mr-1.5"></i> Điểm mạnh, hạn chế &amp; Đề xuất ôn tập
+                        </h3>
+                        <p id="res-recommendation" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- Review Answers Toggle & List -->
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <button type="button" onclick="toggleReviewDrawer()"
+                            class="px-5 py-3 rounded-xl bg-[#0e1a2f] hover:bg-slate-800 border border-cyan-500/30 text-cyan-200 text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
+                            <i class="fa-solid fa-list-check text-[#00e5ff]"></i>
+                            <span id="res-review-btn-text">Xem lại đáp án &amp; lời giải chi tiết</span>
+                        </button>
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button type="button" onclick="openScreen('screen-levels')"
+                                class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                                Chọn khu vực khác
+                            </button>
+                            <button type="button" onclick="restartCurrentMode()"
+                                class="px-6 py-3 rounded-xl bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 text-xs sm:text-sm font-bold transition cursor-pointer">
+                                <i class="fa-solid fa-rotate-right mr-1.5"></i>Chơi lại
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="res-review-drawer" class="hidden rounded-2xl bg-[#070d1a]/90 border border-slate-800 p-4 sm:p-5 space-y-3 max-h-96 overflow-y-auto"></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- IMMEDIATE FEEDBACK MODAL (After Every Question / Timeout) -->
+    <div id="feedback-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div id="feedback-card" class="lab-panel max-w-xl w-full rounded-3xl p-6 sm:p-7 space-y-4 border border-slate-700">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div id="fb-icon-box" class="w-12 h-12 rounded-2xl flex items-center justify-center text-xl"></div>
+                    <div>
+                        <div id="fb-status" class="text-lg sm:text-xl font-bold font-lab"></div>
+                        <div id="fb-points-delta" class="text-xs font-mono-tech font-semibold"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rounded-2xl bg-[#070d1a]/90 border border-slate-800 p-4 space-y-2 max-h-60 overflow-y-auto">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#00e5ff]">
+                    Giải thích &amp; Kiến thức trọng tâm
+                </div>
+                <p id="fb-explanation" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+                <p id="fb-key-concept" class="text-xs text-emerald-300/90 pt-1 border-t border-slate-800/80"></p>
+            </div>
+
+            <button type="button" id="fb-next-btn" onclick="proceedAfterFeedback()"
+                class="w-full py-3.5 rounded-xl bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 font-bold text-sm transition cursor-pointer">
+                Tiếp tục <i class="fa-solid fa-arrow-right ml-1.5"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- PAUSE MODAL -->
+    <div id="pause-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="lab-panel max-w-md w-full rounded-3xl p-6 text-center space-y-5">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-cyan-500/15 border border-cyan-400/30 text-[#00e5ff] flex items-center justify-center text-xl">
+                <i class="fa-solid fa-pause"></i>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-xl font-bold text-white">TẠM DỪNG VẬN HÀNH</h3>
+                <p class="text-xs sm:text-sm text-slate-400">Đồng hồ đếm ngược đã tạm dừng. Bạn có thể tiếp tục hoặc quay về chọn khu vực.</p>
+            </div>
+            <div class="flex flex-col gap-2.5">
+                <button type="button" onclick="resumeGameplay()"
+                    class="w-full py-3 rounded-xl bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 font-bold text-sm transition cursor-pointer">
+                    Tiếp tục làm bài
+                </button>
+                <button type="button" onclick="leaveToLevelsFromPause()"
+                    class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition cursor-pointer">
+                    Về danh sách khu vực
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TEACHER MODE MODAL (Password Protected) -->
+    <div id="teacher-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="lab-panel max-w-3xl w-full rounded-3xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto border border-amber-400/40">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-user-shield text-[#f59e0b] text-xl"></i>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">CHẾ ĐỘ GIÁO VIÊN</h3>
+                        <p class="text-xs text-slate-400">Điều chỉnh thông số lớp học, xem đáp án &amp; theo dõi tiến trình</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeTeacherModal()" aria-label="Đóng chế độ giáo viên"
+                    class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Step 1: Password Gate -->
+            <div id="teacher-auth-box" class="space-y-4 py-2">
+                <p class="text-xs sm:text-sm text-slate-300">
+                    Nhập mật khẩu giáo viên để mở khóa bảng điều khiển.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <input type="password" id="teacher-pass-input" placeholder="Nhập mật khẩu."
+                        onkeydown="if(event.key==='Enter') verifyTeacherPassword()"
+                        class="flex-grow rounded-xl bg-[#070d1a] border border-slate-700 focus:border-[#f59e0b] px-4 py-2.5 text-sm text-white focus:outline-none">
+                    <button type="button" onclick="verifyTeacherPassword()"
+                        class="px-6 py-2.5 rounded-xl bg-[#f59e0b] hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer">
+                        Mở khóa
+                    </button>
+                </div>
+                <p id="teacher-auth-error" class="hidden text-xs text-[#ef4444] font-medium">
+                    Mật khẩu chưa chính xác. Vui lòng thử lại.
+                </p>
+            </div>
+
+            <!-- Step 2: Unlocked Teacher Dashboard -->
+            <div id="teacher-dashboard-box" class="hidden space-y-5">
+                <!-- Live Session Telemetry -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#070d1a]/80 p-3.5 rounded-2xl border border-slate-800">
+                    <div>
+                        <div class="text-[10px] uppercase text-slate-400">Trạng thái</div>
+                        <div id="tm-status" class="text-xs sm:text-sm font-bold text-[#00e5ff] mt-0.5">Chờ khởi động</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase text-slate-400">Tiến độ câu</div>
+                        <div id="tm-progress" class="text-xs sm:text-sm font-mono-tech font-bold text-white mt-0.5">0 / 0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase text-slate-400">Đúng / Sai</div>
+                        <div id="tm-accuracy" class="text-xs sm:text-sm font-mono-tech font-bold text-[#10b981] mt-0.5">0 / 0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase text-slate-400">Điểm hiện tại</div>
+                        <div id="tm-score" class="text-xs sm:text-sm font-mono-tech font-bold text-[#f59e0b] mt-0.5">0</div>
+                    </div>
+                </div>
+
+                <!-- Controls: Timer, Sound, Reset -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="rounded-2xl bg-[#070d1a]/80 border border-slate-800 p-4 space-y-3">
+                        <label for="tm-time-input" class="block text-xs font-bold uppercase text-[#00e5ff]">
+                            Thời gian mỗi câu (giây: 15 – 120)
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="tm-time-input" min="15" max="120" value="35"
+                                class="w-28 rounded-xl bg-[#0e1a2f] border border-slate-700 px-3 py-2 text-sm font-mono-tech text-white focus:outline-none focus:border-[#00e5ff]">
+                            <button type="button" onclick="applyTeacherTime()"
+                                class="px-4 py-2 rounded-xl bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer">
+                                Lưu thời gian
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl bg-[#070d1a]/80 border border-slate-800 p-4 space-y-3">
+                        <div class="text-xs font-bold uppercase text-[#f59e0b]">Điều khiển âm thanh &amp; Phiên chơi</div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="toggleSound(); syncTeacherModalStats();"
+                                class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-white transition cursor-pointer">
+                                <i class="fa-solid fa-volume-high mr-1.5 text-[#00e5ff]"></i>Bật/Tắt âm thanh
+                            </button>
+                            <button type="button" onclick="resetEntireGame()"
+                                class="px-3.5 py-2 rounded-xl bg-[#ef4444]/20 hover:bg-[#ef4444]/30 border border-[#ef4444]/40 text-red-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                                <i class="fa-solid fa-rotate-left mr-1.5"></i>Đặt lại trò chơi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Answer Key & Explanations Toggle -->
+                <div class="rounded-2xl bg-[#070d1a]/80 border border-slate-800 p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="text-xs sm:text-sm font-bold uppercase text-[#10b981]">
+                            <i class="fa-solid fa-key mr-1.5"></i> Ngân hàng 16 câu hỏi – Đáp án &amp; Lời giải
+                        </h4>
+                        <button type="button" onclick="toggleTeacherAnswerKey()"
+                            class="px-3.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-300 text-xs font-semibold transition cursor-pointer">
+                            <span id="tm-key-toggle-label">Hiện đáp án</span>
+                        </button>
+                    </div>
+                    <div id="tm-answer-key-list" class="hidden space-y-2.5 max-h-64 overflow-y-auto pt-1 text-xs"></div>
+                </div>
+
+                <p class="text-[11px] text-slate-400">
+                    * Lưu ý: Ứng dụng chạy độc lập trên một thiết bị/trình duyệt hiện tại, phù hợp trình chiếu lớp học hoặc luyện tập cá nhân (không giả lập bảng xếp hạng hay thi đấu đa thiết bị trực tuyến).
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-800/80 bg-[#070d1a]/85 py-3.5 px-4 text-center text-[11px] sm:text-xs text-slate-400">
+        PHÒNG THÍ NGHIỆM ĐỘNG LỰC HỌC • Vật Lí 10 (GDPT 2018 – Kết nối tri thức với cuộc sống)
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. 16 PHYSICS 10 QUESTIONS (GDPT 2018 - KẾT NỐI TRI THỨC VỚI CUỘC SỐNG)
+        // Distributed across 4 Zones (4 questions per zone) & 3 cognitive levels
+        // =========================================================================
+        const ZONES = {
+            1: {
+                id: 1,
+                code: "KHU 01",
+                name: "Động học cơ bản",
+                levelLabel: "Nhận biết – Thông hiểu",
+                accentClass: "text-[#00e5ff]"
+            },
+            2: {
+                id: 2,
+                code: "KHU 02",
+                name: "Chuyển động thẳng biến đổi đều & Rơi tự do",
+                levelLabel: "Vận dụng",
+                accentClass: "text-[#10b981]"
+            },
+            3: {
+                id: 3,
+                code: "KHU 03",
+                name: "Chuyển động ném & Định luật Newton",
+                levelLabel: "Vận dụng – Vận dụng cao",
+                accentClass: "text-blue-300"
+            },
+            4: {
+                id: 4,
+                code: "KHU 04 • BOSS",
+                name: "Lõi năng lượng quá tải",
+                levelLabel: "Vận dụng cao",
+                accentClass: "text-[#f59e0b]"
+            }
+        };
+
+        const QUESTION_BANK = [
+            // --- KHU 1: ĐỘNG HỌC CƠ BẢN (4 câu: Nhận biết / Thông hiểu) ---
+            {
+                id: "VL10-01",
+                zone: 1,
+                topic: "Chuyển động thẳng biến đổi đều",
+                cognitive: "Nhận biết",
+                basePoints: 100,
+                question: "Trong chuyển động thẳng biến đổi đều, đại lượng vật lí nào sau đây giữ không đổi theo thời gian?",
+                options: [
+                    "Gia tốc tức thời $\\vec{a}$",
+                    "Vận tốc tức thời $\\vec{v}$",
+                    "Độ dịch chuyển $d$",
+                    "Động năng của vật"
+                ],
+                correct: "Gia tốc tức thời $\\vec{a}$",
+                explanation: "Chuyển động thẳng biến đổi đều là chuyển động thẳng có gia tốc không đổi ($\\vec{a} = \\text{const}$). Vận tốc biến thiên đều theo thời gian theo $v = v_0 + at$.",
+                keyConcept: "Nhận diện đặc trưng của chuyển động thẳng biến đổi đều: gia tốc không đổi.",
+                hint: "Hãy nhớ tên gọi của chuyển động: 'biến đổi đều' nghĩa là tốc độ biến thiên đều theo thời gian, ứng với một đại lượng không đổi."
+            },
+            {
+                id: "VL10-02",
+                zone: 1,
+                topic: "Chuyển động thẳng biến đổi đều",
+                cognitive: "Thông hiểu",
+                basePoints: 100,
+                question: "Chọn trục tọa độ $Ox$ trùng với quỹ đạo chuyển động thẳng. Một chất điểm chuyển động thẳng nhanh dần đều theo chiều dương của trục $Ox$. Dấu của tích $a \\cdot v$ là:",
+                options: [
+                    "$a \\cdot v > 0$",
+                    "$a \\cdot v < 0$",
+                    "$a \\cdot v = 0$",
+                    "Phụ thuộc mốc thời gian"
+                ],
+                correct: "$a \\cdot v > 0$",
+                explanation: "Vì chất điểm chuyển động theo chiều dương nên $v > 0$, và chuyển động nhanh dần đều nên gia tốc cùng dấu với vận tốc ($a > 0$). Do đó $a \\cdot v > 0$.",
+                keyConcept: "Chuyển động nhanh dần đều khi $a \\cdot v > 0$; chậm dần đều khi $a \\cdot v < 0$.",
+                hint: "Vận tốc và gia tốc cùng dấu hay trái dấu khi vật chuyển động nhanh dần?"
+            },
+            {
+                id: "VL10-03",
+                zone: 1,
+                topic: "Rơi tự do",
+                cognitive: "Nhận biết",
+                basePoints: 100,
+                question: "Sự rơi tự do là sự rơi chỉ chịu tác dụng của:",
+                options: [
+                    "Trọng lực",
+                    "Trọng lực và lực cản không khí",
+                    "Lực đẩy Ác-si-mét và trọng lực",
+                    "Lực ma sát và trọng lực"
+                ],
+                correct: "Trọng lực",
+                explanation: "Theo định nghĩa Vật lí 10, rơi tự do là sự rơi chỉ dưới tác dụng của trọng lực (bỏ qua sức cản của không khí). Gia tốc rơi tự do ký hiệu là $g$, hướng thẳng đứng từ trên xuống dưới.",
+                keyConcept: "Rơi tự do: chỉ chịu tác dụng của trọng lực, $a = g$.",
+                hint: "Từ 'tự do' hàm ý không bị các lực cản hay lực khác chi phối ngoài lực hút của Trái Đất."
+            },
+            {
+                id: "VL10-04",
+                zone: 1,
+                topic: "Tổng hợp lực & Định luật Newton",
+                cognitive: "Thông hiểu",
+                basePoints: 100,
+                question: "Phát biểu nào sau đây đúng với Định luật II Newton?",
+                options: [
+                    "Gia tốc của một vật cùng hướng với hợp lực tác dụng lên vật, độ lớn tỉ lệ thuận với độ lớn hợp lực và tỉ lệ nghịch với khối lượng của vật",
+                    "Gia tốc của một vật luôn ngược hướng với hợp lực tác dụng lên vật",
+                    "Khi hợp lực tác dụng lên vật bằng $0$, vật bắt buộc phải đứng yên",
+                    "Khối lượng càng lớn thì gia tốc thu được dưới cùng một lực càng lớn"
+                ],
+                correct: "Gia tốc của một vật cùng hướng với hợp lực tác dụng lên vật, độ lớn tỉ lệ thuận với độ lớn hợp lực và tỉ lệ nghịch với khối lượng của vật",
+                explanation: "Định luật II Newton biểu diễn qua hệ thức $\\vec{F}_{hl} = m\\vec{a}$ hay $\\vec{a} = \\frac{\\vec{F}_{hl}}{m}$. Khi $\\vec{F}_{hl} = \\vec{0}$, $\\vec{a} = \\vec{0}$ nên vật đứng yên hoặc chuyển động thẳng đều.",
+                keyConcept: "Hệ thức $\\vec{a} = \\frac{\\vec{F}_{hl}}{m}$: thuận theo lực, nghịch theo khối lượng.",
+                hint: "Kiểm tra chiều của $\\vec{a}$ so với $\\vec{F}_{hl}$ và mối quan hệ với khối lượng $m$."
+            },
+
+            // --- KHU 2: CHUYỂN ĐỘNG THẲNG BIẾN ĐỔI ĐỀU & RƠI TỰ DO (4 câu: Vận dụng) ---
+            {
+                id: "VL10-05",
+                zone: 2,
+                topic: "Chuyển động thẳng biến đổi đều",
+                cognitive: "Vận dụng",
+                basePoints: 150,
+                question: "Một đoàn tàu đang chạy thẳng với vận tốc $v_0 = 15\\text{ m/s}$ thì hãm phanh, chuyển động chậm dần đều với gia tốc $a = -0{,}5\\text{ m/s}^2$. Vận tốc của tàu sau $t = 10\\text{ s}$ kể từ lúc hãm phanh là:",
+                options: [
+                    "$10\\text{ m/s}$",
+                    "$20\\text{ m/s}$",
+                    "$5\\text{ m/s}$",
+                    "$12{,}5\\text{ m/s}$"
+                ],
+                correct: "$10\\text{ m/s}$",
+                explanation: "Áp dụng công thức $v = v_0 + at = 15 + (-0{,}5) \\cdot 10 = 10\\text{ m/s}$.",
+                keyConcept: "Công thức vận tốc: $v = v_0 + at$.",
+                hint: "Thay số trực tiếp vào $v = v_0 + at$ với $v_0 = 15$, $a = -0{,}5$, $t = 10$."
+            },
+            {
+                id: "VL10-06",
+                zone: 2,
+                topic: "Chuyển động thẳng biến đổi đều",
+                cognitive: "Vận dụng",
+                basePoints: 150,
+                question: "Một ô tô chuyển động thẳng nhanh dần đều từ trạng thái nghỉ ($v_0 = 0$) với gia tốc $a = 2\\text{ m/s}^2$. Độ dịch chuyển của ô tô sau $t = 4\\text{ s}$ là:",
+                options: [
+                    "$16\\text{ m}$",
+                    "$8\\text{ m}$",
+                    "$32\\text{ m}$",
+                    "$4\\text{ m}$"
+                ],
+                correct: "$16\\text{ m}$",
+                explanation: "Với $v_0 = 0$, ta có $d = v_0 t + \\frac{1}{2}at^2 = 0 + \\frac{1}{2} \\cdot 2 \\cdot 4^2 = 16\\text{ m}$.",
+                keyConcept: "Độ dịch chuyển: $d = v_0 t + \\frac{1}{2}at^2$.",
+                hint: "Tính $\\frac{1}{2} \\cdot 2 \\cdot 4^2$."
+            },
+            {
+                id: "VL10-07",
+                zone: 2,
+                topic: "Chuyển động thẳng biến đổi đều",
+                cognitive: "Vận dụng",
+                basePoints: 150,
+                question: "Một xe máy đang chạy với tốc độ $72\\text{ km/h}$ ($20\\text{ m/s}$) thì phanh gấp, chuyển động thẳng chậm dần đều với gia tốc $a = -4\\text{ m/s}^2$. Quãng đường xe đi được cho đến khi dừng hẳn ($v = 0$) là:",
+                options: [
+                    "$50\\text{ m}$",
+                    "$100\\text{ m}$",
+                    "$25\\text{ m}$",
+                    "$40\\text{ m}$"
+                ],
+                correct: "$50\\text{ m}$",
+                explanation: "Áp dụng công thức liên hệ $v^2 - v_0^2 = 2ad$. Khi dừng hẳn thì $v = 0$, do đó $0^2 - 20^2 = 2 \\cdot (-4) \\cdot d \\Rightarrow -400 = -8d \\Rightarrow d = 50\\text{ m}$.",
+                keyConcept: "Hệ thức độc lập thời gian: $v^2 - v_0^2 = 2ad$.",
+                hint: "Đổi $72\\text{ km/h} = 20\\text{ m/s}$ và dùng $v^2 - v_0^2 = 2ad$ với $v = 0$."
+            },
+            {
+                id: "VL10-08",
+                zone: 2,
+                topic: "Rơi tự do",
+                cognitive: "Vận dụng",
+                basePoints: 150,
+                question: "Thả rơi tự do một vật từ độ cao $h = 45\\text{ m}$ xuống mặt đất. Lấy $g = 10\\text{ m/s}^2$. Thời gian vật rơi chạm đất là:",
+                options: [
+                    "$3\\text{ s}$",
+                    "$4{,}5\\text{ s}$",
+                    "$9\\text{ s}$",
+                    "$1{,}5\\text{ s}$"
+                ],
+                correct: "$3\\text{ s}$",
+                explanation: "Từ công thức rơi tự do $h = \\frac{1}{2}gt^2$, ta có $45 = \\frac{1}{2} \\cdot 10 \\cdot t^2 = 5t^2 \\Rightarrow t^2 = 9 \\Rightarrow t = 3\\text{ s}$.",
+                keyConcept: "Rơi tự do: $h = \\frac{1}{2}gt^2 \\Rightarrow t = \\sqrt{\\frac{2h}{g}}$.",
+                hint: "Giải phương trình $5t^2 = 45$ để tìm $t > 0$."
+            },
+
+            // --- KHU 3: CHUYỂN ĐỘNG NÉM & ĐỊNH LUẬT NEWTON (4 câu: Vận dụng / Vận dụng cao) ---
+            {
+                id: "VL10-09",
+                zone: 3,
+                topic: "Chuyển động ném",
+                cognitive: "Vận dụng",
+                basePoints: 150,
+                question: "Một vật được ném ngang từ độ cao $h = 20\\text{ m}$ với vận tốc ban đầu $v_0 = 15\\text{ m/s}$. Lấy $g = 10\\text{ m/s}^2$. Tầm bay xa $L$ của vật là:",
+                options: [
+                    "$30\\text{ m}$",
+                    "$15\\text{ m}$",
+                    "$60\\text{ m}$",
+                    "$20\\text{ m}$"
+                ],
+                correct: "$30\\text{ m}$",
+                explanation: "Thời gian rơi $t = \\sqrt{\\frac{2h}{g}} = \\sqrt{\\frac{2 \\cdot 20}{10}} = 2\\text{ s}$. Tầm bay xa $L = v_0 t = 15 \\cdot 2 = 30\\text{ m}$ (hoặc $L = v_0\\sqrt{\\frac{2h}{g}} = 30\\text{ m}$).",
+                keyConcept: "Chuyển động ném ngang: $t = \\sqrt{\\frac{2h}{g}}$, tầm xa $L = v_0\\sqrt{\\frac{2h}{g}}$.",
+                hint: "Tính thời gian chạm đất $t$ từ độ cao $h = 20\\text{ m}$, rồi nhân với $v_0 = 15\\text{ m/s}$."
+            },
+            {
+                id: "VL10-10",
+                zone: 3,
+                topic: "Chuyển động ném",
+                cognitive: "Vận dụng",
+                basePoints: 150,
+                question: "Trong chuyển động ném ngang (bỏ qua sức cản không khí), chuyển động của vật theo phương thẳng đứng $Oy$ (hướng xuống) là:",
+                options: [
+                    "Chuyển động rơi tự do nhanh dần đều với gia tốc $g$",
+                    "Chuyển động thẳng đều với vận tốc $v_0$",
+                    "Chuyển động chậm dần đều với gia tốc $-g$",
+                    "Chuyển động tròn đều quanh điểm ném"
+                ],
+                correct: "Chuyển động rơi tự do nhanh dần đều với gia tốc $g$",
+                explanation: "Chuyển động ném ngang được phân tích thành hai thành phần độc lập: theo phương ngang $Ox$ là chuyển động thẳng đều ($v_x = v_0$, $x = v_0 t$); theo phương thẳng đứng $Oy$ là rơi tự do ($v_y = gt$, $y = \\frac{1}{2}gt^2$).",
+                keyConcept: "Nguyên lí độc lập của chuyển động ném ngang: ngang thẳng đều, đứng rơi tự do.",
+                hint: "Theo phương thẳng đứng, vận tốc ban đầu theo trục $Oy$ bằng $0$ và chịu trọng lực."
+            },
+            {
+                id: "VL10-11",
+                zone: 3,
+                topic: "Tổng hợp lực & Định luật Newton",
+                cognitive: "Vận dụng",
+                basePoints: 150,
+                question: "Một vật có khối lượng $m = 2{,}5\\text{ kg}$ chịu tác dụng của hợp lực có độ lớn $F_{hl} = 10\\text{ N}$. Gia tốc của vật có độ lớn là:",
+                options: [
+                    "$4\\text{ m/s}^2$",
+                    "$25\\text{ m/s}^2$",
+                    "$0{,}25\\text{ m/s}^2$",
+                    "$7{,}5\\text{ m/s}^2$"
+                ],
+                correct: "$4\\text{ m/s}^2$",
+                explanation: "Theo Định luật II Newton: $a = \\frac{F_{hl}}{m} = \\frac{10}{2{,}5} = 4\\text{ m/s}^2$.",
+                keyConcept: "Độ lớn gia tốc: $a = \\frac{F_{hl}}{m}$.",
+                hint: "Chia độ lớn hợp lực $10\\text{ N}$ cho khối lượng $2{,}5\\text{ kg}$."
+            },
+            {
+                id: "VL10-12",
+                zone: 3,
+                topic: "Tổng hợp lực & Định luật Newton",
+                cognitive: "Vận dụng cao",
+                basePoints: 200,
+                question: "Hai lực $\\vec{F}_1$ và $\\vec{F}_2$ vuông góc với nhau có độ lớn lần lượt là $F_1 = 6\\text{ N}$ và $F_2 = 8\\text{ N}$ tác dụng lên một vật khối lượng $m = 2\\text{ kg}$. Gia tốc của vật là:",
+                options: [
+                    "$5\\text{ m/s}^2$",
+                    "$7\\text{ m/s}^2$",
+                    "$14\\text{ m/s}^2$",
+                    "$1\\text{ m/s}^2$"
+                ],
+                correct: "$5\\text{ m/s}^2$",
+                explanation: "Vì $\\vec{F}_1 \\perp \\vec{F}_2$, hợp lực có độ lớn $F_{hl} = \\sqrt{F_1^2 + F_2^2} = \\sqrt{6^2 + 8^2} = 10\\text{ N}$. Gia tốc của vật: $a = \\frac{F_{hl}}{m} = \\frac{10}{2} = 5\\text{ m/s}^2$.",
+                keyConcept: "Hai lực vuông góc: $F_{hl} = \\sqrt{F_1^2 + F_2^2}$ và $a = \\frac{F_{hl}}{m}$.",
+                hint: "Bước 1: Tìm hợp lực vuông góc $6\\text{ N}$ và $8\\text{ N}$. Bước 2: Chia cho $m = 2\\text{ kg}$."
+            },
+
+            // --- KHU 4: BOSS BATTLE - LÕI NĂNG LƯỢNG QUÁ TẢI (4 câu: Vận dụng cao) ---
+            {
+                id: "VL10-13",
+                zone: 4,
+                topic: "Tổng hợp lực & Định luật Newton",
+                cognitive: "Vận dụng cao",
+                basePoints: 200,
+                question: "Hai lực có cùng độ lớn $F_1 = F_2 = 10\\text{ N}$ hợp với nhau một góc $120^\\circ$. Hợp lực $\\vec{F}_{hl} = \\vec{F}_1 + \\vec{F}_2$ có độ lớn là:",
+                options: [
+                    "$10\\text{ N}$",
+                    "$20\\text{ N}$",
+                    "$10\\sqrt{3}\\text{ N}$",
+                    "$0\\text{ N}$"
+                ],
+                correct: "$10\\text{ N}$",
+                explanation: "Áp dụng công thức tổng hợp lực: $F_{hl} = \\sqrt{F_1^2 + F_2^2 + 2F_1 F_2 \\cos 120^\\circ} = \\sqrt{100 + 100 + 2\\cdot 100\\cdot (-0{,}5)} = \\sqrt{100} = 10\\text{ N}$.",
+                keyConcept: "Khi $F_1 = F_2 = F$ và góc hợp bởi hai lực là $120^\\circ$, hợp lực có độ lớn bằng $F$.",
+                hint: "Nhớ giá trị $\\cos 120^\\circ = -0{,}5$ trong công thức $F_{hl}^2 = F_1^2 + F_2^2 + 2F_1 F_2 \\cos\\alpha$."
+            },
+            {
+                id: "VL10-14",
+                zone: 4,
+                topic: "Chuyển động thẳng biến đổi đều",
+                cognitive: "Vận dụng cao",
+                basePoints: 200,
+                question: "Một xe chuyển động thẳng nhanh dần đều không vận tốc đầu. Trong giây thứ $3$ (từ $t = 2\\text{ s}$ đến $t = 3\\text{ s}$), xe đi được quãng đường $\\Delta s_3 = 5\\text{ m}$. Gia tốc của xe là:",
+                options: [
+                    "$2\\text{ m/s}^2$",
+                    "$1{,}67\\text{ m/s}^2$",
+                    "$1\\text{ m/s}^2$",
+                    "$5\\text{ m/s}^2$"
+                ],
+                correct: "$2\\text{ m/s}^2$",
+                explanation: "Với $v_0 = 0$: $\\Delta s_3 = s(3) - s(2) = \\frac{1}{2}a(3^2 - 2^2) = \\frac{1}{2}a(9 - 4) = 2{,}5a$. Cho $2{,}5a = 5 \\Rightarrow a = 2\\text{ m/s}^2$.",
+                keyConcept: "Quãng đường trong giây thứ $n$: $\\Delta s_n = s_n - s_{n-1}$.",
+                hint: "Lấy độ dịch chuyển sau $3\\text{ s}$ trừ đi độ dịch chuyển sau $2\\text{ s}$ (với $v_0 = 0$)."
+            },
+            {
+                id: "VL10-15",
+                zone: 4,
+                topic: "Chuyển động ném",
+                cognitive: "Vận dụng cao",
+                basePoints: 200,
+                question: "Từ cùng độ cao $h$, vật A được ném ngang với vận tốc $v_{0A} = 12\\text{ m/s}$ và vật B được ném ngang với vận tốc $v_{0B} = 24\\text{ m/s}$ (bỏ qua lực cản không khí). Tỉ số tầm bay xa $\\frac{L_B}{L_A}$ là:",
+                options: [
+                    "$2$",
+                    "$4$",
+                    "$0{,}5$",
+                    "$1$"
+                ],
+                correct: "2",
+                explanation: "Hai vật ném ngang từ cùng độ cao $h$ nên có cùng thời gian rơi $t = \\sqrt{\\frac{2h}{g}}$. Do đó $\\frac{L_B}{L_A} = \\frac{v_{0B} t}{v_{0A} t} = \\frac{24}{12} = 2$.",
+                keyConcept: "Cùng độ cao $h$, tầm xa tỉ lệ thuận với vận tốc ném ngang $v_0$.",
+                hint: "Thời gian chạm đất của hai vật có phụ thuộc vào $v_0$ không?"
+            },
+            {
+                id: "VL10-16",
+                zone: 4,
+                topic: "Rơi tự do",
+                cognitive: "Vận dụng cao",
+                basePoints: 200,
+                question: "Một vật rơi tự do từ độ cao $h$, lấy $g = 10\\text{ m/s}^2$. Trong $2\\text{ giây}$ cuối cùng trước khi chạm đất, vật rơi được quãng đường bằng $80\\text{ m}$. Tổng thời gian rơi của vật là:",
+                options: [
+                    "$5\\text{ s}$",
+                    "$4\\text{ s}$",
+                    "$6\\text{ s}$",
+                    "$3\\text{ s}$"
+                ],
+                correct: "$5\\text{ s}$",
+                explanation: "Gọi $T$ là tổng thời gian rơi. Quãng đường rơi trong $2\\text{ s}$ cuối là: $\\Delta h = \\frac{1}{2}gT^2 - \\frac{1}{2}g(T - 2)^2 = 80$. Thay $g = 10$: $5[T^2 - (T - 2)^2] = 80 \\Rightarrow 5(4T - 4) = 80 \\Rightarrow 4T - 4 = 16 \\Rightarrow T = 5\\text{ s}$.",
+                keyConcept: "Độ cao rơi tự do theo thời gian: $h(t) = \\frac{1}{2}gt^2$.",
+                hint: "Lập hiệu $\\frac{1}{2}gT^2 - \\frac{1}{2}g(T - 2)^2 = 80$ với $g = 10$."
+            }
+        ];
+
+        // =========================================================================
+        // 2. SOUND SYNTHESIZER (Web Audio API - Zero External Audio Files)
+        // =========================================================================
+        const SoundEngine = (() => {
+            let ctx = null;
+            let enabled = true;
+
+            function ensureCtx() {
+                if (!ctx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        ctx = new AudioContextClass();
+                    }
+                }
+                if (ctx && ctx.state === "suspended") {
+                    ctx.resume().catch(() => {});
+                }
+                return ctx;
+            }
+
+            function playTone(freq, duration, type = "sine", delay = 0, volume = 0.12) {
+                if (!enabled) return;
+                const audioCtx = ensureCtx();
+                if (!audioCtx) return;
+
+                try {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+                    gain.gain.setValueAtTime(0.0001, audioCtx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(volume, audioCtx.currentTime + delay + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + duration);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(audioCtx.currentTime + delay);
+                    osc.stop(audioCtx.currentTime + delay + duration + 0.02);
+                } catch (_) {
+                    // Ignore audio context errors if blocked
+                }
+            }
+
+            return {
+                isEnabled: () => enabled,
+                setEnabled: (val) => {
+                    enabled = Boolean(val);
+                    updateSoundUI();
+                },
+                toggle: () => {
+                    enabled = !enabled;
+                    if (enabled) {
+                        ensureCtx();
+                        playTone(587.33, 0.09, "sine", 0, 0.08);
+                    }
+                    updateSoundUI();
+                },
+                select: () => playTone(520, 0.07, "triangle", 0, 0.08),
+                correct: () => {
+                    playTone(587.33, 0.12, "sine", 0, 0.12);
+                    playTone(783.99, 0.18, "sine", 0.1, 0.12);
+                },
+                wrong: () => {
+                    playTone(233.08, 0.16, "sawtooth", 0, 0.1);
+                    playTone(174.61, 0.24, "sawtooth", 0.12, 0.1);
+                },
+                zoneClear: () => {
+                    playTone(523.25, 0.11, "triangle", 0, 0.11);
+                    playTone(659.25, 0.11, "triangle", 0.1, 0.11);
+                    playTone(783.99, 0.11, "triangle", 0.2, 0.11);
+                    playTone(1046.5, 0.25, "sine", 0.3, 0.12);
+                },
+                victory: () => {
+                    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+                    notes.forEach((n, idx) => {
+                        playTone(n, idx === notes.length - 1 ? 0.35 : 0.12, "triangle", idx * 0.11, 0.12);
+                    });
+                }
+            };
+        })();
+
+        function updateSoundUI() {
+            const on = SoundEngine.isEnabled();
+            const icon = document.getElementById("header-sound-icon");
+            const label = document.getElementById("header-sound-label");
+            if (icon) {
+                icon.className = on ? "fa-solid fa-volume-high text-[#00e5ff]" : "fa-solid fa-volume-xmark text-slate-500";
+            }
+            if (label) {
+                label.textContent = on ? "Âm thanh: Bật" : "Âm thanh: Tắt";
+            }
+        }
+
+        function toggleSound() {
+            SoundEngine.toggle();
+            showToast(SoundEngine.isEnabled() ? "Đã bật âm thanh hệ thống." : "Đã tắt âm thanh hệ thống.", "info");
+        }
+
+        // =========================================================================
+        // 3. GAME STATE & ANTI-DOUBLE-SCORE GUARD
+        // =========================================================================
+        const INITIAL_LIVES = 3;
+        const DEFAULT_SECONDS = 35;
+
+        const state = {
+            screen: "screen-start",
+            mode: "zone", // "zone" | "campaign"
+            selectedZoneId: 1,
+            queue: [],
+            currentIndex: 0,
+            currentShuffledOptions: [],
+            score: 0,
+            streak: 0,
+            lives: INITIAL_LIVES,
+            secondsPerQuestion: DEFAULT_SECONDS,
+            timeLeft: DEFAULT_SECONDS,
+            timerId: null,
+            isPaused: false,
+            isAnsweringLocked: false, // Prevents double-click score exploitation
+            usedHintInCurrentZone: false,
+            currentHintZoneKey: null,
+            records: [], // { question, userAnswer, isCorrect, isTimeout, pointsEarned }
+            teacherUnlocked: false,
+            teacherAnswerKeyVisible: false
+        };
+
+        let toastTimeout = null;
+        function showToast(message, type = "info") {
+            const banner = document.getElementById("toast-banner");
+            const icon = document.getElementById("toast-icon");
+            const text = document.getElementById("toast-text");
+            if (!banner || !icon || !text) return;
+
+            clearTimeout(toastTimeout);
+            banner.classList.remove("hidden", "border-cyan-400/50", "border-[#10b981]/50", "border-[#ef4444]/50", "border-[#f59e0b]/50", "bg-[#0e1a2f]/95");
+            banner.classList.add("bg-[#0e1a2f]/95");
+
+            if (type === "success") {
+                banner.classList.add("border-[#10b981]/50");
+                icon.className = "fa-solid fa-circle-check text-[#10b981]";
+            } else if (type === "error") {
+                banner.classList.add("border-[#ef4444]/50");
+                icon.className = "fa-solid fa-triangle-exclamation text-[#ef4444]";
+            } else if (type === "warn") {
+                banner.classList.add("border-[#f59e0b]/50");
+                icon.className = "fa-solid fa-circle-exclamation text-[#f59e0b]";
+            } else {
+                banner.classList.add("border-cyan-400/50");
+                icon.className = "fa-solid fa-circle-info text-[#00e5ff]";
+            }
+
+            text.textContent = message;
+            banner.classList.remove("hidden");
+            toastTimeout = setTimeout(() => {
+                banner.classList.add("hidden");
+            }, 2800);
+        }
+
+        // =========================================================================
+        // 4. KATEX RENDERER WITH CLEAN TEXT FALLBACK
+        // =========================================================================
+        function renderPhysicsMath(containerEl) {
+            if (!containerEl) return;
+            if (typeof window.katex === "undefined") {
+                // Offline/fallback clean formatting if KaTeX CDN is unavailable
+                containerEl.innerHTML = containerEl.innerHTML
+                    .replace(/\$\$/g, "")
+                    .replace(/\$/g, "")
+                    .replace(/\\vec\{([^}]+)\}/g, "$1 (vectơ)")
+                    .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "($1)/($2)")
+                    .replace(/\\sqrt\{([^}]+)\}/g, "√($1)")
+                    .replace(/\\cdot/g, "·")
+                    .replace(/\\times/g, "×")
+                    .replace(/\\perp/g, "⊥")
+                    .replace(/\\text\{([^}]+)\}/g, "$1")
+                    .replace(/\\Rightarrow/g, "⇒")
+                    .replace(/\^\\circ/g, "°");
+                return;
+            }
+
+            // Render inline ($...$) and block ($$...$$) LaTeX safely
+            const html = containerEl.innerHTML;
+            const rendered = html.replace(/\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$/g, (match, blockTex, inlineTex) => {
+                const tex = (blockTex || inlineTex || "").trim();
+                const isDisplay = Boolean(blockTex);
+                try {
+                    return window.katex.renderToString(tex, {
+                        displayMode: isDisplay,
+                        throwOnError: false
+                    });
+                } catch (_) {
+                    return `<span class="math-error" title="Công thức chưa hợp lệ">${match}</span>`;
+                }
+            });
+            containerEl.innerHTML = rendered;
+        }
+
+        // =========================================================================
+        // 5. SCREEN NAVIGATION & GAME FLOW
+        // =========================================================================
+        function openScreen(screenId) {
+            stopTimer();
+            document.getElementById("pause-modal")?.classList.add("hidden");
+            document.getElementById("feedback-modal")?.classList.add("hidden");
+
+            const allScreens = ["screen-start", "screen-instructions", "screen-levels", "screen-gameplay", "screen-results"];
+            allScreens.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.classList.add("hidden");
+                    el.classList.remove("screen-enter");
+                }
+            });
+
+            const target = document.getElementById(screenId);
+            if (target) {
+                target.classList.remove("hidden");
+                void target.offsetWidth; // trigger reflow for animation
+                target.classList.add("screen-enter");
+            }
+            state.screen = screenId;
+            syncTeacherModalStats();
+        }
+
+        function goHomeWithGuard() {
+            SoundEngine.select();
+            openScreen("screen-start");
+        }
+
+        function shuffleArray(arr) {
+            const copy = arr.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startZone(zoneId) {
+            SoundEngine.select();
+            const zoneQuestions = QUESTION_BANK.filter(q => q.zone === zoneId);
+            if (!zoneQuestions.length) return;
+
+            state.mode = "zone";
+            state.selectedZoneId = zoneId;
+            state.queue = zoneQuestions;
+            state.currentIndex = 0;
+            state.score = 0;
+            state.streak = 0;
+            state.lives = INITIAL_LIVES;
+            state.records = [];
+            state.isPaused = false;
+            state.isAnsweringLocked = false;
+            state.currentHintZoneKey = `zone-${zoneId}`;
+            state.usedHintInCurrentZone = false;
+
+            openScreen("screen-gameplay");
+            loadCurrentQuestion();
+        }
+
+        function startFullCampaign() {
+            SoundEngine.select();
+            state.mode = "campaign";
+            state.selectedZoneId = 1;
+            state.queue = QUESTION_BANK.slice();
+            state.currentIndex = 0;
+            state.score = 0;
+            state.streak = 0;
+            state.lives = INITIAL_LIVES;
+            state.records = [];
+            state.isPaused = false;
+            state.isAnsweringLocked = false;
+            state.currentHintZoneKey = "campaign-1";
+            state.usedHintInCurrentZone = false;
+
+            openScreen("screen-gameplay");
+            loadCurrentQuestion();
+        }
+
+        function restartCurrentMode() {
+            SoundEngine.select();
+            if (state.mode === "campaign") {
+                startFullCampaign();
+            } else {
+                startZone(state.selectedZoneId);
+            }
+        }
+
+        function loadCurrentQuestion() {
+            stopTimer();
+            state.isAnsweringLocked = false;
+            state.isPaused = false;
+
+            const q = state.queue[state.currentIndex];
+            if (!q) {
+                finishSession(true);
+                return;
+            }
+
+            // Reset hint allowance per zone in campaign mode
+            const zoneKey = state.mode === "campaign" ? `campaign-${q.zone}` : `zone-${q.zone}`;
+            if (state.currentHintZoneKey !== zoneKey) {
+                state.currentHintZoneKey = zoneKey;
+                state.usedHintInCurrentZone = false;
+            }
+
+            const zoneMeta = ZONES[q.zone] || ZONES[1];
+            const total = state.queue.length;
+            const currentNum = state.currentIndex + 1;
+
+            document.getElementById("gp-zone-badge").textContent = `${zoneMeta.code} • ${zoneMeta.name}`;
+            document.getElementById("gp-progress-text").textContent = `Câu ${currentNum} / ${total}`;
+            document.getElementById("gp-progress-bar").style.width = `${Math.round((state.currentIndex / total) * 100)}%`;
+
+            // Render lives
+            const livesEl = document.getElementById("gp-lives");
+            livesEl.innerHTML = "";
+            for (let i = 0; i < INITIAL_LIVES; i++) {
+                const heart = document.createElement("i");
+                heart.className = i < state.lives
+                    ? "fa-solid fa-heart text-[#ef4444]"
+                    : "fa-regular fa-heart text-slate-600";
+                livesEl.appendChild(heart);
+            }
+
+            document.getElementById("gp-streak").textContent = state.streak;
+            document.getElementById("gp-score").textContent = state.score;
+
+            // Question meta & prompt
+            document.getElementById("gp-q-code").textContent = q.id;
+            document.getElementById("gp-q-topic").textContent = q.topic;
+            document.getElementById("gp-q-level").textContent = q.cognitive;
+            document.getElementById("gp-q-points").textContent = `+${q.basePoints} điểm cơ bản`;
+
+            const qTextEl = document.getElementById("gp-question-text");
+            qTextEl.innerHTML = q.question;
+            renderPhysicsMath(qTextEl);
+
+            // Reset hint UI
+            const hintBox = document.getElementById("gp-hint-box");
+            const hintBtn = document.getElementById("gp-hint-btn");
+            const hintLabel = document.getElementById("gp-hint-btn-label");
+            hintBox.classList.add("hidden");
+            document.getElementById("gp-hint-text").textContent = "";
+
+            if (state.usedHintInCurrentZone) {
+                hintBtn.disabled = true;
+                hintBtn.classList.add("opacity-50", "cursor-not-allowed");
+                hintLabel.textContent = "Đã dùng trợ giúp màn này";
+            } else {
+                hintBtn.disabled = false;
+                hintBtn.classList.remove("opacity-50", "cursor-not-allowed");
+                hintLabel.textContent = "Trợ giúp màn này (-25đ)";
+            }
+
+            // Shuffle 4 options each time question is displayed
+            state.currentShuffledOptions = shuffleArray(q.options);
+            const optionsContainer = document.getElementById("gp-options");
+            optionsContainer.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
+
+            state.currentShuffledOptions.forEach((optValue, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-card w-full rounded-2xl bg-[#0e1a2f]/90 border border-slate-700/90 px-4 py-3.5 sm:px-5 sm:py-4 text-left flex items-center gap-3.5 cursor-pointer focus:outline-none focus:border-[#00e5ff]";
+                btn.dataset.optValue = optValue;
+                btn.onclick = () => submitAnswer(optValue, btn);
+
+                const badge = document.createElement("span");
+                badge.className = "w-8 h-8 shrink-0 rounded-xl bg-[#070d1a] border border-slate-700 font-mono-tech font-bold text-xs sm:text-sm text-[#00e5ff] flex items-center justify-center";
+                badge.textContent = letters[idx];
+
+                const content = document.createElement("span");
+                content.className = "text-sm sm:text-base text-slate-100 leading-snug";
+                content.innerHTML = optValue;
+                renderPhysicsMath(content);
+
+                btn.appendChild(badge);
+                btn.appendChild(content);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Start countdown timer
+            state.timeLeft = state.secondsPerQuestion;
+            renderTimer();
+            startTimer();
+            syncTeacherModalStats();
+        }
+
+        function startTimer() {
+            stopTimer();
+            state.timerId = setInterval(() => {
+                if (state.isPaused || state.isAnsweringLocked) return;
+                state.timeLeft -= 1;
+                renderTimer();
+                if (state.timeLeft <= 0) {
+                    stopTimer();
+                    submitAnswer(null, null, true);
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (state.timerId !== null) {
+                clearInterval(state.timerId);
+                state.timerId = null;
+            }
+        }
+
+        function renderTimer() {
+            const timerEl = document.getElementById("gp-timer");
+            if (!timerEl) return;
+            timerEl.textContent = `${Math.max(0, state.timeLeft)}s`;
+            if (state.timeLeft <= 7) {
+                timerEl.className = "font-mono-tech font-bold text-sm sm:text-base text-[#ef4444] mt-0.5";
+            } else if (state.timeLeft <= 15) {
+                timerEl.className = "font-mono-tech font-bold text-sm sm:text-base text-[#f59e0b] mt-0.5";
+            } else {
+                timerEl.className = "font-mono-tech font-bold text-sm sm:text-base text-[#00e5ff] mt-0.5";
+            }
+        }
+
+        function useZoneHint() {
+            if (state.isAnsweringLocked || state.isPaused || state.usedHintInCurrentZone) return;
+            const q = state.queue[state.currentIndex];
+            if (!q) return;
+
+            SoundEngine.select();
+            state.usedHintInCurrentZone = true;
+            state.score = Math.max(0, state.score - 25);
+            document.getElementById("gp-score").textContent = state.score;
+
+            // Reveal hint text
+            const hintBox = document.getElementById("gp-hint-box");
+            document.getElementById("gp-hint-text").textContent = q.hint;
+            hintBox.classList.remove("hidden");
+
+            // Disable 2 wrong options visually to assist learning
+            const allBtns = Array.from(document.querySelectorAll("#gp-options button.option-card"));
+            const wrongBtns = allBtns.filter(b => b.dataset.optValue !== q.correct);
+            shuffleArray(wrongBtns).slice(0, 2).forEach(b => {
+                b.disabled = true;
+                b.classList.add("opacity-35", "line-through", "cursor-not-allowed");
+            });
+
+            const hintBtn = document.getElementById("gp-hint-btn");
+            hintBtn.disabled = true;
+            hintBtn.classList.add("opacity-50", "cursor-not-allowed");
+            document.getElementById("gp-hint-btn-label").textContent = "Đã dùng trợ giúp màn này";
+
+            showToast("Đã kích hoạt gợi ý (-25 điểm) và loại bỏ 2 phương án nhiễu.", "warn");
+        }
+
+        function submitAnswer(selectedOptionValue, clickedBtn, isTimeout = false) {
+            // Anti-double-click / anti-double-score guard
+            if (state.isAnsweringLocked) return;
+            state.isAnsweringLocked = true;
+            stopTimer();
+
+            const q = state.queue[state.currentIndex];
+            if (!q) return;
+
+            const isCorrect = !isTimeout && selectedOptionValue === q.correct;
+            let pointsEarned = 0;
+
+            // Lock all option buttons & highlight right/wrong
+            const allBtns = Array.from(document.querySelectorAll("#gp-options button.option-card"));
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove("hover:border-[#00e5ff]", "hover:bg-[#00e5ff]/10");
+                if (btn.dataset.optValue === q.correct) {
+                    btn.classList.add("border-[#10b981]", "bg-[#10b981]/15");
+                }
+            });
+
+            if (isCorrect) {
+                SoundEngine.correct();
+                state.streak += 1;
+                const speedBonus = Math.min(50, Math.max(0, Math.round((state.timeLeft / Math.max(1, state.secondsPerQuestion)) * 50)));
+                const comboBonus = state.streak > 1 ? (state.streak - 1) * 25 : 0;
+                pointsEarned = q.basePoints + speedBonus + comboBonus;
+                state.score += pointsEarned;
+                document.getElementById("gp-score").textContent = state.score;
+                document.getElementById("gp-streak").textContent = state.streak;
+            } else {
+                SoundEngine.wrong();
+                state.streak = 0;
+                state.lives = Math.max(0, state.lives - 1);
+                document.getElementById("gp-streak").textContent = "0";
+
+                const card = document.getElementById("gp-question-card");
+                if (card) {
+                    card.classList.remove("anim-shake");
+                    void card.offsetWidth;
+                    card.classList.add("anim-shake");
+                }
+                if (clickedBtn && !isTimeout) {
+                    clickedBtn.classList.add("border-[#ef4444]", "bg-[#ef4444]/15");
+                }
+            }
+
+            state.records.push({
+                question: q,
+                userAnswer: isTimeout ? "Hết thời gian" : (selectedOptionValue || "Không chọn"),
+                isCorrect,
+                isTimeout,
+                pointsEarned
+            });
+
+            syncTeacherModalStats();
+            openFeedbackModal(q, isCorrect, isTimeout, pointsEarned);
+        }
+
+        function openFeedbackModal(q, isCorrect, isTimeout, pointsEarned) {
+            const modal = document.getElementById("feedback-modal");
+            const iconBox = document.getElementById("fb-icon-box");
+            const statusEl = document.getElementById("fb-status");
+            const deltaEl = document.getElementById("fb-points-delta");
+            const expEl = document.getElementById("fb-explanation");
+            const conceptEl = document.getElementById("fb-key-concept");
+            const nextBtn = document.getElementById("fb-next-btn");
+
+            if (isCorrect) {
+                iconBox.className = "w-12 h-12 rounded-2xl bg-[#10b981]/20 border border-[#10b981]/40 text-[#10b981] flex items-center justify-center text-xl";
+                iconBox.innerHTML = '<i class="fa-solid fa-check"></i>';
+                statusEl.textContent = "CHÍNH XÁC!";
+                statusEl.className = "text-lg sm:text-xl font-bold font-lab text-[#10b981]";
+                deltaEl.textContent = `+${pointsEarned} điểm • Chuỗi ${state.streak}x`;
+                deltaEl.className = "text-xs font-mono-tech font-semibold text-emerald-300";
+            } else {
+                iconBox.className = "w-12 h-12 rounded-2xl bg-[#ef4444]/20 border border-[#ef4444]/40 text-[#ef4444] flex items-center justify-center text-xl";
+                iconBox.innerHTML = isTimeout ? '<i class="fa-solid fa-hourglass-end"></i>' : '<i class="fa-solid fa-xmark"></i>';
+                statusEl.textContent = isTimeout ? "HẾT THỜI GIAN!" : "CHƯA CHÍNH XÁC";
+                statusEl.className = "text-lg sm:text-xl font-bold font-lab text-[#ef4444]";
+                deltaEl.textContent = `0 điểm • Còn ${state.lives}/${INITIAL_LIVES} năng lượng`;
+                deltaEl.className = "text-xs font-mono-tech font-semibold text-red-300";
+            }
+
+            expEl.innerHTML = q.explanation;
+            renderPhysicsMath(expEl);
+
+            conceptEl.innerHTML = `<strong>Trọng tâm:</strong> ${q.keyConcept}`;
+            renderPhysicsMath(conceptEl);
+
+            const isLast = (state.currentIndex + 1 >= state.queue.length) || (state.lives <= 0);
+            nextBtn.innerHTML = isLast
+                ? 'Xem báo cáo tổng kết <i class="fa-solid fa-flag-checkered ml-1.5"></i>'
+                : 'Tiếp tục <i class="fa-solid fa-arrow-right ml-1.5"></i>';
+
+            modal.classList.remove("hidden");
+        }
+
+        function proceedAfterFeedback() {
+            document.getElementById("feedback-modal")?.classList.add("hidden");
+
+            if (state.lives <= 0) {
+                finishSession(false);
+                return;
+            }
+
+            const nextIdx = state.currentIndex + 1;
+            if (nextIdx >= state.queue.length) {
+                // Play zone clear or victory sound
+                const isCampaignEnd = state.mode === "campaign" || state.selectedZoneId === 4;
+                if (isCampaignEnd) {
+                    SoundEngine.victory();
+                } else {
+                    SoundEngine.zoneClear();
+                }
+                finishSession(true);
+                return;
+            }
+
+            state.currentIndex = nextIdx;
+            loadCurrentQuestion();
+        }
+
+        function pauseGameplay() {
+            if (state.screen !== "screen-gameplay" || state.isAnsweringLocked) return;
+            SoundEngine.select();
+            state.isPaused = true;
+            stopTimer();
+            document.getElementById("pause-modal")?.classList.remove("hidden");
+        }
+
+        function resumeGameplay() {
+            SoundEngine.select();
+            document.getElementById("pause-modal")?.classList.add("hidden");
+            state.isPaused = false;
+            startTimer();
+        }
+
+        function leaveToLevelsFromPause() {
+            SoundEngine.select();
+            state.isPaused = false;
+            stopTimer();
+            openScreen("screen-levels");
+        }
+
+        // =========================================================================
+        // 6. VICTORY & RESULTS ANALYTICS
+        // =========================================================================
+        function finishSession(clearedAll) {
+            stopTimer();
+            openScreen("screen-results");
+
+            const totalAnswered = state.records.length;
+            const correctCount = state.records.filter(r => r.isCorrect).length;
+            const wrongCount = totalAnswered - correctCount;
+            const targetTotal = state.queue.length || 1;
+            const completionPct = Math.round((correctCount / targetTotal) * 100);
+
+            const iconWrap = document.getElementById("res-icon-wrap");
+            const icon = document.getElementById("res-icon");
+            const title = document.getElementById("res-title");
+            const subtitle = document.getElementById("res-subtitle");
+
+            if (clearedAll && completionPct >= 75) {
+                iconWrap.className = "w-16 h-16 mx-auto rounded-2xl bg-[#10b981]/20 border border-[#10b981]/40 text-[#10b981] flex items-center justify-center text-3xl";
+                icon.className = "fa-solid fa-award";
+                title.textContent = "LÒ PHẢN ỨNG ĐÃ CÂN BẰNG!";
+                subtitle.textContent = "Xuất sắc! Bạn đã hoàn thành nhiệm vụ và vận dụng tốt kiến thức Động học & Định luật Newton.";
+            } else if (clearedAll) {
+                iconWrap.className = "w-16 h-16 mx-auto rounded-2xl bg-[#00e5ff]/15 border border-[#00e5ff]/40 text-[#00e5ff] flex items-center justify-center text-3xl";
+                icon.className = "fa-solid fa-microchip";
+                title.textContent = "HOÀN THÀNH KHU VỰC THỬ NGHIỆM";
+                subtitle.textContent = "Bạn đã đi hết lượt câu hỏi. Hãy xem phần phân tích để củng cố thêm các công thức còn lúng túng.";
+            } else {
+                iconWrap.className = "w-16 h-16 mx-auto rounded-2xl bg-[#ef4444]/20 border border-[#ef4444]/40 text-[#ef4444] flex items-center justify-center text-3xl";
+                icon.className = "fa-solid fa-heart-crack";
+                title.textContent = "NĂNG LƯỢNG TRẠM ĐÃ CẠN";
+                subtitle.textContent = "Lò phản ứng tạm ngưng do hết năng lượng. Đừng lo — hãy xem lại lời giải và thử lại ngay!";
+            }
+
+            document.getElementById("res-score").textContent = state.score;
+            document.getElementById("res-ratio").textContent = `${correctCount} đúng / ${wrongCount} sai`;
+            document.getElementById("res-percent").textContent = `${completionPct}%`;
+
+            let badge = "Kỹ sư Tập sự";
+            if (completionPct >= 90) badge = "Kỹ sư Trưởng Lõi Orion";
+            else if (completionPct >= 75) badge = "Chuyên gia Động lực học";
+            else if (completionPct >= 50) badge = "Kỹ thuật viên Vật lí";
+            document.getElementById("res-badge").textContent = badge;
+
+            // Breakdown by Physics Topic
+            const topics = [
+                "Chuyển động thẳng biến đổi đều",
+                "Rơi tự do",
+                "Chuyển động ném",
+                "Tổng hợp lực & Định luật Newton"
+            ];
+
+            const breakdownEl = document.getElementById("res-topic-breakdown");
+            breakdownEl.innerHTML = "";
+
+            const topicStats = topics.map(t => {
+                const items = state.records.filter(r => r.question.topic === t);
+                const right = items.filter(r => r.isCorrect).length;
+                return { topic: t, count: items.length, right };
+            });
+
+            topicStats.forEach(st => {
+                const row = document.createElement("div");
+                row.className = "flex items-center justify-between bg-[#0e1a2f]/80 px-3 py-2 rounded-xl border border-slate-800";
+                const statusText = st.count > 0 ? `${st.right}/${st.count} đúng` : "Chưa làm";
+                row.innerHTML = `<span class="text-slate-200 font-medium">${st.topic}</span><span class="font-mono-tech text-xs text-cyan-300">${statusText}</span>`;
+                breakdownEl.appendChild(row);
+            });
+
+            // Strengths, weaknesses & study recommendation
+            const practiced = topicStats.filter(s => s.count > 0);
+            const weakTopics = practiced.filter(s => s.right < s.count).map(s => s.topic);
+            const strongTopics = practiced.filter(s => s.right === s.count && s.count > 0).map(s => s.topic);
+
+            let recText = "";
+            if (strongTopics.length > 0) {
+                recText += `Điểm mạnh: Bạn nắm khá chắc mảng ${strongTopics.join(", ")}. `;
+            }
+            if (weakTopics.length > 0) {
+                recText += `Cần củng cố thêm: ${weakTopics.join(", ")}. Đề xuất ôn lại dấu của gia tốc $a$ trong chuyển động thẳng biến đổi đều, công thức rơi tự do $h = \\frac{1}{2}gt^2$, tầm xa ném ngang $L = v_0\\sqrt{\\frac{2h}{g}}$ và quy tắc tổng hợp lực $\\vec{F}_{hl} = m\\vec{a}$.`;
+            } else if (practiced.length > 0) {
+                recText += "Bạn trả lời chính xác toàn bộ các câu hỏi ở các chủ đề đã tham gia. Hãy thử sức tiếp với Khu 04 (Boss) hoặc chế độ Toàn bộ 16 câu để nâng cao phản xạ tính toán.";
+            } else {
+                recText += "Chưa có dữ liệu câu trả lời nào được ghi nhận trong phiên này.";
+            }
+
+            const recEl = document.getElementById("res-recommendation");
+            recEl.innerHTML = recText;
+            renderPhysicsMath(recEl);
+
+            // Reset & build review list
+            const drawer = document.getElementById("res-review-drawer");
+            drawer.classList.add("hidden");
+            document.getElementById("res-review-btn-text").textContent = "Xem lại đáp án & lời giải chi tiết";
+            buildReviewDrawer();
+        }
+
+        function buildReviewDrawer() {
+            const drawer = document.getElementById("res-review-drawer");
+            if (!drawer) return;
+            drawer.innerHTML = "";
+
+            if (!state.records.length) {
+                drawer.innerHTML = '<p class="text-xs text-slate-400">Chưa có câu hỏi nào được trả lời.</p>';
+                return;
+            }
+
+            state.records.forEach((rec, idx) => {
+                const card = document.createElement("div");
+                card.className = `rounded-xl p-3.5 border space-y-1.5 ${rec.isCorrect ? "bg-emerald-950/25 border-[#10b981]/35" : "bg-red-950/25 border-[#ef4444]/35"}`;
+
+                const badge = rec.isCorrect
+                    ? '<span class="text-[#10b981] font-bold"><i class="fa-solid fa-check mr-1"></i>Đúng</span>'
+                    : `<span class="text-[#ef4444] font-bold"><i class="fa-solid fa-xmark mr-1"></i>${rec.isTimeout ? "Hết giờ" : "Sai"}</span>`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                        <span class="font-mono-tech text-slate-400">Câu ${idx + 1} (${rec.question.id})</span>
+                        ${badge}
+                    </div>
+                    <div class="text-xs sm:text-sm font-medium text-white">${rec.question.question}</div>
+                    <div class="text-xs text-slate-300">Bạn chọn: <span class="font-semibold">${rec.userAnswer}</span></div>
+                    <div class="text-xs text-emerald-300">Đáp án đúng: <span class="font-semibold">${rec.question.correct}</span></div>
+                    <div class="text-xs text-slate-300 pt-1 border-t border-slate-800/70">${rec.question.explanation}</div>
+                `;
+                renderPhysicsMath(card);
+                drawer.appendChild(card);
+            });
+        }
+
+        function toggleReviewDrawer() {
+            SoundEngine.select();
+            const drawer = document.getElementById("res-review-drawer");
+            const label = document.getElementById("res-review-btn-text");
+            if (!drawer || !label) return;
+            const willShow = drawer.classList.contains("hidden");
+            drawer.classList.toggle("hidden", !willShow);
+            label.textContent = willShow ? "Ẩn danh sách đáp án & lời giải" : "Xem lại đáp án & lời giải chi tiết";
+        }
+
+        // =========================================================================
+        // 7. TEACHER MODE (PASSWORD PROTECTED)
+        // =========================================================================
+        function openTeacherModal() {
+            SoundEngine.select();
+            if (state.screen === "screen-gameplay" && !state.isPaused && !state.isAnsweringLocked) {
+                state.isPaused = true;
+                stopTimer();
+            }
+            const modal = document.getElementById("teacher-modal");
+            const authBox = document.getElementById("teacher-auth-box");
+            const dashBox = document.getElementById("teacher-dashboard-box");
+
+            document.getElementById("teacher-auth-error")?.classList.add("hidden");
+            document.getElementById("teacher-pass-input").value = "";
+
+            if (state.teacherUnlocked) {
+                authBox.classList.add("hidden");
+                dashBox.classList.remove("hidden");
+                syncTeacherModalStats();
+            } else {
+                authBox.classList.remove("hidden");
+                dashBox.classList.add("hidden");
+            }
+
+            modal.classList.remove("hidden");
+        }
+
+        function closeTeacherModal() {
+            document.getElementById("teacher-modal")?.classList.add("hidden");
+            if (state.screen === "screen-gameplay" && state.isPaused && !state.isAnsweringLocked) {
+                const pauseModalOpen = !document.getElementById("pause-modal")?.classList.contains("hidden");
+                if (!pauseModalOpen) {
+                    state.isPaused = false;
+                    startTimer();
+                }
+            }
+        }
+
+        function verifyTeacherPassword() {
+            const input = document.getElementById("teacher-pass-input");
+            const errEl = document.getElementById("teacher-auth-error");
+            const val = (input?.value || "").trim().toUpperCase();
+
+            if (val === "SCKT-OWNER" || val === "2512") {
+                SoundEngine.correct();
+                state.teacherUnlocked = true;
+                errEl?.classList.add("hidden");
+                document.getElementById("teacher-auth-box")?.classList.add("hidden");
+                document.getElementById("teacher-dashboard-box")?.classList.remove("hidden");
+                document.getElementById("tm-time-input").value = state.secondsPerQuestion;
+                renderTeacherAnswerKey();
+                syncTeacherModalStats();
+                showToast("Đã mở khóa Chế độ Giáo viên.", "success");
+            } else {
+                SoundEngine.wrong();
+                errEl?.classList.remove("hidden");
+            }
+        }
+
+        function applyTeacherTime() {
+            const input = document.getElementById("tm-time-input");
+            let sec = parseInt(input?.value || DEFAULT_SECONDS, 10);
+            if (Number.isNaN(sec)) sec = DEFAULT_SECONDS;
+            sec = Math.min(120, Math.max(15, sec));
+            input.value = sec;
+            state.secondsPerQuestion = sec;
+
+            if (state.screen === "screen-gameplay" && !state.isAnsweringLocked) {
+                state.timeLeft = sec;
+                renderTimer();
+            }
+            SoundEngine.select();
+            showToast(`Đã cập nhật thời gian mỗi câu: ${sec} giây.`, "success");
+        }
+
+        function syncTeacherModalStats() {
+            if (!state.teacherUnlocked) return;
+            const statusEl = document.getElementById("tm-status");
+            const progEl = document.getElementById("tm-progress");
+            const accEl = document.getElementById("tm-accuracy");
+            const scoreEl = document.getElementById("tm-score");
+            if (!statusEl) return;
+
+            const screenNames = {
+                "screen-start": "Màn hình khởi động",
+                "screen-instructions": "Màn hình hướng dẫn",
+                "screen-levels": "Đang chọn khu vực",
+                "screen-gameplay": state.mode === "campaign" ? "Đang chơi (Toàn bộ 16 câu)" : `Đang chơi (Khu 0${state.selectedZoneId})`,
+                "screen-results": "Đã hoàn thành / Tổng kết"
+            };
+            statusEl.textContent = screenNames[state.screen] || state.screen;
+
+            const totalQ = state.queue.length || QUESTION_BANK.length;
+            const doneQ = state.records.length;
+            const rightQ = state.records.filter(r => r.isCorrect).length;
+            const wrongQ = doneQ - rightQ;
+
+            progEl.textContent = `${doneQ} / ${totalQ}`;
+            accEl.textContent = `${rightQ} đúng / ${wrongQ} sai`;
+            scoreEl.textContent = `${state.score}`;
+        }
+
+        function toggleTeacherAnswerKey() {
+            SoundEngine.select();
+            state.teacherAnswerKeyVisible = !state.teacherAnswerKeyVisible;
+            const listEl = document.getElementById("tm-answer-key-list");
+            const labelEl = document.getElementById("tm-key-toggle-label");
+            if (!listEl || !labelEl) return;
+
+            if (state.teacherAnswerKeyVisible) {
+                renderTeacherAnswerKey();
+                listEl.classList.remove("hidden");
+                labelEl.textContent = "Ẩn đáp án";
+            } else {
+                listEl.classList.add("hidden");
+                labelEl.textContent = "Hiện đáp án";
+            }
+        }
+
+        function renderTeacherAnswerKey() {
+            const listEl = document.getElementById("tm-answer-key-list");
+            if (!listEl) return;
+            listEl.innerHTML = "";
+
+            QUESTION_BANK.forEach((q, idx) => {
+                const row = document.createElement("div");
+                row.className = "rounded-xl bg-[#0e1a2f] border border-slate-800 p-3 space-y-1";
+                row.innerHTML = `
+                    <div class="font-mono-tech text-[11px] text-[#00e5ff]">${idx + 1}. [${q.id}] • Khu 0${q.zone} • ${q.topic} (${q.cognitive})</div>
+                    <div class="text-slate-200 font-medium">${q.question}</div>
+                    <div class="text-[#10b981] font-semibold">Đáp án: ${q.correct}</div>
+                    <div class="text-slate-300">${q.explanation}</div>
+                `;
+                renderPhysicsMath(row);
+                listEl.appendChild(row);
+            });
+        }
+
+        function resetEntireGame() {
+            SoundEngine.select();
+            stopTimer();
+            state.mode = "zone";
+            state.selectedZoneId = 1;
+            state.queue = [];
+            state.currentIndex = 0;
+            state.currentShuffledOptions = [];
+            state.score = 0;
+            state.streak = 0;
+            state.lives = INITIAL_LIVES;
+            state.timeLeft = state.secondsPerQuestion;
+            state.isPaused = false;
+            state.isAnsweringLocked = false;
+            state.usedHintInCurrentZone = false;
+            state.currentHintZoneKey = null;
+            state.records = [];
+
+            closeTeacherModal();
+            openScreen("screen-start");
+            showToast("Đã đặt lại toàn bộ trò chơi về trạng thái ban đầu.", "info");
+        }
+
+        // =========================================================================
+        // 8. INITIALIZATION
+        // =========================================================================
+        window.addEventListener("DOMContentLoaded", () => {
+            updateSoundUI();
+            openScreen("screen-start");
+            if (typeof window.katex !== "undefined") {
+                renderPhysicsMath(document.body);
+            }
+        });
+    </script>
+</body>
+</html>

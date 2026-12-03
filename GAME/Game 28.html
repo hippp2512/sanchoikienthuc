@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1730">
+<title>Trạm Điều Khiển Dao Động — Vật lí 11</title>
+<style>
+:root{--bg:#0b1328;--panel:#152441;--panel2:#1c3155;--line:#3a527b;--cyan:#67e6ed;--blue:#8badff;--gold:#ffd166;--green:#6de5a9;--red:#ff819b;--text:#f4f7ff;--muted:#b7c5df}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 12% 8%,#1a4663 0,transparent 31%),radial-gradient(ellipse at 90% 90%,#3b285d 0,transparent 32%),var(--bg)}
+button,input{font:inherit}button{cursor:pointer}.app{max-width:1120px;margin:auto;padding:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-weight:950;letter-spacing:.11em;color:var(--cyan);font-size:.92rem}.status{padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:#101d35;color:var(--muted);font-size:.82rem}
+.screen{display:none;animation:fade .3s ease}.screen.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{min-height:590px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;padding:clamp(25px,6vw,65px);border:1px solid #426889;border-radius:27px;background:linear-gradient(105deg,#0a172df2,#142a4cdf),radial-gradient(circle at 83% 44%,#347f93,#1c244b)}
+.hero:after{content:"〰";position:absolute;right:5%;top:10%;font-size:clamp(10rem,27vw,20rem);color:#67e6ed20;text-shadow:0 0 55px #67e6ed;line-height:1;pointer-events:none}.hero>*{position:relative;z-index:1;max-width:690px}
+.eyebrow{color:var(--gold);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;font-weight:900}.hero h1{font-size:clamp(2.6rem,7vw,5.7rem);line-height:.98;margin:16px 0}.hero h1 span{color:var(--cyan)}.hero p{color:var(--muted);font-size:1.06rem;line-height:1.7;max-width:600px}
+.actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:18px}.primary,.secondary,.small,.answer{border-radius:14px;padding:13px 18px;font-weight:850;transition:.16s}.primary{background:linear-gradient(135deg,var(--cyan),#88aaff);color:#081529;box-shadow:0 8px 24px #67e6ed2a}.secondary,.small{background:#223957;color:var(--text);border:1px solid #4d688f}.primary:hover,.secondary:hover,.answer:hover{transform:translateY(-2px)}
+.panel{background:linear-gradient(145deg,#192b4a,#111d35);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,28px);box-shadow:0 18px 55px #0004}h2{font-size:clamp(1.65rem,4vw,2.4rem);margin:9px 0}h3{margin:8px 0}.muted{color:var(--muted);line-height:1.6}
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}.stagecard{padding:17px;border-radius:17px;border:1px solid #405b80;background:#1a2e4d}.stagecard .emoji{font-size:2.4rem}.stagecard p{font-size:.88rem;color:var(--muted);line-height:1.5;margin:5px 0}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.stat{padding:10px;background:#101d34;border:1px solid var(--line);border-radius:14px;text-align:center}.stat b{display:block;color:var(--gold);font-size:1.25rem;font-variant-numeric:tabular-nums}.stat span{color:var(--muted);font-size:.73rem}
+.headrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.tag{padding:6px 11px;background:#1c435d;border-radius:99px;color:var(--cyan);font-size:.76rem;font-weight:900;letter-spacing:.04em}
+.progress{height:8px;background:#293b5b;border-radius:99px;overflow:hidden;margin:14px 0}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .25s}
+.simulator{padding:14px;border-radius:17px;background:linear-gradient(125deg,#102741,#192848);border:1px solid #3b6385;margin:16px 0}
+.simtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.simcanvas{display:block;width:100%;height:190px;border-radius:12px;background:#0b1a30;margin:10px 0}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.control{background:#132741;border:1px solid #314e70;border-radius:12px;padding:10px}.control label{display:flex;justify-content:space-between;gap:10px;font-size:.83rem;color:var(--muted);margin-bottom:8px}.control input{width:100%;accent-color:var(--cyan)}
+.readouts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.readout{padding:7px 10px;background:#203956;border:1px solid #3d5b7e;border-radius:10px;font-size:.82rem;color:#dceaff}
+.question{font-size:clamp(1.15rem,2.7vw,1.48rem);font-weight:780;line-height:1.58;margin:18px 0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:11px}.answer{min-height:58px;text-align:left;color:var(--text);background:#223957;border:1px solid #4a668c}.answer:hover{background:#2b4969;border-color:var(--cyan)}.answer:disabled{cursor:default;transform:none;opacity:.9}.answer.correct{background:#164b3e;border-color:var(--green)}.answer.wrong{background:#54293f;border-color:var(--red)}
+.numeric{display:flex;gap:10px;max-width:520px}.numeric input{min-width:0;flex:1;background:#0f2039;border:1px solid #4a678b;border-radius:12px;color:var(--text);padding:13px 15px}.numeric button{white-space:nowrap}
+.feedback{display:none;margin-top:16px;padding:15px 17px;border-radius:14px;line-height:1.65}.feedback.show{display:block}.feedback.good{background:#123e36;border:1px solid #409b7d}.feedback.bad{background:#49263a;border:1px solid #ab5677}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}.hidden{display:none!important}.center{text-align:center}.bigresult{font-size:clamp(3rem,10vw,5.2rem);font-weight:950;color:var(--gold)}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}.summary .stagecard{text-align:center;padding:14px}
+.review{border-bottom:1px solid #3c5273;padding:13px 0;text-align:left}.review:last-child{border:0}.review p{color:var(--muted);line-height:1.6;margin:6px 0}
+.modalbg{position:fixed;inset:0;background:#020817dc;display:none;align-items:center;justify-content:center;padding:18px;z-index:9}.modalbg.show{display:flex}.modal{width:min(620px,100%);max-height:86vh;overflow:auto;background:#162945;border:1px solid #537194;border-radius:21px;padding:23px}.modalhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+@media(max-width:760px){.stages{grid-template-columns:1fr}.hud{grid-template-columns:1fr 1fr}.summary{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.top{align-items:flex-start;flex-direction:column}.hero{min-height:560px}.hero:after{right:-5%;top:0;opacity:.65}.answers{grid-template-columns:1fr}.controls{grid-template-columns:1fr}.numeric{flex-direction:column}.bottom>*{flex:1}.bottom button{width:100%}.simcanvas{height:160px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body><div class="app">
+<header class="top"><div class="brand">〰 WAVE LAB / VẬT LÍ 11</div><div class="status">● Mô phỏng tương tác · Một thiết bị</div></header>
+
+<section id="home" class="screen active"><div class="hero">
+<div class="eyebrow">Physics simulation · Challenge mode</div>
+<h1>TRẠM ĐIỀU KHIỂN<br><span>DAO ĐỘNG</span></h1>
+<p>Hệ thống phòng thí nghiệm sóng cơ đang gặp trục trặc. Hãy điều khiển bộ dao động, phân tích chuyển động và khôi phục ba trạm nghiên cứu: dao động điều hòa, năng lượng và cộng hưởng.</p>
+<div class="actions"><button class="primary" onclick="show('brief')">▶ VÀO PHÒNG THÍ NGHIỆM</button><button class="secondary" onclick="guide()">HƯỚNG DẪN</button><button class="secondary" id="soundBtn" onclick="toggleSound()">🔇 Âm thanh: Tắt</button></div>
+<p style="font-size:.88rem;margin-top:24px">VẬT LÍ · LỚP 11 · KẾT NỐI TRI THỨC · CHƯƠNG 1: DAO ĐỘNG</p>
+</div></section>
+
+<section id="brief" class="screen"><div class="panel">
+<div class="eyebrow">Mission control</div><h2>Ba trạm nghiên cứu</h2><p class="muted">Vượt qua 12 nhiệm vụ để khởi động lại hệ thống. Mỗi trạm tập trung vào một nhóm kiến thức của chương Dao động.</p>
+<div class="stages">
+<div class="stagecard"><div class="emoji">〰️</div><h3>Trạm 1 · Dao động điều hòa</h3><p>Biên độ, chu kì, tần số, tần số góc và pha dao động.</p></div>
+<div class="stagecard"><div class="emoji">⚡</div><h3>Trạm 2 · Vận tốc & năng lượng</h3><p>Vận tốc, gia tốc, động năng và thế năng.</p></div>
+<div class="stagecard"><div class="emoji">🎚️</div><h3>Trạm 3 · Cộng hưởng</h3><p>Dao động tắt dần, cưỡng bức và hiện tượng cộng hưởng.</p></div>
+</div>
+<div class="panel" style="background:#101e34;padding:16px"><b>Luật chơi</b><p class="muted" style="margin:7px 0">12 nhiệm vụ · 30 giây mỗi câu. Trắc nghiệm và nhập kết quả tính toán. Mỗi câu đúng nhận 100 điểm, có thưởng tốc độ và chuỗi đúng. Sai không bị trừ điểm. Mô phỏng bên trên cho phép thay đổi biên độ và chu kì để quan sát vật dao động.</p></div>
+<div class="actions"><button class="primary" onclick="startGame()">KHỞI ĐỘNG HỆ THỐNG →</button><button class="secondary" onclick="show('home')">Quay lại</button></div>
+</div></section>
+
+<section id="game" class="screen"><div class="hud">
+<div class="stat"><b id="score">0</b><span>ĐIỂM</span></div><div class="stat"><b id="timer">30</b><span>GIÂY CÒN</span></div><div class="stat"><b id="progressText">1 / 12</b><span>NHIỆM VỤ</span></div><div class="stat"><b id="streak">0×</b><span>CHUỖI ĐÚNG</span></div>
+</div><div class="panel">
+<div class="headrow"><span class="tag" id="stageTag">TRẠM 1</span><span class="tag" id="levelTag">NHẬN BIẾT</span></div><div class="progress"><i id="progressBar"></i></div>
+<h2 id="stageTitle">Bộ dao động</h2>
+<div class="simulator">
+ <div class="simtop"><b>🧪 MÔ PHỎNG DAO ĐỘNG ĐIỀU HÒA</b><span class="muted" style="font-size:.8rem">x = A cos(ωt + φ)</span></div>
+ <canvas id="simCanvas" class="simcanvas" width="900" height="190" aria-label="Mô phỏng vật dao động điều hòa và đồ thị li độ"></canvas>
+ <div class="controls">
+  <div class="control"><label for="amp"><span>Biên độ A</span><b id="ampVal">4 cm</b></label><input id="amp" type="range" min="1" max="8" value="4" step="1"></div>
+  <div class="control"><label for="period"><span>Chu kì T</span><b id="periodVal">2,0 s</b></label><input id="period" type="range" min="0.5" max="4" value="2" step="0.5"></div>
+ </div>
+ <div class="readouts"><span class="readout" id="freqVal">f = 0,5 Hz</span><span class="readout" id="omegaVal">ω ≈ 3,14 rad/s</span><span class="readout" id="posVal">x = 4,0 cm</span></div>
+</div>
+<div class="question" id="question"></div><div id="answers" class="answers"></div><div id="feedback" class="feedback"></div>
+<div class="bottom"><button class="small" onclick="pause()">Ⅱ Tạm dừng</button><button id="nextBtn" class="primary hidden" onclick="next()">NHIỆM VỤ TIẾP →</button></div>
+</div></section>
+
+<section id="result" class="screen"><div class="panel center">
+<div class="eyebrow">Lab report / Báo cáo phòng thí nghiệm</div><div class="bigresult" id="resultIcon">🏆</div><h2 id="resultTitle">Hệ thống đã khởi động!</h2><div class="bigresult" id="finalScore">0</div><p class="muted">TỔNG ĐIỂM</p>
+<div class="summary"><div class="stagecard"><h2 id="rightCount">0</h2><p class="muted">Câu đúng</p></div><div class="stagecard"><h2 id="wrongCount">0</h2><p class="muted">Câu chưa đúng</p></div><div class="stagecard"><h2 id="accuracy">0%</h2><p class="muted">Chính xác</p></div><div class="stagecard"><h2 id="rank">C</h2><p class="muted">Huy hiệu</p></div></div>
+<h3 id="medal">Nhà nghiên cứu tập sự</h3><p class="muted" id="advice"></p>
+<div class="actions" style="justify-content:center"><button class="primary" onclick="review()">XEM ĐÁP ÁN & GIẢI THÍCH</button><button class="secondary" onclick="startGame()">CHƠI LẠI</button></div>
+</div></section></div>
+
+<div class="modalbg" id="modalbg" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Hướng dẫn</h2><button class="small" onclick="closeModal()">✕</button></div><div id="modalBody"></div><div class="actions"><button id="modalAction" class="primary" onclick="closeModal()">ĐÓNG</button></div></div></div>
+
+<script>
+const questions=[
+{stage:0,level:"Nhận biết",type:"mc",q:"Dao động cơ là chuyển động có đặc điểm nào?",o:["Chuyển động thẳng đều mãi mãi","Chuyển động qua lại quanh một vị trí cân bằng","Chuyển động chỉ theo một chiều","Chuyển động luôn có tốc độ không đổi"],a:1,e:"Dao động cơ là chuyển động qua lại quanh một vị trí cân bằng."},
+{stage:0,level:"Thông hiểu",type:"mc",q:"Một vật dao động điều hòa theo x = A cos(ωt + φ). Đại lượng A biểu thị:",o:["Chu kì dao động","Tần số góc","Biên độ dao động","Pha ban đầu"],a:2,e:"A là biên độ, bằng độ lệch lớn nhất của vật khỏi vị trí cân bằng."},
+{stage:0,level:"Vận dụng",type:"num",q:"Một vật thực hiện 20 dao động toàn phần trong 10 s. Tần số dao động của vật bằng bao nhiêu Hz? (Chỉ nhập số.)",ans:2,tol:0.001,unit:"Hz",hint:"Tần số là số dao động toàn phần thực hiện trong một đơn vị thời gian.",e:"f = N/t = 20/10 = 2 Hz."},
+{stage:0,level:"Vận dụng",type:"num",q:"Một dao động điều hòa có chu kì T = 0,5 s. Tần số góc ω bằng bao nhiêu rad/s? Lấy π = 3,14. (Chỉ nhập số.)",ans:12.56,tol:0.02,unit:"rad/s",hint:"Tần số góc liên hệ với chu kì qua ω = 2π/T.",e:"ω = 2π/T = 2 × 3,14 / 0,5 = 12,56 rad/s."},
+{stage:1,level:"Thông hiểu",type:"mc",q:"Trong dao động điều hòa, khi vật đi qua vị trí cân bằng thì:",o:["Tốc độ bằng 0, gia tốc lớn nhất","Tốc độ có độ lớn cực đại, gia tốc bằng 0","Tốc độ và gia tốc đều cực đại","Tốc độ và gia tốc đều bằng 0"],a:1,e:"Tại vị trí cân bằng x = 0 nên a = −ω²x = 0; động năng và tốc độ đạt cực đại."},
+{stage:1,level:"Vận dụng",type:"num",q:"Vật dao động điều hòa có biên độ 5 cm và tần số góc 4 rad/s. Tốc độ cực đại bằng bao nhiêu cm/s?",ans:20,tol:0.01,unit:"cm/s",hint:"Tốc độ cực đại được xác định từ biên độ và tần số góc.",e:"vmax = ωA = 4 × 5 = 20 cm/s."},
+{stage:1,level:"Vận dụng",type:"mc",q:"Trong dao động điều hòa của con lắc lò xo, khi vật ở vị trí biên thì (bỏ qua ma sát):",o:["Động năng cực đại, thế năng bằng 0","Động năng bằng 0, thế năng cực đại","Động năng và thế năng đều cực đại","Động năng và thế năng bằng nhau"],a:1,e:"Ở vị trí biên, vận tốc bằng 0 nên động năng bằng 0; độ biến dạng của lò xo so với vị trí cân bằng lớn nhất nên thế năng cực đại."},
+{stage:1,level:"Vận dụng cao",type:"num",q:"Một vật dao động điều hòa có ω = 10 rad/s. Tại thời điểm xét, li độ x = 3 cm. Gia tốc có độ lớn bằng bao nhiêu cm/s²?",ans:300,tol:0.1,unit:"cm/s²",hint:"Gia tốc trong dao động điều hòa tỉ lệ với li độ và luôn hướng về vị trí cân bằng.",e:"|a| = ω²|x| = 10² × 3 = 300 cm/s²."},
+{stage:2,level:"Nhận biết",type:"mc",q:"Dao động tắt dần là dao động có:",o:["Biên độ tăng dần theo thời gian","Biên độ giảm dần theo thời gian","Tần số luôn tăng dần","Không có lực cản"],a:1,e:"Dao động tắt dần có biên độ giảm dần theo thời gian do năng lượng cơ học bị tiêu hao, thường bởi lực cản."},
+{stage:2,level:"Thông hiểu",type:"mc",q:"Dao động cưỡng bức ở trạng thái ổn định có tần số bằng:",o:["Tần số riêng của hệ trong mọi trường hợp","Tần số của ngoại lực tuần hoàn","Một nửa tần số ngoại lực","Tần số bằng 0"],a:1,e:"Ở trạng thái ổn định, dao động cưỡng bức có tần số bằng tần số của ngoại lực tuần hoàn tác dụng lên hệ."},
+{stage:2,level:"Vận dụng",type:"mc",q:"Hiện tượng cộng hưởng xảy ra rõ rệt khi:",o:["Tần số ngoại lực rất khác tần số riêng","Tần số ngoại lực bằng tần số riêng của hệ","Biên độ ngoại lực bằng 0","Hệ không chịu tác dụng của ngoại lực"],a:1,e:"Cộng hưởng xảy ra khi tần số của lực cưỡng bức bằng hoặc rất gần tần số riêng của hệ; khi đó biên độ dao động cưỡng bức đạt giá trị lớn."},
+{stage:2,level:"Vận dụng cao",type:"mc",q:"Một cây cầu chịu tác dụng của lực tuần hoàn do đoàn người bước đều. Để hạn chế nguy cơ cộng hưởng, biện pháp phù hợp về nguyên tắc là:",o:["Làm tần số tác dụng trùng với tần số riêng của cầu","Tránh để tần số tác dụng gần tần số riêng của cầu","Loại bỏ hoàn toàn khối lượng của cầu","Làm biên độ lực cưỡng bức tăng lên"],a:1,e:"Để hạn chế cộng hưởng, cần tránh tần số của lực cưỡng bức trùng hoặc gần tần số riêng của hệ; thực tế còn có thể tăng giảm chấn phù hợp."}
+];
+const stageNames=[
+["TRẠM 1 · DAO ĐỘNG ĐIỀU HÒA","Bộ dao động cơ bản","〰️"],
+["TRẠM 2 · VẬN TỐC & NĂNG LƯỢNG","Phân tích chuyển động","⚡"],
+["TRẠM 3 · TẮT DẦN & CỘNG HƯỞNG","Điều khiển cộng hưởng","🎚️"]
+];
+let index=0,score=0,right=0,wrong=0,streak=0,seconds=30,timer=null,locked=false,paused=false,history=[],soundOn=false,audioCtx=null,musicTimer=null;
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active")}
+function startGame(){clearInterval(timer);index=0;score=0;right=0;wrong=0;streak=0;history=[];paused=false;startTime=performance.now();show("game");renderQ()}
+function hud(){document.getElementById("score").textContent=score;document.getElementById("timer").textContent=seconds;document.getElementById("progressText").textContent=(index+1)+" / 12";document.getElementById("streak").textContent=streak+"×";document.getElementById("progressBar").style.width=(index/12*100)+"%"}
+function renderQ(){
+ clearInterval(timer);locked=false;paused=false;seconds=30;
+ const q=questions[index],s=stageNames[q.stage];
+ document.getElementById("stageTag").textContent=s[0];document.getElementById("levelTag").textContent=q.level.toUpperCase();document.getElementById("stageTitle").textContent=s[1];document.getElementById("question").textContent=(index+1)+". "+q.q;
+ document.getElementById("feedback").className="feedback";document.getElementById("feedback").textContent="";document.getElementById("nextBtn").classList.add("hidden");
+ const box=document.getElementById("answers");box.innerHTML="";
+ if(q.type==="mc"){q.o.forEach((v,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>answer(i,false);box.appendChild(b)})}
+ else{const row=document.createElement("div");row.className="numeric";const input=document.createElement("input");input.id="numericAnswer";input.type="number";input.step="any";input.placeholder="Nhập kết quả…";input.setAttribute("aria-label","Đáp án dạng số");input.addEventListener("keydown",e=>{if(e.key==="Enter")submitNumeric()});const b=document.createElement("button");b.className="primary";b.textContent="KIỂM TRA";b.onclick=submitNumeric;row.append(input,b);box.appendChild(row);const unit=document.createElement("p");unit.className="muted";unit.style.marginTop="8px";unit.textContent="Đơn vị: "+q.unit;box.appendChild(unit)}
+ hud();timer=setInterval(()=>{if(locked||paused)return;seconds--;document.getElementById("timer").textContent=seconds;if(seconds<=0){if(q.type==="mc")answer(-1,true);else answer(null,true)}},1000);
+}
+function submitNumeric(){const el=document.getElementById("numericAnswer");if(!el||el.value.trim()===""){showFeedback("Hãy nhập một giá trị trước khi kiểm tra.",false);return}const n=Number(el.value);const q=questions[index];answer(Math.abs(n-q.ans)<=q.tol?1:0,false,n)}
+function answer(choice,timedOut,entered=null){
+ if(locked)return;const q=questions[index];let ok=q.type==="mc"?choice===q.a:choice===1;locked=true;clearInterval(timer);
+ let earned=0;if(ok){right++;streak++;earned=100+(seconds>=20?20:seconds>=10?10:0)+(streak%3===0?25:0);score+=earned;playTone(700,.12)}else{wrong++;streak=0;playTone(190,.18)}
+ history.push({q:q.q,ok,answer:q.type==="mc"?q.o[q.a]:String(q.ans)+" "+q.unit,chosen:q.type==="mc"?(choice<0?"Hết giờ":q.o[choice]):(entered===null?"Hết giờ":entered+" "+q.unit),why:q.e});
+ if(q.type==="mc")document.querySelectorAll(".answer").forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("correct");if(!ok&&i===choice)b.classList.add("wrong")});
+ const f=document.getElementById("feedback");f.className="feedback show "+(ok?"good":"bad");f.innerHTML=ok?"<b>✓ CHÍNH XÁC! +"+earned+" ĐIỂM.</b><br>"+q.e:"<b>"+(timedOut?"⌛ HẾT GIỜ!":"✦ CHƯA CHÍNH XÁC.")+"</b><br><b>Đáp án:</b> "+history[history.length-1].answer+".<br>"+q.e;
+ document.getElementById("nextBtn").classList.remove("hidden");document.getElementById("nextBtn").textContent=index===11?"XEM KẾT QUẢ →":"NHIỆM VỤ TIẾP →";hud();if(soundOn)playTone(ok?820:180,.16);
+}
+function showFeedback(msg,good){const f=document.getElementById("feedback");f.className="feedback show "+(good?"good":"bad");f.textContent=msg}
+function next(){if(!locked)return;if(index<11){index++;renderQ()}else finish()}
+function finish(){
+ clearInterval(timer);show("result");const pct=Math.round(right/12*100),r=pct>=90?"S":pct>=75?"A":pct>=55?"B":"C";
+ document.getElementById("resultIcon").textContent=pct>=75?"🏆":"🔭";document.getElementById("resultTitle").textContent=pct>=90?"Xuất sắc! Phòng thí nghiệm đã hoạt động!":pct>=60?"Hoàn thành nhiệm vụ nghiên cứu!":"Bạn đã hoàn thành lượt thử thách!";
+ document.getElementById("finalScore").textContent=score;document.getElementById("rightCount").textContent=right;document.getElementById("wrongCount").textContent=wrong;document.getElementById("accuracy").textContent=pct+"%";document.getElementById("rank").textContent=r;
+ document.getElementById("medal").textContent=r==="S"?"💎 Huy hiệu Bậc thầy Dao động":r==="A"?"🥇 Huy hiệu Nhà nghiên cứu":r==="B"?"⭐ Huy hiệu Kỹ sư Vật lí":"🌱 Huy hiệu Tập sự";
+ document.getElementById("advice").textContent=pct>=90?"Bạn nắm vững chương Dao động. Hãy tiếp tục luyện phân tích đồ thị và bài toán năng lượng.":pct>=60?"Hãy xem lại lời giải các câu sai, nhất là công thức vận tốc, gia tốc và điều kiện cộng hưởng.":"Nên ôn lại các đại lượng A, T, f, ω; mối liên hệ giữa li độ, vận tốc, gia tốc và sự chuyển hóa năng lượng.";
+ if(soundOn){playTone(660,.12);setTimeout(()=>playTone(880,.18),160)}
+}
+function review(){let html="<p class='muted'>Đáp án và giải thích của từng nhiệm vụ.</p>";history.forEach((h,i)=>{html+="<div class='review'><b>"+(i+1)+". "+h.q+"</b><p style='color:"+(h.ok?"#6de5a9":"#ff9bb0")+"'>"+(h.ok?"✓ Đúng":"✗ Chưa đúng")+"</p><p><b>Bạn nhập/chọn:</b> "+h.chosen+"</p><p><b>Đáp án:</b> "+h.answer+"</p><p>"+h.why+"</p></div>"});document.getElementById("modalTitle").textContent="Đáp án & lời giải";document.getElementById("modalBody").innerHTML=html;openModal()}
+function guide(){document.getElementById("modalTitle").textContent="Hướng dẫn chơi";document.getElementById("modalBody").innerHTML="<p><b>Mục tiêu:</b> khởi động ba trạm nghiên cứu và hoàn thành 12 nhiệm vụ.</p><ul><li>Quan sát mô phỏng: thay đổi biên độ A và chu kì T bằng thanh trượt. Hệ thống tự cập nhật tần số và tần số góc.</li><li>Trả lời trắc nghiệm hoặc nhập kết quả số. Các bài số có chấp nhận sai số nhỏ đã ghi trong đáp án.</li><li>Mỗi câu có 30 giây. Câu đúng nhận 100 điểm cùng thưởng tốc độ và chuỗi đúng.</li><li>Trả lời sai không bị trừ điểm. Hệ thống luôn đưa lời giải sau mỗi lượt.</li><li>Bật âm thanh bằng nút trên màn hình khởi động.</li></ul><p class='muted'>Trò chơi chạy trên một thiết bị, không có thi đấu trực tuyến.</p>";openModal()}
+function openModal(){document.getElementById("modalAction").textContent="ĐÓNG";document.getElementById("modalAction").onclick=closeModal;document.getElementById("modalbg").classList.add("show")}
+function pause(){if(locked||paused)return;paused=true;clearInterval(timer);document.getElementById("modalTitle").textContent="Đã tạm dừng";document.getElementById("modalBody").innerHTML="<p>Đồng hồ đã tạm dừng. Nhấn Tiếp tục để quay lại phòng thí nghiệm.</p>";document.getElementById("modalAction").textContent="TIẾP TỤC";document.getElementById("modalAction").onclick=closeModal;document.getElementById("modalbg").classList.add("show")}
+function closeModal(){document.getElementById("modalbg").classList.remove("show");if(paused){paused=false;timer=setInterval(()=>{if(locked||paused)return;seconds--;document.getElementById("timer").textContent=seconds;if(seconds<=0){const q=questions[index];answer(q.type==="mc"?-1:null,true)}},1000)}}
+function simReadouts(){const A=Number(document.getElementById("amp").value),T=Number(document.getElementById("period").value),w=2*Math.PI/T;document.getElementById("ampVal").textContent=A+" cm";document.getElementById("periodVal").textContent=T.toFixed(1).replace(".",",")+" s";document.getElementById("freqVal").textContent="f = "+(1/T).toFixed(2).replace(".",",")+" Hz";document.getElementById("omegaVal").textContent="ω = "+w.toFixed(2).replace(".",",")+" rad/s"}
+document.getElementById("amp").addEventListener("input",simReadouts);document.getElementById("period").addEventListener("input",simReadouts);simReadouts();
+const canvas=document.getElementById("simCanvas"),ctx=canvas.getContext("2d");
+function drawSim(now){
+ const dpr=window.devicePixelRatio||1,w=canvas.clientWidth,h=canvas.clientHeight;
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const A=Number(document.getElementById("amp").value),T=Number(document.getElementById("period").value);
+ const t=(now/1000),x=Math.cos(2*Math.PI*t/T),mid=w*.37,range=Math.min(w*.2,A*7),pos=mid+range*x,y=h*.38;
+ ctx.strokeStyle="#496887";ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(mid,15);ctx.lineTo(mid,h-15);ctx.stroke();ctx.setLineDash([]);
+ ctx.strokeStyle="#8ca7c8";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(pos-23,y);ctx.stroke();
+ ctx.fillStyle="#1d4460";ctx.fillRect(18,y-22,18,44);
+ ctx.strokeStyle="#67e6ed";ctx.lineWidth=2;ctx.beginPath();
+ const sx=40,ex=pos-22,segments=18;
+ ctx.moveTo(sx,y);for(let i=1;i<segments;i++){const xx=sx+(ex-sx)*i/segments;const yy=y+(i%2?1:-1)*8;ctx.lineTo(xx,yy)}ctx.lineTo(ex,y);ctx.stroke();
+ ctx.fillStyle="#68e5dc";ctx.shadowColor="#68e5dc";ctx.shadowBlur=18;ctx.beginPath();ctx.roundRect(pos-20,y-17,40,34,8);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle="#d7e9ff";ctx.font="12px system-ui";ctx.fillText("VTCB",mid-16,h-12);ctx.fillText("+A",mid+range-10,h-12);ctx.fillText("−A",mid-range-10,h-12);
+ const gx=w*.65,gy=h*.22,gw=w*.3,gh=h*.56;
+ ctx.strokeStyle="#365474";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx,gy+gh);ctx.lineTo(gx+gw,gy+gh);ctx.stroke();
+ ctx.strokeStyle="#67e6ed";ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=100;i++){const xx=gx+gw*i/100,tt=i/100*T*1.6,yy=gy+gh/2-(Math.cos(2*Math.PI*tt/T))*gh*.42;if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy)}ctx.stroke();
+ ctx.fillStyle="#b8c9df";ctx.fillText("x(t)",gx,gy-6);ctx.fillText("t",gx+gw-5,gy+gh+14);
+ document.getElementById("posVal").textContent="x = "+(A*x).toFixed(1).replace(".",",")+" cm";
+ requestAnimationFrame(drawSim);
+}
+requestAnimationFrame(drawSim);
+function toggleSound(){
+ soundOn=!soundOn;
+ document.getElementById("soundBtn").textContent=soundOn?"🔊 Âm thanh: Bật":"🔇 Âm thanh: Tắt";
+ if(soundOn){playTone(550,.12);startMusic()}
+ else{clearInterval(musicTimer);musicTimer=null;if(audioCtx){audioCtx.close();audioCtx=null}}
+}
+function playTone(freq,duration){
+ if(!soundOn)return;
+ try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sine";o.frequency.value=freq;
+ g.gain.setValueAtTime(.035,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+ o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}catch(e){}
+}
+function startMusic(){
+ if(!soundOn)return;
+ const notes=[392,494,587,494,440,523,659,523,392,494,587,784,659,587,494,440];
+ let i=0;clearInterval(musicTimer);
+ musicTimer=setInterval(()=>{if(soundOn)playTone(notes[i++%notes.length],.24)},360);
+}
+</script>
+</body></html>

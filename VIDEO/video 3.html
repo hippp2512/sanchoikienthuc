@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bài 7: Sự cần thiết phải bảo vệ môi trường – video 3D 45 giây</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#06030f;--ink:#f4efff;--g:#3fd18a;--o:#ff8a45;--b:#4aa8ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',system-ui,'Segoe UI',sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;max-height:100vh;overflow:hidden;background:#0a0620;container-type:inline-size}
+canvas{display:block;width:100%;height:100%}
+.lb{position:absolute;transform:translate(-50%,-100%);font-size:1.6cqw;font-weight:600;padding:.3cqw 1.1cqw;border-radius:99px;background:rgba(8,4,24,.75);border:1px solid currentColor;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .5s}
+.lb.s{font-size:1.2cqw;padding:.1cqw .6cqw;border:0;background:none}
+#chip{position:absolute;left:3cqw;top:3cqw;font-size:1.6cqw;font-weight:600;padding:.6cqw 1.5cqw;border-radius:99px;background:rgba(8,4,24,.72);border:1px solid currentColor;opacity:0;transition:opacity .5s,color .5s;max-width:70%}
+#title{position:absolute;left:3cqw;top:3cqw;font-weight:700;font-size:3.4cqw;line-height:1.2;transition:opacity 1s;text-shadow:0 0 2cqw #000}
+#title small{display:block;font-weight:400;font-size:1.6cqw;opacity:.85;margin-top:.5cqw}
+#sub{position:absolute;left:50%;bottom:5cqw;transform:translateX(-50%);width:86%;text-align:center;font-size:1.9cqw;line-height:1.45;font-weight:600;padding:.6cqw 1.5cqw;border-radius:1cqw;background:rgba(6,3,15,.78);opacity:0;transition:opacity .35s}
+#bar{position:absolute;left:0;bottom:0;height:.6cqw;width:0;background:linear-gradient(90deg,var(--b),var(--o),var(--g))}
+#ctl{position:absolute;right:2cqw;bottom:1.4cqw}
+button{font:inherit;color:var(--ink);background:rgba(10,4,24,.7);border:1px solid rgba(244,239,255,.4);border-radius:99px;padding:.4cqw 1.4cqw;font-size:1.4cqw;cursor:pointer}
+button:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqw;background:rgba(6,3,15,.55);text-align:center}
+#start h1{margin:0;font-size:3.8cqw}
+#start p{margin:0;font-size:1.8cqw;opacity:.85}
+#start button{font-size:2.2cqw;padding:1cqw 3cqw;background:var(--g);color:#032010;border:0;font-weight:700}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="title">Sự cần thiết phải bảo vệ môi trường<small>Chuyên đề 3 · Bài 7 · Vật lí 10</small></div>
+  <div id="chip"></div>
+  <div id="sub"></div>
+  <div id="bar"></div>
+  <div id="ctl"><button id="mute" aria-label="Bật hoặc tắt nhạc">Tắt nhạc</button></div>
+  <div id="start">
+    <h1>Vì sao phải bảo vệ môi trường?</h1>
+    <p>Video 3D · 45 giây · có phụ đề tiếng Việt và nhạc nền</p>
+    <button id="play">Phát video</button>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const DUR=45,$=id=>document.getElementById(id),stage=$('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.insertBefore(renderer.domElement,stage.firstChild);
+const scene=new THREE.Scene(),bgA=new THREE.Color(0x0a0620),bgB=new THREE.Color(0x35110f);scene.background=bgA.clone();
+const cam=new THREE.PerspectiveCamera(42,16/9,.1,500);
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+scene.add(new THREE.AmbientLight(0xaaa0ff,.75));
+const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(10,20,15);scene.add(dl);
+const sp=new Float32Array(1500*3);
+for(let i=0;i<1500;i++){const r=70+Math.random()*50,a=Math.random()*6.28,e=Math.random()*3.14;sp[i*3]=12+r*Math.sin(e)*Math.cos(a);sp[i*3+1]=r*Math.cos(e);sp[i*3+2]=r*Math.sin(e)*Math.sin(a)}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xe8dcff,size:.4,transparent:true,opacity:.8})));
+
+const M=(c,e,o)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:e==null?.15:e,roughness:.7,transparent:o!=null,opacity:o==null?1:o});
+const B=(w,h,d,c,x,y,z,e,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,e,o));m.position.set(x,y,z);scene.add(m);return m};
+
+// Đảo môi trường
+B(18,1,11,0x4a2f3a,0,-1.5,0);
+B(11,1,11,0x2f9d5e,-3.5,-.5,0);
+const sea=B(7,1,11,0x2a8cff,5.5,-.5,0,.25,.88);
+const ice=B(2.6,1.4,2.6,0xeaf6ff,6,.2,-3,.3);
+// Rừng
+const trees=[];let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+for(let i=0;i<16;i++){const g=new THREE.Group();g.position.set(-8+rn()*4.6,0,-4.5+rn()*9);
+ const tr=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,.5,6),M(0x6b4a2b));tr.position.y=.25;
+ const cn=new THREE.Mesh(new THREE.ConeGeometry(.45,1.4,8),M(0x1c8a4c,.2));cn.position.y=1.1;g.add(tr,cn);scene.add(g);trees.push(g)}
+// Thành phố, nhà máy
+for(let i=0;i<8;i++)B(.8,.8+rn()*1.8,.8,0x6f7bb5,-2.5+(i%4)*1.1,0,-4+Math.floor(i/4)*1.3,.25).position.y=.4+(.4+rn()*.9);
+B(2.6,1,1.8,0x8a8fa8,-.5,.5,2.8,.2);
+const ch=[B(.35,2,.35,0x9a9fb5,-1.2,1.5,2.8,.2),B(.35,2,.35,0x9a9fb5,.1,1.5,2.8,.2)];
+// Vòng người (môi trường xã hội)
+const soc=new THREE.Group();soc.position.set(-.5,3.4,-2.5);scene.add(soc);
+const ps=[];for(let i=0;i<6;i++){const a=i/6*6.283,s=new THREE.Mesh(new THREE.SphereGeometry(.22,14,14),M(0xffd36e,.6));s.position.set(Math.cos(a)*1.3,0,Math.sin(a)*1.3);soc.add(s);ps.push(s.position)}
+soc.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ps),new THREE.LineBasicMaterial({color:0xffd36e})));
+// Tấm pin mặt trời
+const pans=[0,1,2,3].map(i=>{const p=B(1.3,.08,.9,0x1f4fa8,-3+i*1.1,.3,4.2,.5);p.rotation.x=-.5;p.scale.setScalar(.001);return p});
+// Khói
+const sm=[];for(let i=0;i<40;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.5,10,10),M(0x777788,0,.6));scene.add(m);sm.push(m)}
+// Biểu đồ độ che phủ rừng (Hình 7.7)
+const CH=[[1943,43],[1976,33.8],[1985,30],[1990,27.8],[1995,28.2],[2000,33.2],[2004,36.7],[2010,39.5],[2013,41],[2016,41.2],[2019,42]];
+B(11,.2,3,0x2a2250,24,-.1,0);
+const bars=CH.map((d,i)=>{const m=B(.6,1,.8,d[0]==1990?0xff8a45:0x3fd18a,19.5+i*.9,0,0,.3);m.userData=d;return m});
+
+const lerp=(a,b,t)=>a+(b-a)*t,sm3=x=>x*x*(3-2*x),cl=x=>Math.min(1,Math.max(0,x));
+function interp(t,k){if(t<=k[0][0])return k[0][1];for(let i=0;i<k.length-1;i++)if(t<=k[i+1][0])return lerp(k[i][1],k[i+1][1],(t-k[i][0])/(k[i+1][0]-k[i][0]));return k[k.length-1][1]}
+const CK=[[0,-14,12,22,0,0,0],[8,14,12,20,0,0,0],[12,4,9,18,0,1,0],[17,6,8,17,2,1,0],[24,6,8,17,2,1,0],[26,24,5,14,24,2,0],[31,24,5,14,24,2,0],[33,6,9,18,0,1,0],[38,-6,10,20,0,1,0],[42,0,18,30,0,0,0],[45,6,20,34,0,0,0]];
+function camAt(t){let i=0;while(i<CK.length-2&&t>CK[i+1][0])i++;const a=CK[i],b=CK[i+1],u=sm3(cl((t-a[0])/(b[0]-a[0])));
+ const v=j=>lerp(a[j],b[j],u);cam.position.set(v(1),v(2),v(3));cam.lookAt(v(4),v(5),v(6));cam.updateMatrixWorld()}
+
+const LB=[['Môi trường tự nhiên',-5.5,2.6,0,2,12,'#3fd18a'],['Môi trường nhân tạo',-.5,3.2,-4,3,12,'#9fb0ff'],['Môi trường xã hội',-.5,5,-2.5,4,12,'#ffd36e'],
+['Khói bụi công nghiệp',-.5,5.5,2.8,14,24,'#ff8a45'],['Băng tan',6,2.4,-3,15,24,'#bfe6ff'],['Nước biển dâng',6,1.4,3,16,24,'#4aa8ff'],
+['Độ che phủ rừng ở Việt Nam (%)',24,8,0,24.5,31.5,'#3fd18a'],
+['Trồng thêm cây xanh',-6,3.2,0,33,40,'#3fd18a'],['Dùng năng lượng mặt trời',-1.5,2,4.2,34,40,'#4aa8ff'],['Giảm khói bụi, tiết kiệm điện',-.5,3.6,2.8,35,40,'#ffd36e']]
+ .map(l=>{const e=document.createElement('div');e.className='lb';e.style.color=l[6];e.textContent=l[0];stage.appendChild(e);return{e,p:new THREE.Vector3(l[1],l[2],l[3]),a:l[4],b:l[5]}});
+CH.forEach((d,i)=>{[d[0]+'',(i==0||i==3||i==10)?d[1]+'%':''].forEach((s,k)=>{if(!s)return;const e=document.createElement('div');e.className='lb s';e.style.color=k?'#fff':'#c9c2e8';e.textContent=s;stage.appendChild(e);
+ LB.push({e,p:new THREE.Vector3(19.5+i*.9,k?d[1]/10+.5:-.55,.5),a:25.5,b:31.5,dyn:k?i:-1})})});
+
+const CHIP=[[0,'I. Môi trường và sự biến đổi khí hậu','#4aa8ff'],[24,'II. Sự cần thiết bảo vệ môi trường trong chiến lược của các quốc gia','#ff8a45'],[32,'III. Vai trò của cá nhân và cộng đồng','#3fd18a']];
+const subs=[[0,12,'Môi trường gồm các yếu tố tự nhiên và nhân tạo bao quanh con người: môi trường tự nhiên, môi trường xã hội và môi trường nhân tạo.'],
+[12,24,'Khói bụi từ khu công nghiệp, phương tiện giao thông, khai thác cạn kiệt khoáng sản... gây nóng lên toàn cầu và biến đổi khí hậu: băng tan, lũ lụt, hạn hán.'],
+[24,32,'Ở Việt Nam, độ che phủ rừng giảm từ 43% (năm 1943) xuống 27,8% (năm 1990), rồi tăng lên 42% (năm 2019), cho thấy tác động của các chính sách bảo vệ rừng.'],
+[32,40,'Mỗi cá nhân và cộng đồng cần hành động: hạn chế rác thải nhựa, tiết kiệm điện, tăng cường dùng năng lượng mặt trời và trồng nhiều cây xanh.'],
+[40,45,'Bảo vệ môi trường là cơ sở quyết định cho phát triển bền vững, là nhiệm vụ của mỗi quốc gia, cộng đồng và cá nhân.']];
+const sub=$('sub'),chip=$('chip'),title=$('title'),bar=$('bar');
+
+function frame(t){
+ const P=interp(t,[[0,0],[12,0],[22,1],[32,1],[38,.1],[45,.05]]);
+ const F=interp(t,[[0,1],[12,1],[24,.3],[32,.3],[38,1.1],[45,1.1]]);
+ scene.background.copy(bgA).lerp(bgB,P*.6);
+ sea.scale.y=1+.3*P;sea.position.y=-.5+.15*P;
+ ice.scale.y=1-.7*P;ice.position.y=-.5+.7*(1-.7*P);
+ trees.forEach((g,i)=>g.scale.setScalar(Math.max(.01,F*(.85+.3*((i*7)%5)/5))));
+ pans.forEach((p,i)=>p.scale.setScalar(sm3(cl((t-33-i*.5)/1.2))||.001));
+ sm.forEach((m,i)=>{const on=i/40<P,u=(t*.5+i*.173)%1;m.visible=on;
+  m.position.set(-1.2+(i%2)*1.3+Math.sin(u*6+i)*.4,2.6+u*5,2.8);m.scale.setScalar(.4+u*1.3);m.material.opacity=(1-u)*.55});
+ soc.rotation.y=t*.5;
+ bars.forEach((b,i)=>{const g=sm3(cl((t-24.5-i*.2)/1.5)),h=Math.max(.01,b.userData[1]/10*g);b.scale.y=h;b.position.y=h/2});
+ camAt(t);
+ LB.forEach(l=>{let on=t>=l.a&&t<l.b,p=l.p.clone();
+  if(l.dyn>=0){const g=sm3(cl((t-24.5-l.dyn*.2)/1.5));p.y=CH[l.dyn][1]/10*g+.5}
+  const q=p.project(cam);l.e.style.left=(q.x*.5+.5)*100+'%';l.e.style.top=(-q.y*.5+.5)*100+'%';l.e.style.opacity=on?1:0});
+ let ci=0;CHIP.forEach((c,i)=>{if(t>=c[0])ci=i});
+ chip.textContent=CHIP[ci][1];chip.style.color=CHIP[ci][2];chip.style.opacity=t>=5?1:0;
+ title.style.opacity=t<5?1:0;
+ const s=subs.find(x=>t>=x[0]&&t<x[1]);
+ if(s){if(sub.textContent!==s[2])sub.textContent=s[2];sub.style.opacity=1}else sub.style.opacity=0;
+ bar.style.width=(t/DUR*100)+'%';
+ renderer.render(scene,cam);
+}
+
+let ac,master,muted=false;
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function music(){
+ ac=new (window.AudioContext||window.webkitAudioContext)();
+ master=ac.createGain();master.connect(ac.destination);
+ const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;lp.connect(master);
+ const dly=ac.createDelay();dly.delayTime.value=.375;const fb=ac.createGain();fb.gain.value=.4;dly.connect(fb);fb.connect(dly);dly.connect(lp);
+ const t0=ac.currentTime+.1,lv=muted?0:.5;
+ master.gain.setValueAtTime(0,t0);master.gain.linearRampToValueAtTime(lv,t0+3);
+ master.gain.setValueAtTime(lv,t0+DUR-3);master.gain.linearRampToValueAtTime(0,t0+DUR);
+ const ch=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],cl2=5.625;
+ function note(ty,f,st,d,v,dst){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;
+  g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(v,st+Math.min(.6,d*.3));g.gain.exponentialRampToValueAtTime(.0001,st+d);
+  o.connect(g);g.connect(dst);o.start(st);o.stop(st+d+.05)}
+ for(let i=0;i<8;i++){const c=ch[i%4],st=t0+i*cl2;
+  c.forEach(n=>{note('sawtooth',mtof(n),st,cl2+.8,.05,lp);note('sawtooth',mtof(n)*1.004,st,cl2+.8,.04,lp)});
+  note('sine',mtof(c[0]-24),st,cl2,.22,lp);
+  for(let j=0;j<12;j++){const n=c[j%3]+(j%6>=3?12:0)+12,s2=st+j*.46875;
+   if(s2<t0+DUR-1){note('triangle',mtof(n),s2,.4,.07,lp);note('triangle',mtof(n),s2,.4,.05,dly)}}}}
+
+let playing=false,t0ms=0;
+function loop(){if(!playing)return;const t=Math.min(DUR,(performance.now()-t0ms)/1000);frame(t);
+ if(t>=DUR){playing=false;$('play').textContent='Phát lại';$('start').style.display='flex';return}
+ requestAnimationFrame(loop)}
+$('play').onclick=()=>{if(ac){try{ac.close()}catch(e){}}try{music()}catch(e){}
+ $('start').style.display='none';playing=true;t0ms=performance.now();loop()};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Bật nhạc':'Tắt nhạc';
+ if(ac&&master){master.gain.cancelScheduledValues(ac.currentTime);master.gain.value=muted?0:.5}};
+frame(0);
+})();
+</script>
+</body>
+</html>

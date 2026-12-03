@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bài 8: Tác động của việc sử dụng năng lượng hiện nay đối với Việt Nam – video 3D 45 giây</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#06030f;--ink:#f4efff;--y:#ffa23e;--g:#3fd18a;--b:#4aa8ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',system-ui,'Segoe UI',sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;max-height:100vh;overflow:hidden;background:#0a0620;container-type:inline-size}
+canvas{display:block;width:100%;height:100%}
+.lb{position:absolute;transform:translate(-50%,-100%);font-size:1.5cqw;font-weight:600;padding:.3cqw 1.1cqw;border-radius:99px;background:rgba(8,4,24,.78);border:1px solid currentColor;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .5s}
+.lb.s{font-size:1.3cqw;padding:.1cqw .6cqw;border:0;background:rgba(8,4,24,.55)}
+#chip{position:absolute;left:3cqw;top:3cqw;font-size:1.6cqw;font-weight:600;padding:.6cqw 1.5cqw;border-radius:99px;background:rgba(8,4,24,.72);border:1px solid currentColor;opacity:0;transition:opacity .5s,color .5s;max-width:62%}
+#leg{position:absolute;right:3cqw;top:3cqw;font-size:1.3cqw;line-height:1.7;padding:.6cqw 1.2cqw;border-radius:1cqw;background:rgba(8,4,24,.72);opacity:0;transition:opacity .5s}
+#leg i{display:inline-block;width:1cqw;height:1cqw;border-radius:.2cqw;margin-right:.6cqw;vertical-align:middle}
+#title{position:absolute;left:3cqw;top:3cqw;font-weight:700;font-size:3.2cqw;line-height:1.2;transition:opacity 1s;text-shadow:0 0 2cqw #000;max-width:80%}
+#title small{display:block;font-weight:400;font-size:1.6cqw;opacity:.85;margin-top:.5cqw}
+#sub{position:absolute;left:50%;bottom:5cqw;transform:translateX(-50%);width:86%;text-align:center;font-size:1.9cqw;line-height:1.45;font-weight:600;padding:.6cqw 1.5cqw;border-radius:1cqw;background:rgba(6,3,15,.78);opacity:0;transition:opacity .35s}
+#bar{position:absolute;left:0;bottom:0;height:.6cqw;width:0;background:linear-gradient(90deg,var(--y),var(--b),var(--g))}
+#ctl{position:absolute;right:2cqw;bottom:1.4cqw}
+button{font:inherit;color:var(--ink);background:rgba(10,4,24,.7);border:1px solid rgba(244,239,255,.4);border-radius:99px;padding:.4cqw 1.4cqw;font-size:1.4cqw;cursor:pointer}
+button:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqw;background:rgba(6,3,15,.55);text-align:center;padding:0 6cqw}
+#start h1{margin:0;font-size:3.4cqw}
+#start p{margin:0;font-size:1.8cqw;opacity:.85}
+#start button{font-size:2.2cqw;padding:1cqw 3cqw;background:var(--y);color:#2a1200;border:0;font-weight:700}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="title">Tác động của việc sử dụng năng lượng hiện nay đối với Việt Nam<small>Chuyên đề 3 · Bài 8 · Vật lí 10</small></div>
+  <div id="chip"></div>
+  <div id="leg"></div>
+  <div id="sub"></div>
+  <div id="bar"></div>
+  <div id="ctl"><button id="mute" aria-label="Bật hoặc tắt nhạc">Tắt nhạc</button></div>
+  <div id="start">
+    <h1>Việt Nam đang dùng những nguồn năng lượng nào?</h1>
+    <p>Video 3D · 45 giây · có phụ đề tiếng Việt và nhạc nền</p>
+    <button id="play">Phát video</button>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const DUR=45,$=id=>document.getElementById(id),stage=$('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.insertBefore(renderer.domElement,stage.firstChild);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a0620);
+const cam=new THREE.PerspectiveCamera(42,16/9,.1,500);
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+scene.add(new THREE.AmbientLight(0xaaa0ff,.8));
+const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(10,20,15);scene.add(dl);
+const sp=new Float32Array(1500*3);
+for(let i=0;i<1500;i++){const r=70+Math.random()*50,a=Math.random()*6.28,e=Math.random()*3.14;sp[i*3]=45+r*Math.sin(e)*Math.cos(a);sp[i*3+1]=r*Math.cos(e);sp[i*3+2]=r*Math.sin(e)*Math.sin(a)}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xe8dcff,size:.5,transparent:true,opacity:.8})));
+
+const M=(c,e,o)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:e==null?.15:e,roughness:.7,transparent:o!=null,opacity:o==null?1:o});
+const bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d),cy=(r,h,s)=>new THREE.CylinderGeometry(r,r,h,s||16),sph=r=>new THREE.SphereGeometry(r,14,14);
+const Mesh=(g,c,x,y,z,e,o,par)=>{const m=new THREE.Mesh(g,M(c,e,o));m.position.set(x,y,z);(par||scene).add(m);return m};
+const grp=(x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);return g};
+const LB=[];
+function lab(t,x,y,z,a,b,c,s){const e=document.createElement('div');e.className='lb'+(s?' s':'');e.style.color=c;e.textContent=t;stage.appendChild(e);LB.push({e,p:new THREE.Vector3(x,y,z),a,b});return e}
+
+// ===== Cảnh I: sáu nguồn năng lượng quanh Việt Nam =====
+const core=Mesh(sph(1.1),0xffa23e,0,.6,0,.9);
+Mesh(cy(8,.3,48),0x2a2250,0,-.2,0,.1,.9);
+const ST=[],extra={steam:[]};
+const NAMES=[['Than · trữ lượng khoảng 3,39 tỉ tấn','#b4bad0'],['Dầu khí · dầu thô khoảng 4,4 tỉ thùng','#ff7a6e'],['Thuỷ điện · 90–100 tỉ kWh/năm, gần khai thác hết','#4aa8ff'],['Mặt Trời · 1400–3000 giờ nắng/năm ở Nam Bộ','#ffd36e'],['Gió · nhiều thuận lợi nhờ gió mùa, bờ biển dài','#9ff0ff'],['Địa nhiệt · suối nước nóng 70–100 °C','#3fd18a']];
+for(let i=0;i<6;i++){const a=i*Math.PI/3,g=grp(Math.cos(a)*6,0,Math.sin(a)*6);ST.push(g);
+ if(i==0)[[0,.3,0],[.65,.3,0],[-.65,.3,0],[.3,.9,0],[-.3,.9,0]].forEach(p=>Mesh(bx(.6,.6,.6),0x30303c,p[0],p[1],p[2],.1,null,g));
+ if(i==1){Mesh(cy(.5,1.2),0xe0524a,0,.6,0,.2,null,g);Mesh(bx(.12,2.4,.12),0x9a9fb5,.9,1.2,0,.2,null,g);Mesh(sph(.22),0xffa23e,.9,2.5,0,1,null,g)}
+ if(i==2){Mesh(bx(1.8,1.4,.4),0x9a9fb5,0,.7,0,.2,null,g);Mesh(bx(1.8,1,1.4),0x2a8cff,0,.5,-.9,.3,.8,g)}
+ if(i==3){const p=Mesh(bx(1.5,.08,1),0x1f4fa8,0,.5,0,.5,null,g);p.rotation.x=-.5;Mesh(sph(.4),0xffd36e,0,2,0,1,null,g)}
+ if(i==4){Mesh(cy(.06,2.2,8),0xdfe6f5,0,1.1,0,.2,null,g);const r=new THREE.Group();r.position.set(0,2.2,0);g.add(r);extra.rotor=r;
+  for(let k=0;k<3;k++){const b=Mesh(bx(.12,1,.04),0xffffff,0,0,0,.3,null,r);const pv=new THREE.Group();r.add(pv);pv.rotation.z=k*2.094;pv.add(b);b.position.y=.5}}
+ if(i==5){Mesh(new THREE.ConeGeometry(.6,.8,10),0x7a5a3a,0,.4,0,.15,null,g);for(let j=0;j<3;j++){const s=Mesh(sph(.2),0xffffff,0,1,0,.2,.6,g);extra.steam.push(s)}}
+ lab(NAMES[i][0],g.position.x,3.3,g.position.z,5+2*i,7.3+2*i,NAMES[i][1])}
+
+// ===== Cảnh II: hai biểu đồ tròn 3D (Hình 8.8) =====
+const CAT=[['Điện',0xffa23e],['Than',0x7a8099],['Sản phẩm dầu',0xe0524a],['Khí',0x8ad6ff],['Năng lượng phi thương mại',0x9a7b4f],['Năng lượng tái tạo',0x3fd18a]];
+const hex=c=>'#'+c.toString(16).padStart(6,'0');
+$('leg').innerHTML=CAT.map(c=>'<div><i style="background:'+hex(c[1])+'"></i>'+c[0]+'</div>').join('');
+Mesh(cy(11,.2,48),0x2a2250,30,-.3,0,.1,.9);
+const PD=[[2010,26.5,[17.2,23.5,34,1.2,17,7.1]],[2019,33.5,[29.1,25.3,34.4,2.1,.5,8.6]]],slices=[];
+PD.forEach((p,pi)=>{let a=0;lab('Năm '+p[0],p[1],.5,-4.4,18.5,27,'#f4efff');
+ p[2].forEach((v,k)=>{const th=v/100*6.283,m=Mesh(new THREE.CylinderGeometry(3,3,.8,40,1,false,a,th),CAT[k][1],p[1],.2,0,.25);slices.push({m,k:pi*6+k});
+  const mid=a+th/2,rr=[3.8,3.8,3.8,4.4,5.2,3.8][k];lab(String(v).replace('.',',')+'%',p[1]+rr*Math.sin(mid),.5,rr*Math.cos(mid),19.5,27,hex(CAT[k][1]),1);a+=th})});
+
+// ===== Cảnh III: tác động đến khí hậu (x = 60) =====
+const cG=new THREE.Color(0x2f9d5e),cD=new THREE.Color(0xb59a63);
+Mesh(bx(10,.6,8),0x2f9d5e,55,-.3,0);
+const delta=Mesh(bx(9,.6,8),0x2f9d5e,64.5,-.3,0);
+const sea=Mesh(bx(4,.6,8),0x2a8cff,71,-.3,0,.3,.88);
+Mesh(bx(.8,2.2,4),0x9a9fb5,57,.8,0,.2);Mesh(bx(4,1.4,4),0x2a8cff,55,.2,0,.3,.8);
+const river=Mesh(bx(11.6,.1,1.2),0x2a8cff,63.2,.05,0,.4,.9);
+Mesh(bx(2.4,1.2,1.6),0x8a8fa8,53,.6,-3,.2);
+const cracks=[];for(let i=0;i<6;i++){const c=Mesh(bx(1.6,.03,.06),0x3a2a18,61+i*1.4,.02,-2.5+((i*37)%7)*.8,.1);c.rotation.y=i*.7;c.scale.x=.001;cracks.push(c)}
+[52.5,53.5].forEach(x=>Mesh(bx(.3,2,.3),0x9a9fb5,x,1.6,-3,.2));
+const smk=[];for(let i=0;i<30;i++)smk.push(Mesh(sph(.5),0x777788,0,0,0,0,.6));
+Mesh(cy(.18,3.4,12),0xe8eefc,63,1.7,-3,.1,.35);Mesh(sph(.3),0xff4040,63,0,-3,.6);
+const fill=Mesh(cy(.12,1,12),0xff4040,63,.5,-3,.7);
+lab('Nhiệt điện thải bụi và CO₂',53,3.6,-3,28,37,'#ff8a45');
+lab('Thuỷ điện thượng nguồn',57,2.6,0,30,37,'#4aa8ff');
+lab('+1,2 °C so với thời kì tiền công nghiệp (2020)',63,3.8,-3,29,37,'#ff6a6a');
+lab('Hạn hán, xâm nhập mặn ở đồng bằng sông Cửu Long',64.5,1.2,2.5,31,37,'#ffd36e');
+lab('Nước biển dâng: Việt Nam thiệt hại tính trên GDP cao nhất',70.5,1.8,0,32,37,'#9ff0ff');
+
+// ===== Cảnh IV: sử dụng năng lượng hiệu quả (x = 90) =====
+Mesh(bx(14,.3,6),0x2a2250,90,-.15,0,.1);
+Mesh(bx(2.4,.9,.8),0xf2f5ff,86,2.2,-.5,.15);Mesh(bx(1.2,2.4,1),0xcfd6e6,90,1.2,-.5,.15);Mesh(cy(.6,1.6,20),0xf2f5ff,94,.9,-.5,.15);
+const cr=new THREE.Color(0xe0524a),cg=new THREE.Color(0x3fd18a),ebars=[86,90,94].map(x=>Mesh(bx(.7,1,.7),0xe0524a,x,0,1.8,.4));
+lab('Điều hoà: đặt nơi thoáng mát',86,3.5,-.5,38,45,'#9ff0ff');lab('Tủ lạnh: đặt nơi thoáng mát',90,3.9,-.5,38.5,45,'#9ff0ff');lab('Bình nước nóng: chọn phù hợp nhu cầu',94,2.6,-.5,39,45,'#9ff0ff');
+lab('Điện năng tiêu thụ (minh hoạ)',90,2.4,1.8,39,45,'#3fd18a');
+
+const lerp=(a,b,t)=>a+(b-a)*t,sm3=x=>x*x*(3-2*x),cl=x=>Math.min(1,Math.max(0,x));
+function interp(t,k){if(t<=k[0][0])return k[0][1];for(let i=0;i<k.length-1;i++)if(t<=k[i+1][0])return lerp(k[i][1],k[i+1][1],(t-k[i][0])/(k[i+1][0]-k[i][0]));return k[k.length-1][1]}
+const CK=[];for(let t=0;t<=16;t+=4){const a=-1.2+t*.28;CK.push([t,16*Math.cos(a),11,16*Math.sin(a),0,.5,0])}
+CK.push([19.5,30,10,12,30,0,0],[27,30,10,12,30,0,0],[30,62,9,18,62,.5,0],[37,62,9,18,62,.5,0],[40,90,6,12,90,1,0],[45,90,7,13,90,1,0]);
+function camAt(t){let i=0;while(i<CK.length-2&&t>CK[i+1][0])i++;const a=CK[i],b=CK[i+1],u=sm3(cl((t-a[0])/(b[0]-a[0]))),v=j=>lerp(a[j],b[j],u);
+ cam.position.set(v(1),v(2),v(3));cam.lookAt(v(4),v(5),v(6));cam.updateMatrixWorld()}
+
+const CHIP=[[0,'I. Các nguồn năng lượng ở Việt Nam hiện nay','#ffa23e'],[17,'II. Sử dụng năng lượng ở Việt Nam hiện nay','#4aa8ff'],[27,'III. Tác động đối với biến đổi khí hậu ở Việt Nam','#ff8a45'],[37,'IV. Sử dụng năng lượng hiệu quả','#3fd18a']];
+const subs=[[0,5,'Việt Nam đang sử dụng những nguồn năng lượng chính nào, và tác động của việc đó ra sao?'],
+[5,17,'Việt Nam khai thác than, dầu khí, thuỷ điện, Mặt Trời, gió và địa nhiệt. Thuỷ điện đã gần khai thác hết, còn năng lượng mặt trời và gió có nhiều tiềm năng.'],
+[17,27,'Từ năm 2010 đến 2019, tỉ lệ dùng điện tăng từ 17,2% lên 29,1%, than từ 23,5% lên 25,3%, năng lượng tái tạo từ 7,1% lên 8,6%.'],
+[27,37,'Nhiệt độ toàn cầu năm 2020 cao hơn khoảng 1,2 °C so với thời kì tiền công nghiệp. Nhiệt điện thải bụi và CO₂; thuỷ điện làm đổi dòng chảy, gây hạn hán và xâm nhập mặn ở đồng bằng sông Cửu Long.'],
+[37,45,'Sử dụng năng lượng hiệu quả giúp giảm điện năng tiêu thụ: đặt điều hoà, tủ lạnh nơi thoáng mát và chọn bình nước nóng phù hợp nhu cầu.']];
+const sub=$('sub'),chip=$('chip'),title=$('title'),bar=$('bar'),leg=$('leg');
+
+function frame(t){
+ core.scale.setScalar(1+.06*Math.sin(t*3));
+ ST.forEach((g,i)=>{const w=t-(5+2*i),bump=sm3(cl(w/.4))*(1-sm3(cl((w-1.8)/.4)));g.scale.setScalar(1+.35*bump)});
+ extra.rotor.rotation.z=t*3;
+ extra.steam.forEach((s,j)=>{const u=(t*.6+j*.33)%1;s.position.y=1+u*1.8;s.scale.setScalar(.6+u);s.material.opacity=(1-u)*.6});
+ slices.forEach(s=>s.m.scale.y=Math.max(.01,sm3(cl((t-17.5-s.k*.12)/1.2))));
+ const D=interp(t,[[27,0],[34,1]]),Ps=interp(t,[[27,0],[29,.8],[37,1]]);
+ delta.material.color.copy(cG).lerp(cD,D);delta.material.emissive.copy(delta.material.color);
+ river.scale.z=1-.65*D;sea.scale.y=1+.8*D;sea.position.y=-.3+.24*D;
+ cracks.forEach((c,i)=>c.scale.x=Math.max(.001,sm3(cl((D*6-i)/1.5))));
+ smk.forEach((m,i)=>{const u=(t*.5+i*.137)%1;m.visible=i/30<Ps;m.position.set(52.5+(i%2),2.7+u*5,-3);m.scale.setScalar(.4+u*1.3);m.material.opacity=(1-u)*.5});
+ const h=Math.max(.01,3*sm3(cl((t-28)/4))*.55);fill.scale.y=h;fill.position.y=h/2;
+ const E=sm3(cl((t-38)/4));
+ ebars.forEach(b=>{const hh=lerp(2.2,.8,E);b.scale.y=hh;b.position.y=hh/2;b.material.color.copy(cr).lerp(cg,E);b.material.emissive.copy(b.material.color)});
+ camAt(t);
+ LB.forEach(l=>{const q=l.p.clone().project(cam);l.e.style.left=(q.x*.5+.5)*100+'%';l.e.style.top=(-q.y*.5+.5)*100+'%';l.e.style.opacity=(t>=l.a&&t<l.b)?1:0});
+ let ci=0;CHIP.forEach((c,i)=>{if(t>=c[0])ci=i});
+ chip.textContent=CHIP[ci][1];chip.style.color=CHIP[ci][2];chip.style.opacity=t>=5?1:0;
+ leg.style.opacity=(t>=18&&t<27)?1:0;
+ title.style.opacity=t<5?1:0;
+ const s=subs.find(x=>t>=x[0]&&t<x[1]);
+ if(s){if(sub.textContent!==s[2])sub.textContent=s[2];sub.style.opacity=1}else sub.style.opacity=0;
+ bar.style.width=(t/DUR*100)+'%';
+ renderer.render(scene,cam);
+}
+
+let ac,master,muted=false;
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function music(){
+ ac=new (window.AudioContext||window.webkitAudioContext)();
+ master=ac.createGain();master.connect(ac.destination);
+ const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;lp.connect(master);
+ const dly=ac.createDelay();dly.delayTime.value=.375;const fb=ac.createGain();fb.gain.value=.4;dly.connect(fb);fb.connect(dly);dly.connect(lp);
+ const t0=ac.currentTime+.1,lv=muted?0:.5;
+ master.gain.setValueAtTime(0,t0);master.gain.linearRampToValueAtTime(lv,t0+3);
+ master.gain.setValueAtTime(lv,t0+DUR-3);master.gain.linearRampToValueAtTime(0,t0+DUR);
+ const ch=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],cl2=5.625;
+ function note(ty,f,st,d,v,dst){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;
+  g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(v,st+Math.min(.6,d*.3));g.gain.exponentialRampToValueAtTime(.0001,st+d);
+  o.connect(g);g.connect(dst);o.start(st);o.stop(st+d+.05)}
+ for(let i=0;i<8;i++){const c=ch[i%4],st=t0+i*cl2;
+  c.forEach(n=>{note('sawtooth',mtof(n),st,cl2+.8,.05,lp);note('sawtooth',mtof(n)*1.004,st,cl2+.8,.04,lp)});
+  note('sine',mtof(c[0]-24),st,cl2,.22,lp);
+  for(let j=0;j<12;j++){const n=c[j%3]+(j%6>=3?12:0)+12,s2=st+j*.46875;
+   if(s2<t0+DUR-1){note('triangle',mtof(n),s2,.4,.07,lp);note('triangle',mtof(n),s2,.4,.05,dly)}}}}
+
+let playing=false,t0ms=0;
+function loop(){if(!playing)return;const t=Math.min(DUR,(performance.now()-t0ms)/1000);frame(t);
+ if(t>=DUR){playing=false;$('play').textContent='Phát lại';$('start').style.display='flex';return}
+ requestAnimationFrame(loop)}
+$('play').onclick=()=>{if(ac){try{ac.close()}catch(e){}}try{music()}catch(e){}
+ $('start').style.display='none';playing=true;t0ms=performance.now();loop()};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Bật nhạc':'Tắt nhạc';
+ if(ac&&master){master.gain.cancelScheduledValues(ac.currentTime);master.gain.value=muted?0:.5}};
+frame(0);
+})();
+</script>
+</body>
+</html>

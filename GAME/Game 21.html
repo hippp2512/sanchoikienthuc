@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ĐẢO KHO BÁU: MỆNH ĐỀ & TẬP HỢP - TOÁN 10 GDPT 2018</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX CDN for Math Formula Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif:wght@700;900&family=Roboto:wght@400;500;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: #09131d;
+            color: #f1f5f9;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-pirate {
+            font-family: 'Noto Serif', Georgia, 'Times New Roman', serif;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(217, 119, 6, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-pirate {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 15px rgba(217, 119, 6, 0.4);
+        }
+        .btn-pirate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.6);
+        }
+        .btn-pirate:active {
+            transform: translateY(1px);
+        }
+
+        .island-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .island-card.unlocked:hover {
+            transform: translateY(-6px) scale(1.02);
+            border-color: #f59e0b;
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
+        }
+        .island-card.locked {
+            opacity: 0.5;
+            filter: grayscale(80%);
+            cursor: not-allowed;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .letter-slot {
+            width: 2.2rem;
+            height: 2.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #f59e0b;
+            border-radius: 0.5rem;
+            background: rgba(30, 41, 59, 0.8);
+            font-family: 'Noto Serif', Georgia, 'Times New Roman', serif;
+            font-weight: 900;
+            font-size: 1.25rem;
+            color: #fbbf24;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+        }
+
+        .letter-slot.empty {
+            border-style: dashed;
+            border-color: #64748b;
+            color: transparent;
+        }
+
+        .cipher-slot {
+            width: 1.65rem;
+            height: 2rem;
+            flex: 0 0 1.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(245, 158, 11, 0.9);
+            border-radius: 0.4rem;
+            background: rgba(30, 41, 59, 0.95);
+            color: #fbbf24;
+            font-family: 'Noto Serif', Georgia, 'Times New Roman', serif;
+            font-size: 1rem;
+            font-weight: 900;
+            line-height: 1;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+        }
+
+        .cipher-slot.empty {
+            border-style: dashed;
+            border-color: rgba(148, 163, 184, 0.65);
+            color: #94a3b8;
+            background: rgba(15, 23, 42, 0.75);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-b from-slate-950 via-slate-900 to-amber-950 text-slate-100">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="w-full border-b border-amber-900/40 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="showScreen('start-screen')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-700 flex items-center justify-center shadow-lg shadow-amber-500/30 text-slate-950 text-xl font-black">
+                    <i class="fa-solid fa-compass"></i>
+                </div>
+                <div>
+                    <h1 class="font-pirate font-bold text-lg text-amber-400 leading-none">ĐẢO KHO BÁU: TOÁN 10</h1>
+                    <p class="text-xs text-slate-400 font-medium">Mệnh đề và Tập hợp • GDPT 2018</p>
+                </div>
+            </div>
+
+            <!-- Global Action Bar -->
+            <div class="flex items-center space-x-3">
+                <div class="flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-red-400 text-sm font-bold">
+                    <i class="fa-solid fa-heart"></i>
+                    <span id="global-lives-count">5</span>
+                </div>
+                <button id="sound-toggle-btn" onclick="toggleAudio()" class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm flex items-center gap-2 transition">
+                    <i class="fa-solid fa-volume-high text-amber-400" id="sound-icon"></i>
+                </button>
+                <button onclick="promptTeacherPassword()" class="px-3 py-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-sm flex items-center gap-2 transition font-semibold">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span class="hidden sm:inline">Chế độ Giáo Viên</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-grow flex items-center justify-center p-3 sm:p-6 relative">
+        <div class="w-full max-w-5xl">
+
+            <!-- 1. START SCREEN -->
+            <section id="start-screen" class="glass-panel rounded-3xl p-6 sm:p-10 text-center space-y-6 relative overflow-hidden">
+                <div class="space-y-3">
+                    <span class="px-4 py-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs font-semibold uppercase tracking-wider">
+                        Chương I: Mệnh đề và Tập hợp - Kết nối tri thức
+                    </span>
+                    <h2 class="text-3xl sm:text-5xl font-black font-pirate text-amber-400 tracking-wide">
+                        ĐẢO KHO BÁU TOÁN 10
+                    </h2>
+                    <p class="max-w-2xl mx-auto text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Thuyền trưởng Quạ Đen đã giấu kho báu trong chiếc rương khóa bằng mật khẩu 7 chữ cái và khóa số! Hãy vượt qua 7 hòn đảo, giải mã từ khóa để đánh bại hắn và mở rương kho báu!
+                    </p>
+                </div>
+
+                <!-- Captain Info Card -->
+                <div class="max-w-md mx-auto p-4 rounded-2xl bg-slate-900/90 border border-amber-900/50 space-y-3 text-left">
+                    <h3 class="text-xs font-bold uppercase text-amber-400 tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-id-card"></i> Hồ sơ thuyền trưởng
+                    </h3>
+                    <div class="space-y-2 text-sm">
+                        <div>
+                            <label class="text-xs text-slate-400">Tên thuyền trưởng (học sinh):</label>
+                            <input type="text" id="captain-name" value="Thuyền trưởng Chân Lý" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-amber-300 font-semibold focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-xs text-slate-400">Lớp:</label>
+                                <input type="text" id="captain-class" value="10A1" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-slate-200 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400">Tên con tàu:</label>
+                                <input type="text" id="captain-ship" value="Tàu Chân Lý" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-slate-200 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center pt-2">
+                    <button onclick="showScreen('map-screen')" class="px-8 py-4 rounded-xl font-bold font-pirate text-slate-950 btn-pirate flex items-center justify-center gap-3 text-lg">
+                        <i class="fa-solid fa-anchor"></i> KHỞI HÀNH RA KHƠI
+                    </button>
+                    <button onclick="showScreen('instructions-screen')" class="px-6 py-4 rounded-xl font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-scroll"></i> Hướng dẫn & Bí kíp
+                    </button>
+                </div>
+            </section>
+
+            <!-- 2. INSTRUCTIONS SCREEN -->
+            <section id="instructions-screen" class="hidden glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
+                <div class="flex justify-between items-center border-b border-amber-900/40 pb-4">
+                    <h2 class="text-2xl font-bold font-pirate text-amber-400 flex items-center gap-3">
+                        <i class="fa-solid fa-scroll"></i> LUẬT CHƠI & KHO VŨ KHÍ KIẾN THỨC
+                    </h2>
+                    <button onclick="showScreen('start-screen')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-2xl"></i></button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-300">
+                    <div class="space-y-3 bg-slate-900/70 p-4 rounded-2xl border border-slate-800">
+                        <h3 class="font-bold text-amber-400 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-gavel"></i> Luật chơi Đảo Kho Báu
+                        </h3>
+                        <ul class="space-y-2 list-disc list-inside text-xs leading-relaxed">
+                            <li><b>Chơi tuần tự:</b> Hoàn thành lần lượt từ Đảo 1 đến Đảo 7, thực hiện các nhiệm vụ phụ, vượt qua thử thách của Quạ Đen rồi mở rương kho báu.</li>
+                            <li><b>Thu thập từ khóa:</b> Mỗi câu trả lời đúng sẽ giúp bạn nhận một chữ cái để ghép thành từ khóa của hòn đảo. Mảnh mật mã của mỗi đảo sẽ được tự động lưu vào thanh tiến độ.</li>
+                            <li><b>Khi trả lời sai:</b> Bạn sẽ <b>mất 1 mạng</b> và phải <b>làm lại từ câu 1 của hòn đảo đó.</b></li>
+                            <li><b>Xáo trộn đáp án:</b> Mỗi lượt làm lại, vị trí các phương án [M], [T], [E],... sẽ được xáo trộn ngẫu nhiên.</li>
+                        </ul>
+                    </div>
+
+                    <div class="space-y-3 bg-slate-900/70 p-4 rounded-2xl border border-slate-800">
+                        <h3 class="font-bold text-cyan-400 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-book-bookmark"></i> Kho vũ khí kiến thức
+                        </h3>
+                        <div class="space-y-1.5 text-xs">
+                            <p>• <b>Mệnh đề:</b> Là câu khẳng định mà ta có thể xác định tính đúng hoặc sai. Câu cảm thán, câu hỏi và câu chứa biến chưa xác định không phải là mệnh đề.</p>
+                            <p>• <b>Kéo theo ($P \\Rightarrow Q$):</b> Chỉ sai khi P đúng, Q sai.</p>
+                            <p>• <b>Lượng từ:</b> Phủ định $\\forall x, P(x)$ là $\\exists x, \\overline{P(x)}$.</p>
+                            <p>• <b>Tập hợp & Khoảng:</b> $A \\cap B$ (giao), $A \\cup B$ (hợp), $A \\setminus B$ (hiệu), $C_E A$ (phần bù).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center pt-4 border-t border-amber-900/40">
+                    <button onclick="showScreen('start-screen')" class="px-5 py-2.5 rounded-xl text-slate-400 hover:text-white font-medium">Quay lại</button>
+                    <button onclick="showScreen('map-screen')" class="px-6 py-3 rounded-xl btn-pirate font-bold text-slate-950 flex items-center gap-2">
+                        <span>ĐẾN BẢN ĐỒ HẢI TRÌNH</span> <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 3. MAP / ISLAND SELECTION SCREEN -->
+            <section id="map-screen" class="hidden glass-panel rounded-3xl p-6 space-y-6">
+                <div class="flex flex-wrap justify-between items-center gap-4 border-b border-amber-900/40 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold font-pirate text-amber-400">BẢN ĐỒ HẢI TRÌNH 7 HÒN ĐẢO</h2>
+                        <p class="text-xs text-slate-400">Hoàn thành 7 hòn đảo để thu thập đủ 7 mảnh mật mã và mở rương kho báu!</p>
+                    </div>
+
+                    <!-- Tiến độ thu thập 7 mảnh mật mã -->
+                    <div class="flex flex-wrap items-center gap-2 bg-slate-900/90 px-3 py-2 rounded-xl border border-amber-500/40" aria-label="Tiến độ thu thập mật mã">
+                        <span class="text-xs font-bold text-amber-300 whitespace-nowrap">Mảnh mật mã:</span>
+                        <div id="collected-cipher-display" class="flex items-center gap-1" aria-label="7 ô chữ cái của mật mã">
+                            <span class="cipher-slot empty">?</span><span class="cipher-slot empty">?</span><span class="cipher-slot empty">?</span><span class="cipher-slot empty">?</span><span class="cipher-slot empty">?</span><span class="cipher-slot empty">?</span><span class="cipher-slot empty">?</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid of Islands -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4" id="islands-grid">
+                    <!-- Dynamic rendering in JS -->
+                </div>
+
+                <div class="flex justify-between items-center pt-4 border-t border-amber-900/40">
+                    <button onclick="showScreen('start-screen')" class="px-5 py-2.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-medium">Trang chủ</button>
+                    <button onclick="openChestScreen()" id="chest-btn" class="px-6 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold font-pirate shadow-lg flex items-center gap-2">
+                        <i class="fa-solid fa-box-archive text-lg"></i> RƯƠNG KHO BÁU
+                    </button>
+                </div>
+            </section>
+
+            <!-- 4. ISLAND GAMEPLAY SCREEN -->
+            <section id="gameplay-screen" class="hidden glass-panel rounded-3xl p-4 sm:p-8 space-y-6 relative">
+                <!-- Island Status Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-amber-900/40 pb-4">
+                    <div>
+                        <span id="island-badge" class="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold font-pirate">
+                            ĐẢO 1: MỆNH ĐỀ
+                        </span>
+                        <h3 id="island-title" class="text-lg font-bold text-slate-100 mt-1">Đàn vẹt nói thật</h3>
+                    </div>
+
+                    <!-- Keyword Box Slot Progress -->
+                    <div class="flex flex-col items-end">
+                        <span class="text-[10px] uppercase font-bold text-amber-400 tracking-wider">Từ khóa của đảo hiện tại:</span>
+                        <div id="keyword-slots-container" class="flex space-x-1 mt-1">
+                            <!-- Slot items rendered in JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Area -->
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between text-xs text-slate-400">
+                        <span>Câu hỏi <b id="q-curr-num" class="text-amber-400">1</b>/<span id="q-total-num">8</span></span>
+                        <span class="text-amber-400/80 italic"><i class="fa-solid fa-triangle-exclamation"></i> Trả lời sai sẽ phải làm lại từ câu 1!</span>
+                    </div>
+
+                    <div id="question-text-box" class="text-base sm:text-lg font-medium text-slate-100 bg-slate-900/80 p-4 rounded-2xl border border-slate-800 leading-relaxed min-h-[60px]">
+                        Đang tải nội dung câu đố...
+                    </div>
+
+                    <!-- Shuffled Options Area -->
+                    <div id="options-grid" class="grid grid-cols-1 gap-3">
+                        <!-- Options buttons rendered in JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. SIDE QUEST 1: WORD SEARCH (BIỂN CHỮ) -->
+            <section id="sidequest1-screen" class="hidden glass-panel rounded-3xl p-6 space-y-6">
+                <div class="flex justify-between items-center border-b border-amber-900/40 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold font-pirate text-amber-400">NHIỆM VỤ PHỤ 1: BIỂN CHỮ BÍ ẨN</h2>
+                        <p class="text-xs text-slate-400">Tìm 10 từ khóa Toán 10 ẩn trong ô chữ!</p>
+                    </div>
+                    <button onclick="showScreen('map-screen')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Word Grid -->
+                    <div class="md:col-span-2 bg-slate-950 p-4 rounded-2xl border border-slate-800 overflow-x-auto flex justify-center">
+                        <div id="word-search-board" class="grid grid-cols-12 gap-1 font-mono text-center font-bold text-sm sm:text-base">
+                            <!-- Grid cells -->
+                        </div>
+                    </div>
+
+                    <!-- Clues List -->
+                    <div class="space-y-2 bg-slate-900/80 p-4 rounded-2xl border border-slate-800 text-xs">
+                        <h4 class="font-bold text-amber-400 uppercase">Danh sách 10 từ cần tìm:</h4>
+                        <ol id="word-search-list" class="space-y-1 text-slate-300 list-decimal list-inside">
+                            <!-- List items -->
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-4">
+                    <button onclick="completeSideQuest1()" class="px-6 py-3 rounded-xl btn-pirate font-bold text-slate-950">
+                        HOÀN THÀNH BIỂN CHỮ <i class="fa-solid fa-check ml-1"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 6. SIDE QUEST 2: PARROT (CON VẸT BIỂN - 2 SỰ THẬT 1 LỜI NÓI DỐI) -->
+            <section id="sidequest2-screen" class="hidden glass-panel rounded-3xl p-6 space-y-6">
+                <div class="flex justify-between items-center border-b border-amber-900/40 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold font-pirate text-amber-400">NHIỆM VỤ PHỤ 2: CON VẸT BIỂN</h2>
+                        <p class="text-xs text-slate-400">Mỗi lượt, vẹt nói 3 câu, trong đó có đúng 1 câu nói dối. Hãy tìm ra câu nói dối để nhận mã số!</p>
+                    </div>
+                    <button onclick="showScreen('map-screen')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="text-sm font-semibold text-amber-300">
+                        Lượt <span id="parrot-round-num" class="text-lg text-amber-400">1</span>/3 • Hãy chọn câu nói dối trong 3 câu dưới đây:
+                    </div>
+
+                    <div id="parrot-statements-container" class="space-y-3">
+                        <!-- Statement choices -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. CHEST / FINAL LOCK SCREEN -->
+            <section id="chest-screen" class="hidden glass-panel rounded-3xl p-6 sm:p-10 text-center space-y-6">
+                <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-tr from-amber-400 to-amber-600 flex items-center justify-center text-5xl text-slate-950 shadow-2xl shadow-amber-500/40">
+                    <i class="fa-solid fa-box-archive"></i>
+                </div>
+
+                <h2 class="text-3xl font-black font-pirate text-amber-400">MỞ RƯƠNG KHO BÁU TOÁN 10</h2>
+                <p class="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto leading-relaxed">
+                    Nhập khóa chữ (ghép từ 7 mảnh mật mã của 7 hòn đảo) và mã số (nhận được từ Vẹt biển) để mở rương kho báu và nhận chứng nhận!
+                </p>
+
+                <div class="max-w-md mx-auto space-y-4 bg-slate-900/90 p-6 rounded-2xl border border-amber-900/50 text-left">
+                    <div>
+                        <label class="text-xs font-bold text-amber-400 uppercase">Khóa chữ (7 chữ cái):</label>
+                        <input type="text" id="input-text-key" placeholder="Nhập từ khóa 7 chữ..." class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl p-3 text-amber-300 font-pirate font-bold text-lg tracking-widest uppercase focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-bold text-amber-400 uppercase">Mã số (3 chữ số):</label>
+                        <input type="text" id="input-num-key" placeholder="Ví dụ: 123" maxlength="3" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl p-3 text-amber-300 font-mono font-bold text-lg tracking-widest focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <button onclick="unlockTreasureChest()" class="w-full py-4 rounded-xl btn-pirate font-bold font-pirate text-slate-950 text-lg shadow-lg">
+                        <i class="fa-solid fa-key"></i> MỞ RƯƠNG KHO BÁU
+                    </button>
+                </div>
+
+                <button onclick="showScreen('map-screen')" class="text-xs text-slate-400 hover:text-white">Quay lại Bản đồ</button>
+            </section>
+
+            <!-- 8. CERTIFICATE / VICTORY SCREEN -->
+            <section id="victory-screen" class="hidden glass-panel rounded-3xl p-6 sm:p-10 text-center space-y-6 border-2 border-amber-500">
+                <div class="p-6 bg-gradient-to-b from-amber-950/60 to-slate-950 rounded-2xl border border-amber-500/50 space-y-4">
+                    <div class="text-amber-400 text-4xl"><i class="fa-solid fa-award"></i></div>
+                    <h2 class="text-2xl sm:text-4xl font-black font-pirate text-amber-300">CHỨNG NHẬN THUYỀN TRƯỞNG XUẤT SẮC</h2>
+                    <p class="text-sm text-slate-300">Vương quốc Toán học chứng nhận Thuyền trưởng:</p>
+                    
+                    <div id="cert-captain-name" class="text-2xl font-bold font-pirate text-white underline decoration-amber-500">Thuyền Trưởng Chân Lý</div>
+                    
+                    <p class="text-xs text-slate-400 max-w-lg mx-auto">
+                        Đã chinh phục thành công 7 hòn đảo, giải mã Biển chữ và Con vẹt biển, đánh bại Thuyền trưởng Quạ Đen, đồng thời mở Rương Kho Báu Mệnh đề và Tập hợp!
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-4 max-w-xs mx-auto pt-2 text-xs">
+                        <div class="p-2 bg-slate-900 rounded-xl border border-slate-800">
+                            <span class="text-slate-400">Số mạng còn lại:</span>
+                            <div id="cert-lives" class="font-bold text-red-400 text-base">5/5</div>
+                        </div>
+                        <div class="p-2 bg-slate-900 rounded-xl border border-slate-800">
+                            <span class="text-slate-400">Danh hiệu:</span>
+                            <div id="cert-rank" class="font-bold text-amber-300 text-base">Huyền thoại biển cả</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="resetWholeGame()" class="px-8 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">
+                    <i class="fa-solid fa-rotate-right"></i> Chơi lại từ đầu
+                </button>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- TEACHER PASSWORD MODAL -->
+    <div id="teacher-auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-6 border border-amber-500/40 space-y-4 text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="font-pirate font-bold text-lg text-amber-400">XÁC THỰC GIÁO VIÊN</h3>
+            <p class="text-xs text-slate-300">Vui lòng nhập mật khẩu để mở Bảng điều khiển giáo viên.</p>
+            
+            <input type="password" id="teacher-pwd-input" placeholder="Nhập mật khẩu..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-center text-amber-300 text-sm font-mono focus:outline-none focus:border-amber-500">
+            
+            <div class="flex gap-2">
+                <button onclick="closeTeacherAuth()" class="w-1/2 py-2.5 rounded-xl bg-slate-800 text-slate-400 text-xs font-semibold">Hủy</button>
+                <button onclick="verifyTeacherPassword()" class="w-1/2 py-2.5 rounded-xl btn-pirate text-slate-950 text-xs font-bold">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TEACHER DASHBOARD PANEL -->
+    <div id="teacher-panel" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+        <div class="glass-panel max-w-3xl w-full rounded-3xl p-6 border border-amber-500/40 space-y-6 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-amber-900/40 pb-3">
+                <div class="flex items-center space-x-2 text-amber-400">
+                    <i class="fa-solid fa-chalkboard-user text-xl"></i>
+                    <h3 class="font-pirate font-bold text-lg text-white">BẢNG ĐIỀU KHIỂN GIÁO VIÊN</h3>
+                </div>
+                <button onclick="closeTeacherPanel()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div class="p-4 bg-slate-900 rounded-2xl border border-slate-800 space-y-3">
+                    <h4 class="font-bold text-amber-400 uppercase">Công cụ điều khiển</h4>
+                    <button onclick="unlockAllIslandsForTeacher()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold rounded-xl flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-key"></i> Mở khóa cả 7 đảo và các nhiệm vụ
+                    </button>
+                    <button onclick="resetWholeGame()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold rounded-xl flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-left"></i> Đặt lại trạng thái trò chơi
+                    </button>
+                </div>
+
+                <div class="p-4 bg-slate-900 rounded-2xl border border-slate-800 space-y-2">
+                    <h4 class="font-bold text-amber-400 uppercase">Đáp án mật mã</h4>
+                    <p class="text-slate-300">• Khóa chữ: <b class="text-amber-300 font-mono">TOANHOC</b></p>
+                    <p class="text-slate-300">• Mã số của Vẹt biển: <b class="text-amber-300 font-mono">231</b></p>
+                    <p class="text-slate-300">• Từ khóa của trùm Quạ Đen: <b class="text-amber-300 font-mono">VUATOAN</b></p>
+                </div>
+            </div>
+
+            <!-- Full Answer Matrix -->
+            <div class="p-4 bg-slate-900 rounded-2xl border border-slate-800 space-y-2">
+                <h4 class="font-bold text-amber-400 text-xs uppercase">Ma trận từ khóa của 7 hòn đảo:</h4>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-slate-300">
+                    <div class="p-2 bg-slate-950 rounded">Đảo 1: <b>TUYETVOI</b> (Mã: T)</div>
+                    <div class="p-2 bg-slate-950 rounded">Đảo 2: <b>OCEAN</b> (Mã: O)</div>
+                    <div class="p-2 bg-slate-950 rounded">Đảo 3: <b>ANHSANG</b> (Mã: A)</div>
+                    <div class="p-2 bg-slate-950 rounded">Đảo 4: <b>NGOCTRAI</b> (Mã: N)</div>
+                    <div class="p-2 bg-slate-950 rounded">Đảo 5: <b>HAITAC</b> (Mã: H)</div>
+                    <div class="p-2 bg-slate-950 rounded">Đảo 6: <b>DAIDUONG</b> (Mã: O)</div>
+                    <div class="p-2 bg-slate-950 rounded">Đảo 7: <b>CHIEN</b> (Mã: C)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="w-full border-t border-amber-900/40 bg-slate-950/80 py-2.5 text-center text-xs text-slate-500">
+        <p>Đảo Kho Báu Toán 10 • GDPT 2018 Kết nối tri thức với cuộc sống • Chương I: Mệnh đề & Tập hợp</p>
+    </footer>
+
+    <!-- GAME LOGIC SCRIPT -->
+    <script>
+        // =========================================================================
+        // 1. DATA BANK FOR THE 7 ISLANDS & QUESTS (EXACTLY FROM PDF DATA)
+        // =========================================================================
+        const ISLANDS_DATA = [
+            {
+                id: 1,
+                name: "ĐẢO 1: MỆNH ĐỀ",
+                subtitle: "Đàn vẹt nói thật",
+                keyword: "TUYETVOI",
+                cipherChar: "T",
+                cipherIndex: 0, // Vị trí 1 trong mật mã TOANHOC
+                questions: [
+                    { q: "Hà Nội là thủ đô của Việt Nam.", opts: [{l:"M", t:"Không phải là mệnh đề"}, {l:"T", t:"Mệnh đề đúng"}, {l:"E", t:"Mệnh đề sai"}], ansIndex: 1 },
+                    { q: "Hôm nay trời đẹp quá!", opts: [{l:"U", t:"Không phải là mệnh đề"}, {l:"C", t:"Mệnh đề đúng"}, {l:"S", t:"Mệnh đề sai"}], ansIndex: 0 },
+                    { q: "$2 + 3 = 6$", opts: [{l:"I", t:"Không phải là mệnh đề"}, {l:"S", t:"Mệnh đề đúng"}, {l:"Y", t:"Mệnh đề sai"}], ansIndex: 2 },
+                    { q: "$x + 2 > 5$", opts: [{l:"E", t:"Không phải là mệnh đề"}, {l:"T", t:"Mệnh đề đúng"}, {l:"P", t:"Mệnh đề sai"}], ansIndex: 0 },
+                    { q: "$\\sqrt{2}$ là số hữu tỉ.", opts: [{l:"Q", t:"Không phải là mệnh đề"}, {l:"P", t:"Mệnh đề đúng"}, {l:"T", t:"Mệnh đề sai"}], ansIndex: 2 },
+                    { q: "Số 17 là số nguyên tố.", opts: [{l:"P", t:"Không phải là mệnh đề"}, {l:"V", t:"Mệnh đề đúng"}, {l:"Y", t:"Mệnh đề sai"}], ansIndex: 1 },
+                    { q: "Bạn đã làm bài tập chưa?", opts: [{l:"O", t:"Không phải là mệnh đề"}, {l:"T", t:"Mệnh đề đúng"}, {l:"M", t:"Mệnh đề sai"}], ansIndex: 0 },
+                    { q: "Tổng ba góc của một tam giác bằng $180^\\circ$.", opts: [{l:"M", t:"Không phải là mệnh đề"}, {l:"I", t:"Mệnh đề đúng"}, {l:"B", t:"Mệnh đề sai"}], ansIndex: 1 }
+                ]
+            },
+            {
+                id: 2,
+                name: "ĐẢO 2: PHÙ THỦY",
+                subtitle: "Biến hóa mệnh đề",
+                keyword: "OCEAN",
+                cipherChar: "O",
+                cipherIndex: 1, // Vị trí 2 trong mật mã TOANHOC
+                questions: [
+                    { q: "Phủ định của “3 là số nguyên tố” là:", opts: [{l:"O", t:"“3 không là số nguyên tố”"}, {l:"T", t:"“3 là hợp số”"}, {l:"V", t:"“3 là số lẻ”"}], ansIndex: 0 },
+                    { q: "“Nếu $2 + 2 = 4$ thì 3 là số chẵn” là mệnh đề:", opts: [{l:"D", t:"Đúng"}, {l:"C", t:"Sai"}], ansIndex: 1 },
+                    { q: "“Nếu $2 > 5$ thì $1 > 0$” là mệnh đề:", opts: [{l:"E", t:"Đúng"}, {l:"Y", t:"Sai"}], ansIndex: 0 },
+                    { q: "“Số tự nhiên $n$ chia hết cho 5 khi và chỉ khi chữ số tận cùng của $n$ là 0” là mệnh đề:", opts: [{l:"Q", t:"Đúng"}, {l:"A", t:"Sai"}], ansIndex: 1 },
+                    { q: "Phủ định của “$\\pi < 3$” là:", opts: [{l:"L", t:"$\\pi > 3$"}, {l:"N", t:"$\\pi \\ge 3$"}, {l:"P", t:"$\\pi \\neq 3$"}], ansIndex: 1 }
+                ]
+            },
+            {
+                id: 3,
+                name: "ĐẢO 3: LƯỢNG TỪ",
+                subtitle: "Chứng minh với mọi và tồn tại",
+                keyword: "ANHSANG",
+                cipherChar: "A",
+                cipherIndex: 2, // Vị trí 3 trong mật mã TOANHOC
+                questions: [
+                    { q: "Mệnh đề “$\\forall x \\in \\mathbb{R}, x^2 \\ge 0$” là:", opts: [{l:"A", t:"Đúng"}, {l:"Y", t:"Sai"}], ansIndex: 0 },
+                    { q: "Mệnh đề “$\\exists x \\in \\mathbb{R}, x^2 = -1$” là:", opts: [{l:"G", t:"Đúng"}, {l:"N", t:"Sai"}], ansIndex: 1 },
+                    { q: "Mệnh đề “$\\forall n \\in \\mathbb{N}, n^2 > n$” là:", opts: [{l:"B", t:"Đúng"}, {l:"H", t:"Sai"}], ansIndex: 1 },
+                    { q: "Mệnh đề “$\\exists x \\in \\mathbb{Z}, 2x = 1$” là:", opts: [{l:"K", t:"Đúng"}, {l:"S", t:"Sai"}], ansIndex: 1 },
+                    { q: "Mệnh đề “$\\exists x \\in \\mathbb{R}, x^2 - 3x + 2 = 0$” là:", opts: [{l:"A", t:"Đúng"}, {l:"B", t:"Sai"}], ansIndex: 0 },
+                    { q: "Phủ định của “$\\forall x \\in \\mathbb{R}, x^2 + 1 > 0$” là:", opts: [{l:"N", t:"$\\exists x \\in \\mathbb{R}, x^2 + 1 \\le 0$"}, {l:"V", t:"$\\exists x \\in \\mathbb{R}, x^2 + 1 < 0$"}, {l:"K", t:"$\\forall x \\in \\mathbb{R}, x^2 + 1 \\le 0$"}], ansIndex: 0 },
+                    { q: "Phủ định của “$\\exists x \\in \\mathbb{Q}, x^2 = 2$” là:", opts: [{l:"G", t:"$\\forall x \\in \\mathbb{Q}, x^2 \\neq 2$"}, {l:"U", t:"$\\exists x \\in \\mathbb{Q}, x^2 \\neq 2$"}, {l:"Q", t:"$\\forall x \\in \\mathbb{Q}, x^2 = 2$"}], ansIndex: 0 }
+                ]
+            },
+            {
+                id: 4,
+                name: "ĐẢO 4: TẬP HỢP",
+                subtitle: "Kho ngọc trai đếm số phần tử",
+                keyword: "NGOCTRAI",
+                cipherChar: "N",
+                cipherIndex: 3, // Vị trí 4 trong mật mã TOANHOC
+                questions: [
+                    { q: "Tập hợp $A = \\{x \\in \\mathbb{N} \\mid x < 5\\}$ có bao nhiêu phần tử?", opts: [{l:"N", t:"5 phần tử"}, {l:"1", t:"4 phần tử"}, {l:"P", t:"6 phần tử"}], ansIndex: 0 },
+                    { q: "Tập hợp $B = \\{x \\in \\mathbb{Z} \\mid -2 \\le x < 3\\}$ bằng:", opts: [{l:"G", t:"\\{-2; -1; 0; 1; 2\\}"}, {l:"X", t:"\\{-1; 0; 1; 2; 3\\}"}, {l:"P", t:"\\{-2; -1; 0; 1; 2; 3\\}"}], ansIndex: 0 },
+                    { q: "Tập hợp $C = \\{x \\in \\mathbb{R} \\mid x^2 - 5x + 6 = 0\\}$ bằng:", opts: [{l:"K", t:"\\{-2; -3\\}"}, {l:"U", t:"\\{1; 6\\}"}, {l:"O", t:"\\{2; 3\\}"}], ansIndex: 2 },
+                    { q: "Tập hợp các ước dương của 12 có bao nhiêu phần tử?", opts: [{l:"Q", t:"4 phần tử"}, {l:"T", t:"5 phần tử"}, {l:"C", t:"6 phần tử"}], ansIndex: 2 },
+                    { q: "Điền ký hiệu thích hợp: $0 \\dots \\mathbb{N}^*$", opts: [{l:"T", t:"$0 \\notin \\mathbb{N}^*$"}, {l:"1", t:"$0 \\in \\mathbb{N}^*$"}], ansIndex: 0 },
+                    { q: "Điền ký hiệu thích hợp: $\\pi \\dots \\mathbb{Q}$", opts: [{l:"X", t:"$\\pi \\in \\mathbb{Q}$"}, {l:"R", t:"$\\pi \\notin \\mathbb{Q}$"}], ansIndex: 1 },
+                    { q: "Tập hợp $\\{a; b; c\\}$ có bao nhiêu tập con?", opts: [{l:"Q", t:"6 tập con"}, {l:"A", t:"8 tập con"}, {l:"O", t:"9 tập con"}], ansIndex: 1 },
+                    { q: "Trong các tập con của $\\{a; b; c\\}$, có bao nhiêu tập con có đúng 2 phần tử?", opts: [{l:"I", t:"3 tập con"}, {l:"S", t:"2 tập con"}, {l:"E", t:"4 tập con"}], ansIndex: 0 }
+                ]
+            },
+            {
+                id: 5,
+                name: "ĐẢO 5: KHOẢNG - ĐOẠN",
+                subtitle: "Cầu gỗ ký hiệu",
+                keyword: "HAITAC",
+                cipherChar: "H",
+                cipherIndex: 4, // Vị trí 5 trong mật mã TOANHOC
+                questions: [
+                    { q: "$\\{x \\in \\mathbb{R} \\mid -2 \\le x \\le 5\\}$ viết là:", opts: [{l:"H", t:"$[-2; 5]$"}, {l:"O", t:"$(-2; 5)$"}, {l:"A", t:"$[-2; 5)$"}], ansIndex: 0 },
+                    { q: "$\\{x \\in \\mathbb{R} \\mid x > 3\\}$ viết là:", opts: [{l:"G", t:"$[3; +\\infty)$"}, {l:"A", t:"$(3; +\\infty)$"}, {l:"Y", t:"$(-\\infty; 3)$"}], ansIndex: 1 },
+                    { q: "$\\{x \\in \\mathbb{R} \\mid -1 < x \\le 4\\}$ viết là:", opts: [{l:"H", t:"$[-1; 4)$"}, {l:"S", t:"$[-1; 4]$"}, {l:"I", t:"$(-1; 4]$"}], ansIndex: 2 },
+                    { q: "$\\{x \\in \\mathbb{R} \\mid x \\le 0\\}$ viết là:", opts: [{l:"T", t:"$(-\\infty; 0]$"}, {l:"C", t:"$(-\\infty; 0)$"}, {l:"X", t:"$[0; +\\infty)$"}], ansIndex: 0 },
+                    { q: "$\\{x \\in \\mathbb{R} \\mid 1 \\le x < 6\\}$ viết là:", opts: [{l:"C", t:"$[1; 6]$"}, {l:"R", t:"$(1; 6)$"}, {l:"A", t:"$[1; 6)$"}], ansIndex: 2 },
+                    { q: "Khoảng $(-\\infty; +\\infty)$ chính là tập hợp nào?", opts: [{l:"S", t:"$\\mathbb{N}$"}, {l:"C", t:"$\\mathbb{R}$"}, {l:"L", t:"$\\mathbb{Q}$"}], ansIndex: 1 }
+                ]
+            },
+            {
+                id: 6,
+                name: "ĐẢO 6: PHÉP TOÁN",
+                subtitle: "Đại chiến hai đội hải tặc",
+                keyword: "DAIDUONG",
+                cipherChar: "O",
+                cipherIndex: 5, // Vị trí 6 trong mật mã TOANHOC
+                questions: [
+                    { q: "Cho $A = \\{1;2;3;4;5\\}, B = \\{4;5;6;7\\}$. Khi đó $A \\cap B =$", opts: [{l:"D", t:"\\{4; 5\\}"}, {l:"C", t:"\\{4; 5; 6; 7\\}"}, {l:"S", t:"\\{1; 2; 3\\}"}], ansIndex: 0 },
+                    { q: "Cho $A = \\{1;2;3;4;5\\}, B = \\{4;5;6;7\\}$. Khi đó $A \\cup B =$", opts: [{l:"P", t:"\\{1; 2; 3; 4; 5; 6; 7; 8\\}"}, {l:"A", t:"\\{1; 2; 3; 4; 5; 6; 7\\}"}], ansIndex: 1 },
+                    { q: "Cho $A = \\{1;2;3;4;5\\}, B = \\{4;5;6;7\\}$. Hãy tìm $A \\setminus B =$", opts: [{l:"I", t:"\\{1; 2; 3\\}"}, {l:"X", t:"\\{6; 7\\}"}, {l:"G", t:"\\{1; 2; 3; 4; 5\\}"}], ansIndex: 0 },
+                    { q: "Cho $A = \\{1;2;3;4;5\\}, B = \\{4;5;6;7\\}$. Hãy tìm $B \\setminus A =$", opts: [{l:"H", t:"\\{4; 5\\}"}, {l:"D", t:"\\{6; 7\\}"}, {l:"Y", t:"\\{1; 2; 3\\}"}], ansIndex: 1 },
+                    { q: "Cho $E = \\{1;2;3;4;5;6;7;8\\}$. Phần bù $C_E A =$", opts: [{l:"R", t:"\\{6; 7\\}"}, {l:"U", t:"\\{6; 7; 8\\}"}, {l:"K", t:"\\{1; 2; 3\\}"}], ansIndex: 1 },
+                    { q: "$[-2; 3] \\cap (1; 5) =$", opts: [{l:"O", t:"$(1; 3]$"}, {l:"U", t:"$[-2; 5)$"}, {l:"Y", t:"$[1; 3]$"}], ansIndex: 0 },
+                    { q: "$[-2; 3] \\cup (1; 5) =$", opts: [{l:"U", t:"$[-2; 5]$"}, {l:"P", t:"$(-2; 5)$"}, {l:"N", t:"$[-2; 5)$"}], ansIndex: 2 },
+                    { q: "$\\mathbb{R} \\setminus (-\\infty; 2) =$", opts: [{l:"A", t:"$(-\\infty; 2]$"}, {l:"K", t:"$(2; +\\infty)$"}, {l:"G", t:"$[2; +\\infty)$"}], ansIndex: 2 }
+                ]
+            },
+            {
+                id: 7,
+                name: "ĐẢO 7: THÁM TỬ",
+                subtitle: "Tìm lỗi sai của An",
+                keyword: "CHIEN",
+                cipherChar: "C",
+                cipherIndex: 6, // Vị trí 7 trong mật mã TOANHOC
+                questions: [
+                    { q: "An viết: “Phủ định của $\\forall x \\in \\mathbb{R}, x > 0$ là $\\forall x \\in \\mathbb{R}, x \\le 0$”. Sửa lại đúng là:", opts: [{l:"C", t:"$\\exists x \\in \\mathbb{R}, x \\le 0$"}, {l:"E", t:"$\\exists x \\in \\mathbb{R}, x < 0$"}, {l:"R", t:"$\\forall x \\in \\mathbb{R}, x < 0$"}], ansIndex: 0 },
+                    { q: "An viết: “$[1; 3] \\cup (3; 5) = [1; 5]$”. Kết quả đúng là:", opts: [{l:"Y", t:"$(1; 5)$"}, {l:"H", t:"$[1; 5)$"}, {l:"M", t:"$[1; 3)$"}], ansIndex: 1 },
+                    { q: "An viết: “$\\{1; 2\\} \\in \\{1; 2; 3\\}$”. Cách viết đúng là:", opts: [{l:"I", t:"$\\{1; 2\\} \\subset \\{1; 2; 3\\}$"}, {l:"O", t:"$\\{1; 2\\} = \\{1; 2; 3\\}$"}], ansIndex: 0 },
+                    { q: "An nói: “Mệnh đề đảo của: Nếu $a = b$ thì $a^2 = b^2$ là đúng”. Thực tế:", opts: [{l:"B", t:"Đúng"}, {l:"E", t:"Sai, phản ví dụ $a=1, b=-1$"}, {l:"Y", t:"Sai, phản ví dụ $a=0, b=0$"}], ansIndex: 1 },
+                    { q: "An viết: “$\\{x \\in \\mathbb{R} \\mid x^2 = 4\\} = \\{2\\}$”. Kết quả đúng là:", opts: [{l:"L", t:"\\{4\\}"}, {l:"N", t:"\\{-2; 2\\}"}, {l:"D", t:"\\{-4; 4\\}"}], ansIndex: 1 }
+                ]
+            }
+        ];
+
+        // SIDE QUEST 2: PARROT DATA
+        const PARROT_ROUNDS = [
+            {
+                round: 1,
+                statements: [
+                    { text: "(1) $\\mathbb{N} \\subset \\mathbb{Z}$", isLie: false },
+                    { text: "(2) $0 \\in \\mathbb{N}^*$", isLie: true }, // LIE! 0 not in N* -> Digit 2
+                    { text: "(3) $\\sqrt{2} \\notin \\mathbb{Q}$", isLie: false }
+                ],
+                lieDigit: "2"
+            },
+            {
+                round: 2,
+                statements: [
+                    { text: "(1) $\\{1; 2\\}$ có đúng 4 tập con", isLie: false },
+                    { text: "(2) $\\emptyset \\subset \\{1\\}$", isLie: false },
+                    { text: "(3) $\\{1\\} \\in \\{1; 2\\}$", isLie: true } // LIE! {1} is subset not element -> Digit 3
+                ],
+                lieDigit: "3"
+            },
+            {
+                round: 3,
+                statements: [
+                    { text: "(1) $\\exists x \\in \\mathbb{R}, x^2 < 0$", isLie: true }, // LIE! x^2 >= 0 -> Digit 1
+                    { text: "(2) Nếu $1 > 2$ thì $3 > 4$", isLie: false },
+                    { text: "(3) $\\forall x \\in \\mathbb{R}, x^2 + 1 > 0$", isLie: false }
+                ],
+                lieDigit: "1"
+            }
+        ];
+
+        // WORD SEARCH DATA FOR QUEST 1
+        const WORD_SEARCH_LIST = [
+            "MENHDE", "TAPHOP", "TAPCON", "TAPRONG", "KHOANG",
+            "PHUDINH", "KEOTHEO", "PHANBU", "LUONGTU", "GIAO"
+        ];
+
+        const WORD_SEARCH_GRID = [
+            ['I','E','M','E','N','H','D','E','R','R','K','A'],
+            ['T','A','P','H','O','P','G','I','A','O','E','A'],
+            ['K','U','P','M','D','P','N','U','D','Y','O','T'],
+            ['O','Y','K','H','L','P','P','D','G','I','T','B'],
+            ['S','P','H','U','D','I','N','H','E','H','H','T'],
+            ['E','B','E','D','H','U','A','O','A','K','E','H'],
+            ['K','O','K','T','T','S','C','L','B','N','O','L'],
+            ['I','S','H','M','T','R','T','C','D','U','B','L'],
+            ['M','D','O','T','T','A','P','C','O','N','P','U'],
+            ['K','T','A','P','R','O','N','G','U','D','N','K'],
+            ['K','C','N','N','H','G','A','I','D','P','L','B'],
+            ['T','A','G','R','T','L','U','O','N','G','T','U']
+        ];
+
+        // =========================================================================
+        // 2. GAME STATE
+        // =========================================================================
+        let gameState = {
+            lives: 5,
+            unlockedIslandId: 1, // 1 to 7, 8: SQ1, 9: SQ2, 10: Boss/Chest
+            currentIslandId: 1,
+            currentQuestionIndex: 0,
+            collectedKeywords: {}, // islandId -> array of collected letters
+            collectedCiphers: Array(7).fill('_'), // 7 cipher slots
+            sideQuest1Done: false,
+            sideQuest2Done: false,
+            parrotRound: 0,
+            parrotDigits: [],
+            soundEnabled: true
+        };
+
+        // =========================================================================
+        // 3. AUDIO SYNTHESIZER (Web Audio API)
+        // =========================================================================
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!gameState.soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.15);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, now);
+                    osc.frequency.linearRampToValueAtTime(110, now + 0.25);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(400, now);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                }
+            } catch (e) {}
+        }
+
+        function toggleAudio() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            document.getElementById('sound-icon').className = gameState.soundEnabled ? 'fa-solid fa-volume-high text-amber-400' : 'fa-solid fa-volume-xmark text-slate-500';
+        }
+
+        // =========================================================================
+        // 4. SCREEN NAVIGATION & UTILS
+        // =========================================================================
+        function showScreen(screenId) {
+            playSound('click');
+            ['start-screen', 'instructions-screen', 'map-screen', 'gameplay-screen', 'sidequest1-screen', 'sidequest2-screen', 'chest-screen', 'victory-screen'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+
+            document.getElementById(screenId).classList.remove('hidden');
+
+            if (screenId === 'map-screen') {
+                renderMapGrid();
+            }
+        }
+
+        function updateLivesDisplay() {
+            document.getElementById('global-lives-count').innerText = gameState.lives;
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // =========================================================================
+        // 5. MAP & ISLAND PROGRESSION LOCK
+        // =========================================================================
+        function renderMapGrid() {
+            const grid = document.getElementById('islands-grid');
+            grid.innerHTML = '';
+
+            ISLANDS_DATA.forEach(island => {
+                const isUnlocked = island.id <= gameState.unlockedIslandId;
+                const isCompleted = island.id < gameState.unlockedIslandId;
+
+                const card = document.createElement('div');
+                card.className = `island-card p-5 rounded-2xl bg-slate-900 border ${isUnlocked ? 'border-amber-500/50 unlocked cursor-pointer' : 'border-slate-800 locked'} flex flex-col justify-between space-y-3`;
+                
+                if (isUnlocked) {
+                    card.onclick = () => startIsland(island.id);
+                }
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="w-10 h-10 rounded-xl ${isCompleted ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : isUnlocked ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' : 'bg-slate-800 text-slate-600'} flex items-center justify-center font-pirate font-bold text-lg">
+                            ${isCompleted ? '<i class="fa-solid fa-check"></i>' : island.id}
+                        </div>
+                        ${!isUnlocked ? '<i class="fa-solid fa-lock text-slate-600 text-base"></i>' : ''}
+                    </div>
+
+                    <div>
+                        <h4 class="font-pirate font-bold text-base text-slate-100">${island.name}</h4>
+                        <p class="text-xs text-slate-400">${island.subtitle}</p>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-800 flex justify-between items-center text-[11px] font-semibold">
+                        <span class="text-slate-400">Từ khóa: <b class="text-amber-400">${isCompleted ? island.keyword : '???'}</b></span>
+                        <span class="text-amber-300">${isCompleted ? 'Hoàn thành' : isUnlocked ? 'Vào thử thách' : 'Chưa mở'}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Add Side Quests Cards to Map
+            const sq1Unlocked = true; // Mở khóa nhiệm vụ phụ 1 ngay từ đầu
+            const sq1Card = document.createElement('div');
+            sq1Card.className = `island-card p-5 rounded-2xl bg-slate-900 border ${sq1Unlocked ? 'border-cyan-500/50 unlocked cursor-pointer' : 'border-slate-800 locked'} flex flex-col justify-between space-y-3`;
+            if (sq1Unlocked) sq1Card.onclick = () => openSideQuest1();
+            sq1Card.innerHTML = `
+                <div class="flex justify-between items-start">
+                    <div class="w-10 h-10 rounded-xl ${gameState.sideQuest1Done ? 'bg-emerald-500/20 text-emerald-400' : 'bg-cyan-500/20 text-cyan-400'} flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-font"></i>
+                    </div>
+                    ${!sq1Unlocked ? '<i class="fa-solid fa-lock text-slate-600"></i>' : ''}
+                </div>
+                <div>
+                    <h4 class="font-pirate font-bold text-base text-cyan-300">BIỂN CHỮ BÍ ẨN</h4>
+                    <p class="text-xs text-slate-400">Nhiệm vụ phụ 1 (10 từ)</p>
+                </div>
+                <div class="pt-2 border-t border-slate-800 text-xs font-semibold text-cyan-400">
+                    ${gameState.sideQuest1Done ? 'Đã hoàn thành' : sq1Unlocked ? 'Bắt đầu' : 'Khóa'}
+                </div>
+            `;
+            grid.appendChild(sq1Card);
+
+            const sq2Unlocked = true; // Mở khóa nhiệm vụ phụ 2 ngay từ đầu
+            const sq2Card = document.createElement('div');
+            sq2Card.className = `island-card p-5 rounded-2xl bg-slate-900 border ${sq2Unlocked ? 'border-purple-500/50 unlocked cursor-pointer' : 'border-slate-800 locked'} flex flex-col justify-between space-y-3`;
+            if (sq2Unlocked) sq2Card.onclick = () => openSideQuest2();
+            sq2Card.innerHTML = `
+                <div class="flex justify-between items-start">
+                    <div class="w-10 h-10 rounded-xl ${gameState.sideQuest2Done ? 'bg-emerald-500/20 text-emerald-400' : 'bg-purple-500/20 text-purple-400'} flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-crow"></i>
+                    </div>
+                    ${!sq2Unlocked ? '<i class="fa-solid fa-lock text-slate-600"></i>' : ''}
+                </div>
+                <div>
+                    <h4 class="font-pirate font-bold text-base text-purple-300">CON VẸT BIỂN</h4>
+                    <p class="text-xs text-slate-400">Mã số (2 câu đúng - 1 câu nói dối)</p>
+                </div>
+                <div class="pt-2 border-t border-slate-800 text-xs font-semibold text-purple-400">
+                    ${gameState.sideQuest2Done ? `Mã số: ${gameState.parrotDigits.join('')}` : sq2Unlocked ? 'Thử thách' : 'Khóa'}
+                </div>
+            `;
+            grid.appendChild(sq2Card);
+
+            // Render Cipher Progress Bar
+            const cipherDiv = document.getElementById('collected-cipher-display');
+            cipherDiv.innerHTML = '';
+            gameState.collectedCiphers.forEach((ch, index) => {
+                const slot = document.createElement('span');
+                const isCollected = ch !== '_';
+                slot.className = isCollected ? 'cipher-slot' : 'cipher-slot empty';
+                slot.textContent = isCollected ? ch : '?';
+                slot.setAttribute('aria-label', isCollected
+                    ? `Vị trí ${index + 1}: chữ ${ch}`
+                    : `Vị trí ${index + 1}: chưa thu thập`);
+                cipherDiv.appendChild(slot);
+            });
+        }
+
+        // =========================================================================
+        // 6. ISLAND GAMEPLAY ENGINE (SHUFFLED OPTIONS & RESTART ON WRONG)
+        // =========================================================================
+        function startIsland(islandId) {
+            gameState.currentIslandId = islandId;
+            gameState.currentQuestionIndex = 0;
+            gameState.collectedKeywords[islandId] = [];
+            showScreen('gameplay-screen');
+            loadIslandQuestion();
+        }
+
+        function loadIslandQuestion() {
+            const island = ISLANDS_DATA.find(i => i.id === gameState.currentIslandId);
+            const qData = island.questions[gameState.currentQuestionIndex];
+
+            // Render Header & Slots
+            document.getElementById('island-badge').innerText = island.name;
+            document.getElementById('island-title').innerText = island.subtitle;
+            document.getElementById('q-curr-num').innerText = gameState.currentQuestionIndex + 1;
+            document.getElementById('q-total-num').innerText = island.questions.length;
+
+            renderKeywordSlots(island.keyword.length, gameState.collectedKeywords[island.id] || []);
+
+            // Set Question Text
+            const qBox = document.getElementById('question-text-box');
+            qBox.innerHTML = qData.q;
+
+            // Prepare Options with Shuffling!
+            // We map options with their original correct flag
+            const mappedOpts = qData.opts.map((opt, idx) => ({
+                label: opt.l,
+                text: opt.t,
+                isCorrect: (idx === qData.ansIndex)
+            }));
+
+            const shuffledOpts = shuffleArray(mappedOpts);
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            shuffledOpts.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-amber-500/60 text-left transition flex items-center justify-between group';
+                btn.onclick = () => handleAnswerChoice(opt.isCorrect, opt.label);
+
+                btn.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <span class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 text-amber-400 font-pirate font-bold flex items-center justify-center text-sm group-hover:border-amber-500">
+                            [${opt.label}]
+                        </span>
+                        <span class="text-sm sm:text-base text-slate-200 group-hover:text-white">
+                            ${opt.text}
+                        </span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-slate-600 group-hover:text-amber-400 transition"></i>
+                `;
+                grid.appendChild(btn);
+            });
+
+            // Trigger KaTeX render
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ]
+                });
+            }
+        }
+
+        function renderKeywordSlots(totalLen, collectedArr) {
+            const container = document.getElementById('keyword-slots-container');
+            container.innerHTML = '';
+            for (let i = 0; i < totalLen; i++) {
+                const slot = document.createElement('div');
+                if (i < collectedArr.length) {
+                    slot.className = 'letter-slot';
+                    slot.innerText = collectedArr[i];
+                } else {
+                    slot.className = 'letter-slot empty';
+                    slot.innerText = '';
+                }
+                container.appendChild(slot);
+            }
+        }
+
+        function handleAnswerChoice(isCorrect, chosenLabel) {
+            const island = ISLANDS_DATA.find(i => i.id === gameState.currentIslandId);
+
+            if (isCorrect) {
+                playSound('correct');
+                // Collect letter
+                if (!gameState.collectedKeywords[island.id]) gameState.collectedKeywords[island.id] = [];
+                gameState.collectedKeywords[island.id].push(chosenLabel);
+
+                gameState.currentQuestionIndex++;
+
+                if (gameState.currentQuestionIndex >= island.questions.length) {
+                    // Completed Island!
+                    playSound('correct');
+                    // Store Cipher char
+                    gameState.collectedCiphers[island.cipherIndex] = island.cipherChar;
+
+                    if (gameState.unlockedIslandId <= island.id) {
+                        gameState.unlockedIslandId = island.id + 1;
+                    }
+
+                    setTimeout(() => {
+                        alert(`🎉 XUẤT SẮC! Bạn đã giải mã từ khóa [${island.keyword}] và nhận được mảnh mật mã '${island.cipherChar}'!`);
+                        showScreen('map-screen');
+                    }, 200);
+                } else {
+                    loadIslandQuestion();
+                }
+            } else {
+                playSound('wrong');
+                gameState.lives--;
+                updateLivesDisplay();
+
+                // Shake UI effect
+                document.getElementById('gameplay-screen').classList.add('shake');
+                setTimeout(() => document.getElementById('gameplay-screen').classList.remove('shake'), 400);
+
+                if (gameState.lives <= 0) {
+                    alert("☠️ TÀU ĐÃ CHÌM! Bạn đã hết mạng. Hãy thử sức lại!");
+                    resetWholeGame();
+                    return;
+                }
+
+                alert(`❌ Chưa chính xác! Tàu bị thủng, bạn mất 1 mạng và phải làm lại từ câu 1 của ${island.name}!`);
+                
+                // RESET ISLAND PROGRESS BACK TO QUESTION 1
+                gameState.currentQuestionIndex = 0;
+                gameState.collectedKeywords[island.id] = [];
+                loadIslandQuestion();
+            }
+        }
+
+        // =========================================================================
+        // 7. SIDE QUESTS LOGIC
+        // =========================================================================
+        function openSideQuest1() {
+            showScreen('sidequest1-screen');
+            renderWordSearch();
+        }
+
+        function renderWordSearch() {
+            const board = document.getElementById('word-search-board');
+            board.innerHTML = '';
+            WORD_SEARCH_GRID.forEach(row => {
+                row.forEach(char => {
+                    const cell = document.createElement('div');
+                    cell.className = 'w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center bg-slate-900 border border-slate-800 rounded hover:border-cyan-500 text-slate-300 cursor-pointer select-none';
+                    cell.innerText = char;
+                    cell.onclick = () => {
+                        cell.classList.toggle('bg-cyan-500');
+                        cell.classList.toggle('text-slate-950');
+                    };
+                    board.appendChild(cell);
+                });
+            });
+
+            const list = document.getElementById('word-search-list');
+            list.innerHTML = '';
+            WORD_SEARCH_LIST.forEach(w => {
+                const li = document.createElement('li');
+                li.innerText = w;
+                list.appendChild(li);
+            });
+        }
+
+        function completeSideQuest1() {
+            playSound('correct');
+            gameState.sideQuest1Done = true;
+            alert("👏 Giỏi lắm! Bạn đã tìm thấy đủ 10 từ khóa Toán học!");
+            showScreen('map-screen');
+        }
+
+        function openSideQuest2() {
+            showScreen('sidequest2-screen');
+            gameState.parrotRound = 0;
+            gameState.parrotDigits = [];
+            loadParrotRound();
+        }
+
+        function loadParrotRound() {
+            const rData = PARROT_ROUNDS[gameState.parrotRound];
+            document.getElementById('parrot-round-num').innerText = gameState.parrotRound + 1;
+
+            const container = document.getElementById('parrot-statements-container');
+            container.innerHTML = '';
+
+            rData.statements.forEach((st, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-purple-500 text-left transition flex items-center justify-between';
+                btn.onclick = () => handleParrotChoice(st.isLie, rData.lieDigit);
+
+                btn.innerHTML = `
+                    <span class="text-sm font-medium text-slate-200">${st.text}</span>
+                    <i class="fa-solid fa-ghost text-slate-600"></i>
+                `;
+                container.appendChild(btn);
+            });
+
+            if (window.renderMathInElement) {
+                renderMathInElement(container, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ]
+                });
+            }
+        }
+
+        function handleParrotChoice(isLie, digit) {
+            if (isLie) {
+                playSound('correct');
+                gameState.parrotDigits.push(digit);
+                gameState.parrotRound++;
+
+                if (gameState.parrotRound >= PARROT_ROUNDS.length) {
+                    gameState.sideQuest2Done = true;
+                    if (gameState.unlockedIslandId <= 8) gameState.unlockedIslandId = 9;
+                    alert(`🦜 Bắt quả tang thành công! Mã số nhận được từ Vẹt biển là: ${gameState.parrotDigits.join('')}`);
+                    showScreen('map-screen');
+                } else {
+                    loadParrotRound();
+                }
+            } else {
+                playSound('wrong');
+                gameState.lives--;
+                updateLivesDisplay();
+                alert("❌ Sai rồi! Câu này là sự thật. Vẹt biển cười nhạo bạn và bạn bị mất 1 mạng!");
+                if (gameState.lives <= 0) {
+                    resetWholeGame();
+                }
+            }
+        }
+
+        // =========================================================================
+        // 8. CHEST & TEACHER AUTHENTICATION
+        // =========================================================================
+        function openChestScreen() {
+            showScreen('chest-screen');
+        }
+
+        function unlockTreasureChest() {
+            const textKey = document.getElementById('input-text-key').value.trim().toUpperCase();
+            const numKey = document.getElementById('input-num-key').value.trim();
+
+            if (textKey === 'TOANHOC' && numKey === '231') {
+                playSound('correct');
+                const captainName = document.getElementById('captain-name').value || "Thuyền Trưởng Chân Lý";
+                document.getElementById('cert-captain-name').innerText = captainName;
+                document.getElementById('cert-lives').innerText = `${gameState.lives}/5`;
+                
+                let rank = "Huyền thoại biển cả";
+                if (gameState.lives < 3) rank = "Thủy thủ cừ khôi";
+                document.getElementById('cert-rank').innerText = rank;
+
+                showScreen('victory-screen');
+            } else {
+                playSound('wrong');
+                alert("🔒 Thông tin chưa chính xác! Hãy kiểm tra lại khóa chữ (TOANHOC) và mã số (231).");
+            }
+        }
+
+        function promptTeacherPassword() {
+            document.getElementById('teacher-auth-modal').classList.remove('hidden');
+        }
+
+        function closeTeacherAuth() {
+            document.getElementById('teacher-auth-modal').classList.add('hidden');
+        }
+
+        function verifyTeacherPassword() {
+            const input = document.getElementById('teacher-pwd-input').value;
+            if (input.trim() === 'SCKT-OWNER') {
+                playSound('correct');
+                closeTeacherAuth();
+                document.getElementById('teacher-panel').classList.remove('hidden');
+            } else {
+                playSound('wrong');
+                alert("Mật khẩu Giáo viên không đúng!");
+            }
+        }
+
+        function closeTeacherPanel() {
+            document.getElementById('teacher-panel').classList.add('hidden');
+        }
+
+        function unlockAllIslandsForTeacher() {
+            gameState.unlockedIslandId = 9;
+            gameState.sideQuest1Done = true;
+            gameState.sideQuest2Done = true;
+            gameState.parrotDigits = ['2','3','1'];
+            gameState.collectedCiphers = ['T','O','A','N','H','O','C'];
+            alert("Đã mở khóa cả 7 đảo và các nhiệm vụ cho giáo viên!");
+            closeTeacherPanel();
+            showScreen('map-screen');
+        }
+
+        function resetWholeGame() {
+            gameState.lives = 5;
+            gameState.unlockedIslandId = 1;
+            gameState.currentIslandId = 1;
+            gameState.currentQuestionIndex = 0;
+            gameState.collectedKeywords = {};
+            gameState.collectedCiphers = Array(7).fill('_');
+            gameState.sideQuest1Done = false;
+            gameState.sideQuest2Done = false;
+            gameState.parrotRound = 0;
+            gameState.parrotDigits = [];
+            updateLivesDisplay();
+            showScreen('start-screen');
+        }
+
+        window.onload = function() {
+            updateLivesDisplay();
+            showScreen('start-screen');
+        };
+    </script>
+</body>
+</html>

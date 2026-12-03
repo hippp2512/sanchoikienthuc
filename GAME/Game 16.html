@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phòng Thí Nghiệm Vật Lí Ảo – Chuyên đề 1</title>
+<style>
+:root{color-scheme:dark;--bg:#070b1f;--pn:#10173a;--c:#22d3ee;--v:#a78bfa;--o:#fb923c;--y:#fde047;--t:#e8ecff;--ok:#34d399;--no:#f87171;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--t);font:17px/1.5 "Segoe UI",system-ui,Roboto,sans-serif;background:radial-gradient(circle at 15% 0,#1e3a8a55,transparent 55%),radial-gradient(circle at 95% 100%,#7c3aed44,transparent 55%),var(--bg)}
+.wrap{max-width:720px;margin:auto;padding:14px}
+.hud{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700}
+.bar{flex:1;height:14px;border-radius:9px;background:#1b2350;overflow:hidden;box-shadow:inset 0 0 0 1px #334}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),var(--v),var(--o));box-shadow:0 0 14px var(--c);transition:width .5s}
+.card{background:var(--pn);border:1px solid #2b3a8c;border-radius:20px;padding:18px;box-shadow:0 0 28px #22d3ee22}
+h1,h2{margin:.2em 0;color:var(--c);text-shadow:0 0 14px #22d3ee88}
+.sub{color:var(--y);margin:0 0 10px}
+.big{font-size:56px;filter:drop-shadow(0 0 12px var(--c))}
+.btn{display:block;width:100%;min-height:56px;margin:8px 0;padding:10px 14px;font:inherit;font-weight:700;color:var(--t);background:#18225a;border:2px solid var(--c);border-radius:16px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.btn:hover{box-shadow:0 0 16px var(--c)}
+.btn:active{transform:scale(.96)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.btn:disabled{cursor:default}
+.go{background:linear-gradient(90deg,#0891b2,#7c3aed);border-color:var(--y)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile small{display:block;color:var(--y);font-weight:600}
+.good{border-color:var(--ok);background:#064e3b;box-shadow:0 0 16px var(--ok);color:var(--t)}
+.sel{border-color:var(--y);box-shadow:0 0 16px var(--y)}
+.badc{border-color:var(--no);background:#4c1d1d}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.info{min-height:28px;margin-top:8px;color:var(--y)}
+canvas{display:block;width:100%;max-width:360px;margin:6px auto;border-radius:14px;background:#050818;border:1px solid #2b3a8c}
+.chip{text-align:center;background:#18225a;border-radius:12px;padding:6px;margin:6px 0}
+label{display:block;margin:8px 0;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--c);height:32px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:480px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const $=s=>document.querySelector(s),A=$('#app'),$$=s=>document.querySelectorAll(s);
+let AC,raf,lv=0,core=0;
+function snd(f,d=.15,t='sine'){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+const ok=()=>{snd(660);setTimeout(()=>snd(880),110)},bad=()=>snd(160,.25,'sawtooth');
+const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function show(h){cancelAnimationFrame(raf);A.innerHTML=h;scrollTo(0,0)}
+const hud=()=>`<div class="hud"><span>Trạm ${lv+1}/3</span><div class="bar"><i style="width:${core}%"></i></div><span>⚡${Math.round(core)}%</span></div>`;
+function add(x){core=Math.min(100,core+x);$('.bar i').style.width=core+'%';$('.hud span:last-child').textContent='⚡'+Math.round(core)+'%'}
+function next(f,txt){$('.card').insertAdjacentHTML('beforeend',`<button class="btn go" onclick="${f}()">${txt||'Trạm tiếp theo ➜'}</button>`)}
+function wrong(b){bad();b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400)}
+
+function intro(){core=0;lv=0;show(`<div class="card"><div class="big">⚛️</div><h1>Phòng Thí Nghiệm Vật Lí Ảo</h1><p class="sub">Chuyên đề 1 · Vật lí trong một số ngành nghề</p><p>Lõi năng lượng của Lab Omega vừa tắt! Vượt qua <b>3 trạm thí nghiệm</b> để nạp lại 100% năng lượng.</p><button class="btn go" onclick="L1()">🚀 Bắt đầu</button></div>`)}
+
+const TL=[['🔭','Galileo Galilei','Đầu thế kỉ XVII','Khai sinh phương pháp thực nghiệm: quan sát, đo đạc, kiểm chứng.'],['🍎','Isaac Newton','1687','Các định luật chuyển động và định luật vạn vật hấp dẫn.'],['🧲','James Maxwell','Thập niên 1860','Thống nhất điện và từ thành lí thuyết điện từ.'],['🚀','Albert Einstein','1905','Thuyết tương đối hẹp, mở đầu vật lí hiện đại.'],['💻','Transistor','1947','Linh kiện bán dẫn: nền tảng của máy tính và điện thoại.']];
+function L1(){lv=0;let n=0;show(hud()+`<div class="card"><h2>Trạm 1 · Dòng thời gian</h2><p>Chạm các mốc theo thứ tự <b>từ sớm đến muộn</b>.</p><div class="grid">`+sh([0,1,2,3,4]).map(i=>`<button class="btn tile" data-i="${i}">${TL[i][0]}<br>${TL[i][1]}</button>`).join('')+`</div><div class="info" id="in">Mốc nào xuất hiện đầu tiên?</div></div>`);
+$$('.tile').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i!=n)return wrong(b);ok();b.classList.add('good');b.disabled=true;b.innerHTML=`${TL[i][0]}<br>${TL[i][1]}<small>${TL[i][2]}</small>`;$('#in').textContent=TL[i][3];add(6.6);if(++n==5)next('L2')})}
+
+function mcq(el,q,o,a,ex,cb){el.innerHTML=`<p><b>${q}</b></p>`+o.map((t,i)=>`<button class="btn opt" data-i="${i}">${t}</button>`).join('')+'<div class="info"></div>';
+el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(+b.dataset.i!=a){bad();b.classList.add('shake','badc');b.disabled=true;return}ok();b.classList.add('good');el.querySelectorAll('.opt').forEach(x=>x.disabled=true);el.querySelector('.info').textContent=ex;add(16.5);cb()})}
+
+function L2(){lv=1;let Lm=1,m=2,th=.26,w=0,last=0;
+show(hud()+`<div class="card"><h2>Trạm 2 · Con lắc của Galileo</h2><p>Kéo thanh trượt để thử nghiệm, rồi trả lời.</p><canvas id="cv" width="360" height="290"></canvas><div class="chip" id="ro"></div><label>Chiều dài ℓ<input id="sl" type="range" min=".25" max="2" step=".05" value="1"></label><label>Khối lượng m<input id="sm" type="range" min=".5" max="5" step=".5" value="2"></label><div id="q1"></div><div id="q2"></div></div>`);
+const c=$('#cv').getContext('2d');
+const rs=()=>{th=.26;w=0;Lm=+$('#sl').value;m=+$('#sm').value;$('#ro').innerHTML=`ℓ = ${Lm.toFixed(2)} m · m = ${m} kg<br>T = 2π√(ℓ/g) ≈ <b>${(2*Math.PI*Math.sqrt(Lm/9.8)).toFixed(2)} s</b>`};
+$('#sl').oninput=$('#sm').oninput=rs;rs();
+const arrow=(x,y,dx,dy,col,lab)=>{const l=Math.hypot(dx,dy);if(l<3)return;c.strokeStyle=c.fillStyle=col;c.lineWidth=3;c.beginPath();c.moveTo(x,y);c.lineTo(x+dx,y+dy);c.stroke();const a=Math.atan2(dy,dx);c.beginPath();c.moveTo(x+dx,y+dy);c.lineTo(x+dx-9*Math.cos(a-.4),y+dy-9*Math.sin(a-.4));c.lineTo(x+dx-9*Math.cos(a+.4),y+dy-9*Math.sin(a+.4));c.fill();c.font='bold 14px sans-serif';c.fillText(lab,x+dx+6,y+dy+4)};
+function f(t){const dt=Math.min((t-last)/1000||0,.05);last=t;for(let k=0;k<10;k++){w+=-(9.8/Lm)*Math.sin(th)*dt/10;th+=w*dt/10}
+c.clearRect(0,0,360,290);const px=180,py=24,s=110,bx=px+Lm*s*Math.sin(th),by=py+Lm*s*Math.cos(th),r=8+m*3;
+c.strokeStyle='#8ea0ff';c.lineWidth=2;c.beginPath();c.moveTo(px,py);c.lineTo(bx,by);c.stroke();c.fillStyle='#a78bfa';c.beginPath();c.arc(px,py,5,0,7);c.fill();
+const g=c.createRadialGradient(bx-3,by-3,2,bx,by,r);g.addColorStop(0,'#fde047');g.addColorStop(1,'#fb923c');c.shadowColor='#fb923c';c.shadowBlur=14;c.fillStyle=g;c.beginPath();c.arc(bx,by,r,0,7);c.fill();c.shadowBlur=0;
+const k=1.6,P=m*9.8*k,T=m*(9.8*Math.cos(th)+Lm*w*w)*k;
+arrow(bx,by,0,P,'#fb923c','P');arrow(bx,by,(px-bx)/(Lm*s)*T,(py-by)/(Lm*s)*T,'#22d3ee','T');
+raf=requestAnimationFrame(f)}
+raf=requestAnimationFrame(f);
+mcq($('#q1'),'Giữ nguyên ℓ, tăng khối lượng vật nặng: chu kì dao động nhỏ sẽ…',['Tăng','Giảm','Không đổi'],2,'Công thức T = 2π√(ℓ/g) không chứa m, nên nặng hay nhẹ con lắc vẫn dao động cùng nhịp.',()=>setTimeout(()=>mcq($('#q2'),'Muốn chu kì tăng gấp đôi, cần tăng chiều dài ℓ lên…',['2 lần','4 lần','8 lần'],1,'T tỉ lệ với √ℓ nên T gấp 2 thì ℓ phải gấp 4.',()=>next('L3')),700))}
+
+const CR=[['🩻','Kĩ thuật viên chẩn đoán hình ảnh','Tia X và sóng siêu âm'],['☀️','Kĩ sư năng lượng tái tạo','Pin quang điện: ánh sáng → điện'],['🌦️','Nhà khí tượng học','Nhiệt độ, áp suất khí quyển'],['💡','Kĩ sư điện tử','Mạch điện, linh kiện bán dẫn'],['🏗️','Kĩ sư xây dựng','Lực, cân bằng lực, độ bền vật liệu']];
+function L3(){lv=2;let s=null,d=0;const mk=(k,l)=>sh(l).map(i=>`<button class="btn tile" data-i="${i}" data-k="${k}">${k?CR[i][0]+' '+CR[i][1]:CR[i][2]}</button>`).join('');
+show(hud()+`<div class="card"><h2>Trạm 3 · Vật lí trong nghề nghiệp</h2><p>Chạm một nghề, rồi chạm kiến thức vật lí mà nghề đó dùng.</p><div class="two"><div>${mk(1,[0,1,2,3,4])}</div><div>${mk(0,[0,1,2,3,4])}</div></div></div>`);
+$$('.tile').forEach(b=>b.onclick=()=>{if(b.dataset.k=='1'){$$('.tile').forEach(x=>x.classList.remove('sel'));s=b;b.classList.add('sel');return}
+if(!s)return wrong(b);if(s.dataset.i!=b.dataset.i)return wrong(b);ok();[s,b].forEach(x=>{x.classList.remove('sel');x.classList.add('good');x.disabled=true});s=null;add(6.6);if(++d==5)next('fin','🏁 Nạp năng lượng')})}
+
+function fin(){core=100;show(hud()+`<div class="card"><div class="big">🌟</div><h1>Lõi năng lượng đã sáng 100%!</h1><p>Bạn đã khám phá:</p><p>🔭 Vật lí phát triển nhờ thực nghiệm và mô hình<br>🎯 Con lắc: chu kì phụ thuộc ℓ, không phụ thuộc m<br>🧑‍🔬 Vật lí có mặt trong y tế, năng lượng, khí tượng, điện tử, xây dựng</p><button class="btn go" onclick="intro()">🔁 Chơi lại</button></div>`);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.25),i*140))}
+intro();
+</script>
+</body>
+</html>

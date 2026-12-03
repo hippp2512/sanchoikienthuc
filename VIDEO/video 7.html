@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trái Đất quay quanh Mặt Trời – video 3D 45 giây</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#07030f;--sun:#ffb23e;--earth:#3fb6ff;--vec:#7df9ff;--ink:#f4efff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',system-ui,'Segoe UI',sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;max-height:100vh;overflow:hidden;background:#0a0418;container-type:inline-size}
+canvas{display:block;width:100%;height:100%}
+.tag{position:absolute;transform:translate(-50%,-140%);font-size:1.5cqw;font-weight:600;padding:.25cqw .9cqw;border-radius:99px;background:rgba(10,4,24,.6);border:1px solid currentColor;white-space:nowrap;opacity:0;transition:opacity .5s;pointer-events:none}
+#title{position:absolute;left:3cqw;top:3cqw;font-weight:700;font-size:3.2cqw;line-height:1.2;transition:opacity 1s;text-shadow:0 0 2cqw #000}
+#title small{display:block;font-weight:400;font-size:1.6cqw;opacity:.8;margin-top:.5cqw}
+#chip{position:absolute;right:3cqw;top:3cqw;font-size:1.6cqw;font-weight:600;padding:.6cqw 1.4cqw;border-radius:99px;background:rgba(10,4,24,.65);border:1px solid var(--vec);color:var(--vec);opacity:0;transition:opacity .5s}
+#sub{position:absolute;left:50%;bottom:6cqw;transform:translateX(-50%);width:84%;text-align:center;font-size:2.15cqw;line-height:1.45;font-weight:600;padding:.7cqw 1.6cqw;border-radius:1cqw;background:rgba(7,3,15,.72);opacity:0;transition:opacity .35s}
+#bar{position:absolute;left:0;bottom:0;height:.6cqw;width:0;background:linear-gradient(90deg,var(--sun),var(--earth))}
+#ctl{position:absolute;right:2cqw;bottom:1.6cqw;display:flex;gap:1cqw}
+button{font:inherit;color:var(--ink);background:rgba(10,4,24,.7);border:1px solid rgba(244,239,255,.4);border-radius:99px;padding:.4cqw 1.4cqw;font-size:1.4cqw;cursor:pointer}
+button:focus-visible{outline:2px solid var(--vec);outline-offset:2px}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6cqw;background:rgba(7,3,15,.55);text-align:center}
+#start h1{margin:0;font-size:4cqw}
+#start p{margin:0;font-size:1.8cqw;opacity:.85}
+#start button{font-size:2.2cqw;padding:1cqw 3cqw;background:var(--sun);color:#1a0b00;border:0;font-weight:700}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="title">Trái Đất trong Hệ Mặt Trời<small>Chuyển động tự quay và chuyển động quanh Mặt Trời · Vật lí 10</small></div>
+  <div class="tag" id="tSun" style="color:#ffb23e">Mặt Trời</div>
+  <div class="tag" id="tEarth" style="color:#3fb6ff">Trái Đất</div>
+  <div class="tag" id="tVec" style="color:#7df9ff">Véc-tơ vận tốc v</div>
+  <div id="chip"></div>
+  <div id="sub"></div>
+  <div id="bar"></div>
+  <div id="ctl"><button id="mute" aria-label="Bật hoặc tắt nhạc">Tắt nhạc</button></div>
+  <div id="start">
+    <h1>Trái Đất quay quanh Mặt Trời</h1>
+    <p>Video 3D · 45 giây · có phụ đề tiếng Việt và nhạc nền</p>
+    <button id="play">Phát video</button>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const DUR=45, A=10, E=0.25, B=A*Math.sqrt(1-E*E), T=24;
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.insertBefore(renderer.domElement,stage.firstChild);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0a0418);
+const cam=new THREE.PerspectiveCamera(42,16/9,0.1,400);
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+// Sao
+const sp=new Float32Array(1800*3);
+for(let i=0;i<1800;i++){const r=90+Math.random()*60,th=Math.random()*6.283,ph=Math.acos(2*Math.random()-1);
+ sp[i*3]=r*Math.sin(ph)*Math.cos(th);sp[i*3+1]=r*Math.cos(ph);sp[i*3+2]=r*Math.sin(ph)*Math.sin(th)}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+const stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xe8dcff,size:0.5,transparent:true,opacity:.8}));
+scene.add(stars);
+
+// Mặt Trời
+const sun=new THREE.Mesh(new THREE.SphereGeometry(1.6,48,48),new THREE.MeshBasicMaterial({color:0xffa62b}));
+scene.add(sun);
+const gc=document.createElement('canvas');gc.width=gc.height=256;
+const gx=gc.getContext('2d'),gr=gx.createRadialGradient(128,128,10,128,128,128);
+gr.addColorStop(0,'rgba(255,200,90,1)');gr.addColorStop(.35,'rgba(255,140,40,.45)');gr.addColorStop(1,'rgba(255,100,20,0)');
+gx.fillStyle=gr;gx.fillRect(0,0,256,256);
+const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),blending:THREE.AdditiveBlending,depthWrite:false}));
+glow.scale.set(9,9,1);scene.add(glow);
+scene.add(new THREE.PointLight(0xffd9a0,2.2,0,0));
+scene.add(new THREE.AmbientLight(0x6a5aa8,0.45));
+
+// Trái Đất
+const tc=document.createElement('canvas');tc.width=1024;tc.height=512;
+const tx=tc.getContext('2d');
+let g2=tx.createLinearGradient(0,0,0,512);g2.addColorStop(0,'#1e7fd8');g2.addColorStop(.5,'#2a9cf0');g2.addColorStop(1,'#1e7fd8');
+tx.fillStyle=g2;tx.fillRect(0,0,1024,512);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+for(let i=0;i<46;i++){const x=rnd()*1024,y=90+rnd()*330,r=18+rnd()*55;
+ for(let k=0;k<7;k++){tx.fillStyle=k%3?'#1fae6e':'#2fc58a';tx.beginPath();
+  tx.ellipse(x+(rnd()-.5)*r*1.6,y+(rnd()-.5)*r*.9,r*(.4+rnd()*.6),r*(.3+rnd()*.5),rnd()*3,0,6.283);tx.fill()}}
+tx.fillStyle='#f2f8ff';tx.fillRect(0,0,1024,26);tx.fillRect(0,486,1024,26);
+const tilt=new THREE.Group();tilt.rotation.z=THREE.MathUtils.degToRad(23.4);
+const earth=new THREE.Mesh(new THREE.SphereGeometry(0.55,48,48),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(tc),roughness:.8}));
+tilt.add(earth);
+const axis=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,1.9,8),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7}));
+tilt.add(axis);
+const earthG=new THREE.Group();earthG.add(tilt);scene.add(earthG);
+
+// Hành tinh khác + quỹ đạo tròn mờ
+const others=[[3.2,0x9a9aa6,.16,4.15],[5.4,0xe8b27a,.3,1.63],[16,0xd86a45,.24,.53]].map(([r,c,s,w])=>{
+ const m=new THREE.Mesh(new THREE.SphereGeometry(s,24,24),new THREE.MeshStandardMaterial({color:c}));scene.add(m);
+ const pts=[];for(let i=0;i<=128;i++){const a=i/128*6.283;pts.push(new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r))}
+ scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x8f7bd8,transparent:true,opacity:.18})));
+ return{m,r,w}});
+
+// Quỹ đạo elip nét đứt
+const N=240,op=[];
+for(let i=0;i<=N;i++){const e=i/N*6.283;op.push(new THREE.Vector3(A*(Math.cos(e)-E),0,-B*Math.sin(e)))}
+const og=new THREE.BufferGeometry().setFromPoints(op);
+const orbit=new THREE.Line(og,new THREE.LineDashedMaterial({color:0x9fe7ff,dashSize:.35,gapSize:.25}));
+orbit.computeLineDistances();og.setDrawRange(0,0);scene.add(orbit);
+
+// Véc-tơ vận tốc (trụ + nón để nét rõ)
+const arrow=new THREE.Group(),amat=new THREE.MeshBasicMaterial({color:0x7df9ff,transparent:true});
+const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1,12),amat);
+const head=new THREE.Mesh(new THREE.ConeGeometry(.2,.45,16),amat);
+arrow.add(shaft,head);scene.add(arrow);arrow.visible=false;
+
+// Camera
+const lerp=(a,b,t)=>a+(b-a)*t, sm=x=>x*x*(3-2*x);
+function interp(t,k){for(let i=0;i<k.length-1;i++){if(t<=k[i+1][0]){const u=(t-k[i][0])/(k[i+1][0]-k[i][0]);return lerp(k[i][1],k[i+1][1],Math.max(0,u))}}return k[k.length-1][1]}
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+function kepler(t){let M=6.283*t/T,e=M;for(let i=0;i<7;i++)e=M+E*Math.sin(e);
+ const x=A*(Math.cos(e)-E),z=-B*Math.sin(e),r=A*(1-E*Math.cos(e));
+ const tg=V(-A*Math.sin(e),0,-B*Math.cos(e)).normalize();
+ return{p:V(x,0,z),r,tg,v:Math.sqrt(2/r-1/A)}}
+
+const subs=[[0,6,'Hệ Mặt Trời nhìn từ trên cao: Mặt Trời ở trung tâm, các hành tinh chuyển động xung quanh nó.'],
+[6,11,'Trái Đất là hành tinh thứ ba tính từ Mặt Trời.'],
+[11,17,'Trái Đất tự quay quanh trục nghiêng khoảng 23,4°. Một vòng mất khoảng 24 giờ, tạo ra ngày và đêm.'],
+[17,23,'Đồng thời, Trái Đất chuyển động quanh Mặt Trời theo quỹ đạo hình elip, một vòng mất khoảng 365,25 ngày.'],
+[23,30,'Đường nét đứt là quỹ đạo. Mặt Trời nằm ở một tiêu điểm của elip, không phải ở tâm.'],
+[30,37,'Véc-tơ vận tốc luôn tiếp tuyến với quỹ đạo. Gần Mặt Trời, véc-tơ dài hơn: Trái Đất chuyển động nhanh hơn.'],
+[37,41,'Xa Mặt Trời hơn, véc-tơ ngắn lại: Trái Đất chuyển động chậm hơn.'],
+[41,45,'Đây là nội dung của các định luật Kepler. Hình vẽ không theo tỉ lệ và quỹ đạo được phóng đại độ dẹt.']];
+
+const $=id=>document.getElementById(id);
+const tSun=$('tSun'),tEarth=$('tEarth'),tVec=$('tVec'),chip=$('chip'),sub=$('sub'),bar=$('bar'),title=$('title');
+const proj=(el,p,show)=>{const q=p.clone().project(cam);el.style.left=(q.x*.5+.5)*100+'%';el.style.top=(-q.y*.5+.5)*100+'%';el.style.opacity=show?1:0};
+
+function frame(t){
+ const k=kepler(t);earthG.position.copy(k.p);earth.rotation.y=t*3.2;
+ sun.rotation.y=t*.2;stars.rotation.y=t*.004;
+ others.forEach(o=>{const a=6.283*t/T*o.w;o.m.position.set(Math.cos(a)*o.r,0,-Math.sin(a)*o.r)});
+ // quỹ đạo hiện dần 17→23
+ og.setDrawRange(0,Math.floor(interp(t,[[17,0],[23,1],[45,1]])*(N+1)));
+ // véc-tơ
+ const av=interp(t,[[28,0],[30,1],[45,1]]);arrow.visible=av>0.01;amat.opacity=av;
+ const L=k.v*6;
+ shaft.scale.y=L-.45;shaft.position.y=(L-.45)/2;head.position.y=L-.225;
+ arrow.position.copy(k.p);arrow.quaternion.setFromUnitVectors(V(0,1,0),k.tg);
+ // camera
+ let c=interp(t,[[0,0],[6,0],[11,1],[17,1],[22,0],[45,0]]);c=sm(Math.min(1,Math.max(0,c)));
+ const h=interp(t,[[0,40],[6,36],[22,36],[24,27],[38,27],[45,44]]);
+ const sh=interp(t,[[0,0],[20,0],[24,1],[45,1]]);
+ const wt=V(-2.5*sh,0,0),wp=V(-2.5*sh,h,h*.3);
+ const sd=k.p.clone().negate().normalize();
+ const cp=k.p.clone().add(sd.multiplyScalar(2.7)).add(V(0,1.3,0));
+ cam.position.lerpVectors(wp,cp,c);
+ cam.up.lerpVectors(V(0,0,-1),V(0,1,0),c).normalize();
+ cam.lookAt(V().lerpVectors(wt,k.p,c));
+ cam.updateMatrixWorld();
+ // nhãn
+ proj(tSun,V(0,1.7,0),t<11||t>22);
+ proj(tEarth,k.p.clone().add(V(0,.6,0)),(t>6&&t<17)||t>17.5);
+ proj(tVec,k.p.clone().add(k.tg.clone().multiplyScalar(L+.3)),t>31);
+ const near=k.r<A;
+ chip.textContent=near?'Gần Mặt Trời hơn · v lớn hơn':'Xa Mặt Trời hơn · v nhỏ hơn';
+ chip.style.opacity=(t>31&&t<45)?1:0;
+ title.style.opacity=t<5?1:0;
+ const s=subs.find(x=>t>=x[0]&&t<x[1]);
+ if(s){if(sub.textContent!==s[2])sub.textContent=s[2];sub.style.opacity=1}else sub.style.opacity=0;
+ bar.style.width=(t/DUR*100)+'%';
+ renderer.render(scene,cam);
+}
+
+// Nhạc nền điện tử (WebAudio)
+let ac,master,muted=false;
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function music(){
+ ac=new (window.AudioContext||window.webkitAudioContext)();
+ master=ac.createGain();master.gain.value=muted?0:.5;master.connect(ac.destination);
+ const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;lp.connect(master);
+ const dl=ac.createDelay();dl.delayTime.value=.375;const fb=ac.createGain();fb.gain.value=.4;dl.connect(fb);fb.connect(dl);dl.connect(lp);
+ const t0=ac.currentTime+.1;
+ master.gain.setValueAtTime(0,t0);master.gain.linearRampToValueAtTime(muted?0:.5,t0+3);
+ master.gain.setValueAtTime(muted?0:.5,t0+DUR-3);master.gain.linearRampToValueAtTime(0,t0+DUR);
+ const ch=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],cl=5.625;
+ function note(type,f,st,d,vol,dest){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(vol,st+Math.min(.6,d*.3));g.gain.exponentialRampToValueAtTime(.0001,st+d);
+  o.connect(g);g.connect(dest);o.start(st);o.stop(st+d+.05)}
+ for(let i=0;i<8;i++){const c=ch[i%4],st=t0+i*cl;
+  c.forEach(n=>{note('sawtooth',mtof(n),st,cl+.8,.05,lp);note('sawtooth',mtof(n)*1.004,st,cl+.8,.04,lp)});
+  note('sine',mtof(c[0]-24),st,cl,.22,lp);
+  for(let j=0;j<12;j++){const n=c[j%3]+(j%6>=3?12:0)+12;const s2=st+j*.46875;
+   if(s2<t0+DUR-1){note('triangle',mtof(n),s2,.4,.07,lp);note('triangle',mtof(n),s2,.4,.05,dl)}}}
+ return t0}
+
+// Điều khiển
+let playing=false,t0ms=0,tNow=0;
+function loop(){if(!playing)return;tNow=Math.min(DUR,(performance.now()-t0ms)/1000);frame(tNow);
+ if(tNow>=DUR){playing=false;$('play').textContent='Phát lại';$('start').style.display='flex';return}
+ requestAnimationFrame(loop)}
+$('play').onclick=()=>{
+ if(ac){try{ac.close()}catch(e){}}
+ try{music()}catch(e){}
+ $('start').style.display='none';playing=true;t0ms=performance.now();loop()};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Bật nhạc':'Tắt nhạc';
+ if(ac&&master){master.gain.cancelScheduledValues(ac.currentTime);master.gain.value=muted?0:.5}};
+frame(0);
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){$('start').querySelector('p').textContent+=' (đã bật giảm chuyển động của hệ thống, video vẫn chạy bình thường)'}
+})();
+</script>
+</body>
+</html>

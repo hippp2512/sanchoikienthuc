@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chiến Dịch Xanh: Hóa Học & Môi Trường 10 (GDPT 2018)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Be Vietnam Pro & Lexend (Sans-serif chuẩn sư phạm, dễ đọc) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Lexend:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                        heading: ['"Lexend"', '"Be Vietnam Pro"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: linear-gradient(135deg, #ecfdf5 0%, #e0f2fe 50%, #fefce8 100%);
+            min-height: 100vh;
+            color: #0f172a;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Lexend', 'Be Vietnam Pro', sans-serif;
+        }
+
+        .eco-glass {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 12px 32px -6px rgba(16, 185, 129, 0.14), 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        .eco-btn-primary {
+            background: linear-gradient(135deg, #10b981 0%, #0d9488 55%, #0284c7 100%);
+            box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.45);
+            transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .eco-btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.02);
+            filter: brightness(1.06);
+        }
+        .eco-btn-primary:active:not(:disabled) {
+            transform: translateY(2px) scale(0.98);
+        }
+
+        /* Radar Sweep Animation for Phase 1 */
+        @keyframes radarSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .radar-sweep {
+            transform-origin: 100px 100px;
+            animation: radarSpin 4s linear infinite;
+        }
+
+        /* Conveyor Belt Animation for Phase 3 */
+        @keyframes beltSlide {
+            0% { background-position: 0 0; }
+            100% { background-position: 48px 0; }
+        }
+        .conveyor-track {
+            background-image: repeating-linear-gradient(
+                90deg,
+                #cbd5e1 0px,
+                #cbd5e1 16px,
+                #94a3b8 16px,
+                #94a3b8 32px
+            );
+            animation: beltSlide 1.2s linear infinite;
+        }
+
+        /* Water Tank Wave Animation for Phase 2 */
+        @keyframes waterWave {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(-14px); }
+        }
+        .water-wave-anim {
+            animation: waterWave 3s ease-in-out infinite;
+        }
+
+        /* Matching Item Styles */
+        .match-node {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .match-node.selected {
+            border-color: #0284c7;
+            background-color: #e0f2fe;
+            transform: scale(1.02);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.25);
+        }
+        .match-node.matched {
+            border-color: #10b981;
+            background-color: #d1fae5;
+            opacity: 0.78;
+            pointer-events: none;
+        }
+
+        /* Pop & Shake Animations */
+        @keyframes popIn {
+            0% { transform: scale(0.93); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes shakeHit {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+        .animate-shake {
+            animation: shakeHit 0.4s ease-in-out;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 99px;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen">
+
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header class="eco-glass sticky top-0 z-40 px-3 sm:px-6 py-2.5 border-b border-emerald-200/80">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="app.goHome()">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 via-teal-500 to-sky-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/30 shrink-0">
+                    <i class="fa-solid fa-earth-asia text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-heading font-black text-base sm:text-xl tracking-tight bg-gradient-to-r from-emerald-700 via-teal-600 to-sky-700 bg-clip-text text-transparent">
+                            CHIẾN DỊCH XANH: HÓA HỌC & MÔI TRƯỜNG 10
+                        </h1>
+                        <span class="hidden lg:inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold border border-emerald-300">
+                            Chuyên đề 2 • GDPT 2018
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-500 font-medium hidden sm:block">
+                        4 Pha Giải Cứu Hệ Sinh Thái • Ôn Tập Chuyên Đề Hóa Học 10
+                    </p>
+                </div>
+            </div>
+
+            <!-- Controls & Teacher Tools -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+                <!-- Planet Restoration Meter (visible during gameplay) -->
+                <div id="headerEcoMeter" class="hidden sm:flex items-center gap-2 bg-emerald-50 border border-emerald-300 px-3 py-1.5 rounded-xl">
+                    <i class="fa-solid fa-seedling text-emerald-600"></i>
+                    <span class="text-xs font-bold text-emerald-900">Phục hồi Hành tinh:</span>
+                    <span id="headerEcoPct" class="font-heading font-black text-sm text-emerald-700">20%</span>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button onclick="soundFX.toggle()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer" title="Bật/Tắt Âm thanh">
+                    <i id="soundIcon" class="fa-solid fa-volume-high text-amber-600"></i>
+                    <span id="soundLabel" class="hidden md:inline">Âm thanh</span>
+                </button>
+
+                <!-- Teacher Question Manager -->
+                <button onclick="app.openBankModal()" class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer" title="Quản lý Ngân hàng Câu hỏi">
+                    <i class="fa-solid fa-database text-sky-600"></i>
+                    <span class="hidden sm:inline">Ngân hàng câu hỏi</span>
+                </button>
+
+                <!-- Home / Reset -->
+                <button onclick="app.goHome()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer" title="Về màn hình chính">
+                    <i class="fa-solid fa-house text-emerald-600"></i>
+                    <span class="hidden lg:inline">Trang chủ</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN APPLICATION VIEWPORT ==================== -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 flex flex-col justify-center">
+
+        <!-- ================================================================
+             MÀN HÌNH KHỞI ĐỘNG (START SCREEN)
+        ================================================================ -->
+        <section id="screen-start" class="w-full animate-pop">
+            <div class="eco-glass rounded-3xl p-5 sm:p-8 lg:p-10 space-y-6 relative overflow-hidden">
+                
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    
+                    <!-- Left Column (7/12): Title, Mission Briefing & Setup -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-extrabold uppercase tracking-wider">
+                            <i class="fa-solid fa-leaf text-emerald-600"></i> Chuyên Đề Hóa Học 10 • Hóa Học & Môi Trường
+                        </div>
+
+                        <div>
+                            <h1 class="font-heading text-3xl sm:text-5xl font-black text-slate-900 leading-tight">
+                                BỆT ĐỘI GIẢI CỨU <br>
+                                <span class="bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 bg-clip-text text-transparent">
+                                    HÀNH TINH XANH
+                                </span>
+                            </h1>
+                            <p class="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
+                                Tham gia <strong>4 Pha Nhiệm Vụ Thực Tế</strong> với 4 cơ chế chơi hoàn toàn khác biệt để thanh lọc khí quyển, xử lý nguồn nước thải, phân loại rác Hóa học xanh và ứng cứu sự cố môi trường!
+                            </p>
+                        </div>
+
+                        <!-- 4 Phase Cards Preview -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <div onclick="app.startSinglePhase(1)" class="p-3 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 cursor-pointer transition text-center group">
+                                <div class="w-9 h-9 mx-auto rounded-xl bg-sky-600 text-white flex items-center justify-center mb-1.5 group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-satellite-dish"></i>
+                                </div>
+                                <div class="font-heading font-extrabold text-xs text-sky-950">PHA 1: RADAR</div>
+                                <div class="text-[11px] text-sky-700 font-medium">Khí quyển & AQI</div>
+                            </div>
+
+                            <div onclick="app.startSinglePhase(2)" class="p-3 rounded-2xl bg-teal-50 hover:bg-teal-100 border-2 border-teal-200 cursor-pointer transition text-center group">
+                                <div class="w-9 h-9 mx-auto rounded-xl bg-teal-600 text-white flex items-center justify-center mb-1.5 group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-droplet"></i>
+                                </div>
+                                <div class="font-heading font-extrabold text-xs text-teal-950">PHA 2: BỂ LỌC</div>
+                                <div class="text-[11px] text-teal-700 font-medium">Xử lý Nước thải</div>
+                            </div>
+
+                            <div onclick="app.startSinglePhase(3)" class="p-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 cursor-pointer transition text-center group">
+                                <div class="w-9 h-9 mx-auto rounded-xl bg-amber-500 text-white flex items-center justify-center mb-1.5 group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-recycle"></i>
+                                </div>
+                                <div class="font-heading font-extrabold text-xs text-amber-950">PHA 3: BĂNG CHUYỀN</div>
+                                <div class="text-[11px] text-amber-800 font-medium">Đất & Hóa học xanh</div>
+                            </div>
+
+                            <div onclick="app.startSinglePhase(4)" class="p-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 cursor-pointer transition text-center group">
+                                <div class="w-9 h-9 mx-auto rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-1.5 group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-flask-vial"></i>
+                                </div>
+                                <div class="font-heading font-extrabold text-xs text-emerald-950">PHA 4: PHÒNG LAB</div>
+                                <div class="text-[11px] text-emerald-700 font-medium">Sự cố & Công thức</div>
+                            </div>
+                        </div>
+
+                        <!-- Player Setup Form -->
+                        <div class="bg-white/95 p-4 sm:p-5 rounded-2xl border-2 border-emerald-200 shadow-sm space-y-3.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="playerNameInput" class="block text-xs font-extrabold text-slate-700 uppercase mb-1">
+                                        <i class="fa-solid fa-user-shield text-emerald-600 mr-1"></i> Tên Chiến binh / Đội chơi:
+                                    </label>
+                                    <input type="text" id="playerNameInput" value="Biệt Đội Xanh 10A1" maxlength="26" placeholder="Nhập tên của bạn..."
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800 text-sm">
+                                </div>
+
+                                <div>
+                                    <label for="campaignModeSelect" class="block text-xs font-extrabold text-slate-700 uppercase mb-1">
+                                        <i class="fa-solid fa-route text-sky-600 mr-1"></i> Chế độ nhiệm vụ:
+                                    </label>
+                                    <select id="campaignModeSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800 text-sm">
+                                        <option value="FULL" selected>Chiến dịch trọn bộ 4 Pha liên tục</option>
+                                        <option value="1">Chỉ Pha 1: Radar Khí quyển (Trắc nghiệm)</option>
+                                        <option value="2">Chỉ Pha 2: Trạm Nước thải (Ghép nối & Đúng/Sai)</option>
+                                        <option value="3">Chỉ Pha 3: Băng chuyền Phân loại Nhanh</option>
+                                        <option value="4">Chỉ Pha 4: Phòng Lab Xử lí Sự cố (Điền công thức)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button onclick="app.startCampaign()" class="eco-btn-primary w-full py-4 rounded-2xl text-white font-heading font-black text-base sm:text-lg tracking-wide flex items-center justify-center gap-3 cursor-pointer">
+                                <i class="fa-solid fa-play"></i>
+                                <span>BẮT ĐẦU CHIẾN DỊCH GIẢI CỨU</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Column (5/12): Vibrant Ecosystem SVG Illustration -->
+                    <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                        <div class="w-full max-w-sm aspect-square rounded-3xl bg-gradient-to-b from-sky-100 via-emerald-50 to-amber-50 p-4 border-2 border-emerald-200 shadow-inner flex items-center justify-center">
+                            <svg viewBox="0 0 360 360" class="w-full h-full drop-shadow-lg">
+                                <defs>
+                                    <radialGradient id="planetOcean" cx="35%" cy="35%" r="70%">
+                                        <stop offset="0%" stop-color="#38bdf8"/>
+                                        <stop offset="65%" stop-color="#0284c7"/>
+                                        <stop offset="100%" stop-color="#0369a1"/>
+                                    </radialGradient>
+                                </defs>
+                                <!-- Sun -->
+                                <circle cx="295" cy="65" r="32" fill="#facc15"/>
+                                <circle cx="295" cy="65" r="42" fill="#fef08a" opacity="0.45"/>
+                                <!-- Atmosphere Orbit Ring -->
+                                <circle cx="180" cy="190" r="138" fill="none" stroke="#10b981" stroke-width="3" stroke-dasharray="10 6"/>
+                                <!-- Earth Sphere -->
+                                <circle cx="180" cy="190" r="112" fill="url(#planetOcean)"/>
+                                <!-- Green Continents -->
+                                <path d="M 110 145 Q 145 105 195 130 T 235 190 Q 205 225 160 205 Z" fill="#10b981"/>
+                                <path d="M 190 225 Q 245 215 265 255 T 215 290 Q 175 275 190 225 Z" fill="#059669"/>
+                                <path d="M 95 215 Q 135 195 145 240 T 105 275 Q 80 250 95 215 Z" fill="#34d399"/>
+                                <!-- Wind Turbines & Trees on Top of Planet -->
+                                <g transform="translate(155, 48)">
+                                    <rect x="22" y="25" width="5" height="36" fill="#ffffff"/>
+                                    <circle cx="24.5" cy="25" r="4" fill="#f59e0b"/>
+                                    <path d="M 24.5 25 L 10 8 M 24.5 25 L 42 14 M 24.5 25 L 22 44" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+                                </g>
+                                <!-- Trees -->
+                                <circle cx="125" cy="96" r="16" fill="#22c55e"/>
+                                <circle cx="230" cy="98" r="15" fill="#16a34a"/>
+                                <!-- Badges -->
+                                <rect x="30" y="75" width="94" height="30" rx="15" fill="#ffffff" stroke="#38bdf8" stroke-width="2"/>
+                                <text x="77" y="95" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="12" fill="#0369a1">💨 Khí Sạch</text>
+
+                                <rect x="245" y="165" width="96" height="30" rx="15" fill="#ffffff" stroke="#14b8a6" stroke-width="2"/>
+                                <text x="293" y="185" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="12" fill="#0f766e">💧 Nước Trong</text>
+
+                                <rect x="35" y="285" width="112" height="30" rx="15" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+                                <text x="91" y="305" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="12" fill="#b45309">♻️ Hóa Học Xanh</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             SHARED CAMPAIGN PROGRESS STEPPER BAR (VISIBLE DURING PHASES 1-4)
+        ================================================================ -->
+        <div id="campaignStepperBar" class="hidden mb-4 eco-glass rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+            <!-- 4 Phase Step Indicators -->
+            <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto">
+                <div id="step-pill-1" class="px-3 py-1.5 rounded-xl font-heading font-extrabold text-xs flex items-center gap-1.5 bg-sky-600 text-white shadow">
+                    <span>1. Radar Khí</span>
+                </div>
+                <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+                <div id="step-pill-2" class="px-3 py-1.5 rounded-xl font-heading font-bold text-xs flex items-center gap-1.5 bg-slate-100 text-slate-500">
+                    <span>2. Bể Nước</span>
+                </div>
+                <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+                <div id="step-pill-3" class="px-3 py-1.5 rounded-xl font-heading font-bold text-xs flex items-center gap-1.5 bg-slate-100 text-slate-500">
+                    <span>3. Băng Chuyền</span>
+                </div>
+                <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+                <div id="step-pill-4" class="px-3 py-1.5 rounded-xl font-heading font-bold text-xs flex items-center gap-1.5 bg-slate-100 text-slate-500">
+                    <span>4. Phòng Lab</span>
+                </div>
+            </div>
+
+            <!-- Live Score & Streak -->
+            <div class="flex items-center gap-3 ml-auto">
+                <div id="liveComboChip" class="hidden bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-xl text-xs font-extrabold text-amber-800">
+                    <i class="fa-solid fa-fire text-orange-500 mr-1"></i>Combo: <span id="liveComboVal">0</span>
+                </div>
+                <div class="bg-emerald-600 text-white px-3.5 py-1.5 rounded-xl font-heading font-extrabold text-xs sm:text-sm shadow">
+                    <i class="fa-solid fa-star text-yellow-300 mr-1"></i><span id="liveScoreVal">0</span> điểm
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================
+             PHA 1: RADAR PHÂN TÍCH KHÍ QUYỂN (SỬA LỖI & THANH LỌC AQI)
+        ================================================================ -->
+        <section id="phase-1-view" class="w-full hidden animate-pop space-y-4">
+            <div class="eco-glass rounded-3xl p-5 sm:p-7 space-y-5 border-2 border-sky-300">
+                
+                <!-- Phase 1 Top Telemetry: AQI Gauge & Radar Visual -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-sky-50/90 p-4 rounded-2xl border border-sky-200">
+                    <!-- Radar SVG -->
+                    <div class="md:col-span-3 flex items-center justify-center">
+                        <svg viewBox="0 0 200 200" class="w-28 h-28 sm:w-32 sm:h-32">
+                            <circle cx="100" cy="100" r="90" fill="#0f172a" stroke="#0284c7" stroke-width="4"/>
+                            <circle cx="100" cy="100" r="60" fill="none" stroke="#0ea5e9" stroke-width="1.5" stroke-dasharray="4 4"/>
+                            <circle cx="100" cy="100" r="30" fill="none" stroke="#0ea5e9" stroke-width="1.5"/>
+                            <line x1="10" y1="100" x2="190" y2="100" stroke="#0369a1" stroke-width="1"/>
+                            <line x1="100" y1="10" x2="100" y2="190" stroke="#0369a1" stroke-width="1"/>
+                            <path d="M 100 100 L 100 10 A 90 90 0 0 1 178 55 Z" fill="rgba(56, 189, 248, 0.35)" class="radar-sweep"/>
+                            <circle cx="135" cy="65" r="5" fill="#f43f5e"/>
+                            <circle cx="65" cy="125" r="5" fill="#fbbf24"/>
+                        </svg>
+                    </div>
+
+                    <!-- AQI Status Meter -->
+                    <div class="md:col-span-9 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full bg-sky-600 text-white font-heading font-extrabold text-xs uppercase">
+                                PHA 1 • TRẠM QUAN TRẮC KHÍ QUYỂN
+                            </span>
+                            <span id="p1ProgressLabel" class="font-heading font-bold text-xs text-sky-900">
+                                Tín hiệu 1 / 4
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between gap-4">
+                            <div>
+                                <div class="text-xs font-bold text-slate-500">Chỉ số chất lượng không khí (AQI):</div>
+                                <div class="flex items-baseline gap-2">
+                                    <span id="aqiNumberDisplay" class="font-heading font-black text-3xl sm:text-4xl text-rose-600">280</span>
+                                    <span id="aqiStatusBadge" class="px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-800 text-xs font-extrabold">Báo động ô nhiễm!</span>
+                                </div>
+                            </div>
+                            <div class="flex-1 max-w-xs">
+                                <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+                                    <div id="aqiCleanBar" class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-500 transition-all duration-500" style="width: 15%"></div>
+                                </div>
+                                <div class="flex justify-between text-[10px] font-bold text-slate-500 mt-1">
+                                    <span>Độc hại (280)</span>
+                                    <span>Trong lành (25)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Phenomenon Illustration + Question -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                    <div id="p1DiagramBox" class="md:col-span-4 bg-white rounded-2xl p-3 border border-slate-200 flex items-center justify-center min-h-[160px]">
+                        <!-- SVG Diagram of Greenhouse / Acid Rain / Ozone -->
+                    </div>
+                    <div class="md:col-span-8 space-y-4">
+                        <h2 id="p1QuestionText" class="font-heading font-extrabold text-lg sm:text-xl text-slate-900 leading-snug">
+                            Câu hỏi Pha 1...
+                        </h2>
+                        <div id="p1OptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- 4 Option Buttons -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 1 Explanation & Next -->
+                <div id="p1FeedbackBox" class="hidden p-4 rounded-2xl border-2 space-y-2 animate-pop">
+                    <div class="font-heading font-extrabold text-base flex items-center gap-2" id="p1FeedbackTitle"></div>
+                    <p id="p1FeedbackExp" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed"></p>
+                    <div class="flex justify-end pt-1">
+                        <button onclick="app.nextPhase1Step()" class="eco-btn-primary px-6 py-2.5 rounded-xl text-white font-heading font-bold text-sm cursor-pointer">
+                            TIẾP TỤC THANH LỌC <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================
+             PHA 2: TRẠM XỬ LÝ NƯỚC THẢI (GHÉP CẶP & PHÂN LOẠI ĐÚNG/SAI)
+        ================================================================ -->
+        <section id="phase-2-view" class="w-full hidden animate-pop space-y-4">
+            <div class="eco-glass rounded-3xl p-5 sm:p-7 space-y-5 border-2 border-teal-300">
+                
+                <!-- Water Purification Tank Header -->
+                <div class="bg-teal-50/90 p-4 rounded-2xl border border-teal-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <!-- Animated Water Beaker SVG -->
+                        <div class="w-16 h-16 rounded-2xl bg-white border-2 border-teal-300 flex items-center justify-center overflow-hidden shrink-0">
+                            <svg viewBox="0 0 80 80" class="w-full h-full">
+                                <rect id="waterTankLiquid" x="0" y="25" width="80" height="55" fill="#a16207" opacity="0.75"/>
+                                <path d="M0 25 Q 20 18, 40 25 T 80 25 L 80 35 L 0 35 Z" fill="#ffffff" opacity="0.3" class="water-wave-anim"/>
+                                <text x="40" y="56" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="900" font-size="13" fill="#ffffff" id="waterPurityText">30%</text>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="px-3 py-0.5 rounded-full bg-teal-600 text-white font-heading font-extrabold text-xs uppercase">
+                                PHA 2 • TRẠM XỬ LÝ NƯỚC THẢI
+                            </span>
+                            <h2 id="p2TaskTitle" class="font-heading font-extrabold text-lg sm:text-xl text-slate-900 mt-1">
+                                Nhiệm vụ 1/2: Ghép cặp Tác nhân ô nhiễm – Hệ quả / Biện pháp xử lý
+                            </h2>
+                        </div>
+                    </div>
+                    <span id="p2StepBadge" class="px-3 py-1 rounded-xl bg-white border border-teal-300 text-teal-800 font-bold text-xs shrink-0">
+                        Bước 1 / 2
+                    </span>
+                </div>
+
+                <!-- Sub-task A: Interactive Pair Matching (Tác nhân <-> Biện pháp xử lý) -->
+                <div id="p2MatchingStage" class="space-y-4">
+                    <p class="text-xs sm:text-sm font-bold text-teal-900 bg-teal-100/70 px-4 py-2 rounded-xl">
+                        <i class="fa-solid fa-link mr-1.5"></i>Hướng dẫn: Nhấp chọn 1 thẻ ở <strong>Cột Trái (Tác nhân / Hiện tượng)</strong> rồi nhấp thẻ tương ứng ở <strong>Cột Phải (Biện pháp / Bản chất hóa học)</strong>.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div id="p2LeftCol" class="space-y-2.5"></div>
+                        <div id="p2RightCol" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button id="p2VerifyMatchBtn" onclick="app.verifyPhase2Matching()" class="eco-btn-primary px-6 py-3 rounded-2xl text-white font-heading font-bold text-sm cursor-pointer">
+                            <i class="fa-solid fa-check-double mr-1.5"></i>KIỂM TRA BỂ LỌC TẦNG 1
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sub-task B: Multi-statement True/False on Water Pollution & Treatment -->
+                <div id="p2TrueFalseStage" class="hidden space-y-4">
+                    <p class="text-xs sm:text-sm font-bold text-sky-900 bg-sky-100/80 px-4 py-2.5 rounded-xl">
+                        <i class="fa-solid fa-clipboard-check mr-1.5"></i>Đánh giá tính <strong>ĐÚNG</strong> hoặc <strong>SAI</strong> cho 4 nhận định khoa học về ô nhiễm và xử lý nguồn nước:
+                    </p>
+
+                    <div id="p2TfList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+                    <div class="flex justify-end">
+                        <button id="p2VerifyTfBtn" onclick="app.verifyPhase2TrueFalse()" class="eco-btn-primary px-6 py-3 rounded-2xl text-white font-heading font-bold text-sm cursor-pointer">
+                            <i class="fa-solid fa-check-circle mr-1.5"></i>HOÀN TẤT XỬ LÝ NƯỚC THẢI
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Phase 2 Feedback Box -->
+                <div id="p2FeedbackBox" class="hidden p-4 rounded-2xl border-2 space-y-2 animate-pop">
+                    <div class="font-heading font-extrabold text-base" id="p2FeedbackTitle"></div>
+                    <div id="p2FeedbackBody" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed space-y-1"></div>
+                    <div class="flex justify-end pt-1">
+                        <button onclick="app.advanceFromPhase2()" class="eco-btn-primary px-6 py-2.5 rounded-xl text-white font-heading font-bold text-sm cursor-pointer">
+                            TIẾP TỤC <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================
+             PHA 3: BĂNG CHUYỀN PHÂN LOẠI RÁC THẢI & HÓA HỌC XANH
+        ================================================================ -->
+        <section id="phase-3-view" class="w-full hidden animate-pop space-y-4">
+            <div class="eco-glass rounded-3xl p-5 sm:p-7 space-y-5 border-2 border-amber-300">
+                
+                <!-- Header -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-amber-50/90 p-4 rounded-2xl border border-amber-200">
+                    <div>
+                        <span class="px-3 py-0.5 rounded-full bg-amber-500 text-white font-heading font-extrabold text-xs uppercase">
+                            PHA 3 • BĂNG CHUYỀN PHÂN LOẠI & HÓA HỌC XANH
+                        </span>
+                        <h2 class="font-heading font-extrabold text-lg sm:text-xl text-slate-900 mt-1">
+                            Phân loại nhanh vật phẩm & tình huống vào đúng cổng xử lý!
+                        </h2>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span id="p3ItemCounter" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 font-heading font-extrabold text-xs text-amber-900">
+                            Thẻ 1 / 6
+                        </span>
+                        <div class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-heading font-black text-sm flex items-center gap-1.5">
+                            <i class="fa-regular fa-clock"></i>
+                            <span id="p3TimerText">18s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conveyor Belt Item Display -->
+                <div class="relative rounded-3xl bg-slate-900 p-5 sm:p-7 text-center space-y-4 overflow-hidden border-4 border-slate-700 shadow-inner">
+                    <div class="text-xs font-extrabold uppercase tracking-widest text-amber-400">
+                        <i class="fa-solid fa-box-open mr-1"></i> Vật phẩm / Tình huống đang chạy trên băng chuyền:
+                    </div>
+
+                    <div id="p3CurrentCard" class="max-w-2xl mx-auto bg-white rounded-2xl p-5 shadow-xl border-2 border-amber-400 animate-pop">
+                        <div id="p3ItemBadge" class="inline-block px-3 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold mb-2">
+                            Mẫu vật phân tích #1
+                        </div>
+                        <h3 id="p3ItemText" class="font-heading font-extrabold text-base sm:text-xl text-slate-900 leading-snug">
+                            Pin chì – acid đã qua sử dụng và dung dịch thuốc trừ sâu dư thừa
+                        </h3>
+                    </div>
+
+                    <!-- Moving Conveyor Strip -->
+                    <div class="h-4 w-full rounded-full conveyor-track border border-slate-600"></div>
+                </div>
+
+                <!-- 4 Target Sorting Bins / Gates -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <button onclick="app.sortConveyorItem('ORGANIC')" class="p4-bin p-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-400 text-emerald-950 flex flex-col items-center text-center gap-2 transition transform hover:-translate-y-1 cursor-pointer shadow-sm">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow">
+                            <i class="fa-solid fa-seedling"></i>
+                        </div>
+                        <div class="font-heading font-extrabold text-sm">1. Rác Hữu Cơ Tái Tạo</div>
+                        <div class="text-[11px] text-emerald-800 font-medium">Phân hủy sinh học, làm phân compost / biogas</div>
+                    </button>
+
+                    <button onclick="app.sortConveyorItem('RECYCLE')" class="p4-bin p-4 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-400 text-sky-950 flex flex-col items-center text-center gap-2 transition transform hover:-translate-y-1 cursor-pointer shadow-sm">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-xl shadow">
+                            <i class="fa-solid fa-recycle"></i>
+                        </div>
+                        <div class="font-heading font-extrabold text-sm">2. Nhựa & Kim Loại Tái Chế</div>
+                        <div class="text-[11px] text-sky-800 font-medium">Chai nhựa PET, lon nhôm, giấy sạch tái chế</div>
+                    </button>
+
+                    <button onclick="app.sortConveyorItem('HAZARD')" class="p4-bin p-4 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-400 text-rose-950 flex flex-col items-center text-center gap-2 transition transform hover:-translate-y-1 cursor-pointer shadow-sm">
+                        <div class="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-xl shadow">
+                            <i class="fa-solid fa-biohazard"></i>
+                        </div>
+                        <div class="font-heading font-extrabold text-sm">3. Chất Thải Nguy Hại</div>
+                        <div class="text-[11px] text-rose-800 font-medium">Pin hỏng, kim loại nặng, thuốc BVTV độc hại</div>
+                    </button>
+
+                    <button onclick="app.sortConveyorItem('GREEN_CHEM')" class="p4-bin p-4 rounded-2xl bg-teal-50 hover:bg-teal-100 border-2 border-teal-400 text-teal-950 flex flex-col items-center text-center gap-2 transition transform hover:-translate-y-1 cursor-pointer shadow-sm">
+                        <div class="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center text-xl shadow">
+                            <i class="fa-solid fa-leaf"></i>
+                        </div>
+                        <div class="font-heading font-extrabold text-sm">4. Nguyên Tắc Hóa Học Xanh</div>
+                        <div class="text-[11px] text-teal-800 font-medium">Thiết kế quy trình sạch, dùng xúc tác & dung môi an toàn</div>
+                    </button>
+                </div>
+
+                <!-- Phase 3 Instant Feedback Toast -->
+                <div id="p3FeedbackBox" class="hidden p-4 rounded-2xl border-2 space-y-2 animate-pop">
+                    <div class="font-heading font-extrabold text-base" id="p3FeedbackTitle"></div>
+                    <p id="p3FeedbackExp" class="text-xs sm:text-sm text-slate-700 font-medium"></p>
+                    <div class="flex justify-end">
+                        <button onclick="app.nextConveyorItem()" class="eco-btn-primary px-6 py-2 rounded-xl text-white font-heading font-bold text-sm cursor-pointer">
+                            THẺ TIẾP THEO <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================
+             PHA 4: PHÒNG LAB XỬ LÝ SỰ CỐ MÔI TRƯỜNG (CHỐT CÔNG THỨC & THỰC TIỄN)
+        ================================================================ -->
+        <section id="phase-4-view" class="w-full hidden animate-pop space-y-4">
+            <div class="eco-glass rounded-3xl p-5 sm:p-7 space-y-5 border-2 border-emerald-400">
+                
+                <!-- Lab Header -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow">
+                            <i class="fa-solid fa-flask-vial"></i>
+                        </div>
+                        <div>
+                            <span class="px-3 py-0.5 rounded-full bg-emerald-600 text-white font-heading font-extrabold text-xs uppercase">
+                                PHA 4 • PHÒNG LAB XỬ LÝ SỰ CỐ MÔI TRƯỜNG
+                            </span>
+                            <h2 class="font-heading font-extrabold text-lg sm:text-xl text-slate-900 mt-0.5">
+                                Chọn hóa chất & công thức chuẩn để giải cứu sự cố thực tiễn!
+                            </h2>
+                        </div>
+                    </div>
+                    <span id="p4ProgressLabel" class="px-3.5 py-1.5 rounded-xl bg-white border border-emerald-300 font-heading font-extrabold text-xs text-emerald-900">
+                        Sự cố 1 / 4
+                    </span>
+                </div>
+
+                <!-- Scenario & Formula Completion Box -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border-2 border-slate-200 shadow-inner space-y-4">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-extrabold">
+                        <i class="fa-solid fa-triangle-exclamation"></i> TÌNH HUỐNG MÔI TRƯỜNG THỰC TẾ
+                    </div>
+                    <p id="p4ScenarioText" class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed">
+                        Mô tả sự cố...
+                    </p>
+
+                    <!-- Equation / Statement with Blank Slot -->
+                    <div class="p-4 rounded-2xl bg-slate-900 text-white font-heading text-base sm:text-lg text-center leading-relaxed">
+                        <span id="p4EquationPrefix">Phương trình xử lý: SO₂ + </span>
+                        <span id="p4BlankSlot" class="inline-block px-4 py-1 mx-1 rounded-xl bg-amber-400 text-slate-950 font-black border-2 border-white min-w-[120px]">
+                            [ ? ]
+                        </span>
+                        <span id="p4EquationSuffix"> ➔ CaSO₃↓ + H₂O</span>
+                    </div>
+
+                    <!-- Chemical Chip Bank -->
+                    <div class="space-y-2">
+                        <div class="text-xs font-extrabold text-slate-500 uppercase text-center">
+                            Chọn thẻ hóa chất / giải pháp phù hợp bên dưới để nạp vào bình phản ứng:
+                        </div>
+                        <div id="p4ChipsContainer" class="flex flex-wrap justify-center gap-3 pt-1">
+                            <!-- Chemical Formula Chips rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="flex justify-center pt-2">
+                        <button id="p4ExecuteBtn" onclick="app.executeLabReaction()" class="eco-btn-primary px-8 py-3.5 rounded-2xl text-white font-heading font-extrabold text-base flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-vial-circle-check"></i>
+                            <span>KÍCH HOẠT PHẢN ỨNG XỬ LÝ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Phase 4 Feedback Box -->
+                <div id="p4FeedbackBox" class="hidden p-4 rounded-2xl border-2 space-y-2 animate-pop">
+                    <div class="font-heading font-extrabold text-base" id="p4FeedbackTitle"></div>
+                    <p id="p4FeedbackExp" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed"></p>
+                    <div class="flex justify-end pt-1">
+                        <button onclick="app.nextPhase4Step()" class="eco-btn-primary px-6 py-2.5 rounded-xl text-white font-heading font-bold text-sm cursor-pointer">
+                            SỰ CỐ TIẾP THEO <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================
+             MÀN HÌNH TỔNG KẾT CHIẾN DỊCH (FINAL SUMMARY SCREEN)
+        ================================================================ -->
+        <section id="screen-summary" class="w-full max-w-4xl mx-auto hidden animate-pop">
+            <div class="eco-glass rounded-3xl p-6 sm:p-9 text-center space-y-6 border-2 border-emerald-400">
+                
+                <!-- Emblem -->
+                <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-tr from-emerald-500 via-teal-400 to-sky-500 text-white flex items-center justify-center text-5xl shadow-xl border-4 border-white">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+
+                <div class="space-y-1.5">
+                    <span class="px-4 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase tracking-wider">
+                        Hoàn Thành Chiến Dịch Xanh • Hóa Học & Môi Trường 10
+                    </span>
+                    <h2 id="summaryBadgeTitle" class="font-heading text-2xl sm:text-4xl font-black text-slate-900">
+                        ĐẠI SỨ HÀNH TINH XANH
+                    </h2>
+                    <p id="summaryPlayerText" class="text-sm sm:text-base font-bold text-slate-600">
+                        Chúc mừng Biệt Đội Xanh 10A1 đã hoàn thành xuất sắc nhiệm vụ!
+                    </p>
+                </div>
+
+                <!-- 4 Key Metrics -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
+                    <div class="bg-white p-3.5 rounded-2xl border border-emerald-200 shadow-sm">
+                        <div class="text-xs font-bold text-slate-500">Phục hồi Hành tinh</div>
+                        <div id="sumEcoRestore" class="font-heading font-black text-2xl text-emerald-600 mt-0.5">100%</div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-sky-200 shadow-sm">
+                        <div class="text-xs font-bold text-slate-500">Tổng điểm</div>
+                        <div id="sumTotalScore" class="font-heading font-black text-2xl text-sky-600 mt-0.5">0</div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-teal-200 shadow-sm">
+                        <div class="text-xs font-bold text-slate-500">Nhiệm vụ đạt</div>
+                        <div id="sumCorrectTasks" class="font-heading font-black text-2xl text-teal-600 mt-0.5">0/0</div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-amber-200 shadow-sm">
+                        <div class="text-xs font-bold text-slate-500">Combo cao nhất</div>
+                        <div id="sumMaxCombo" class="font-heading font-black text-2xl text-amber-500 mt-0.5">0</div>
+                    </div>
+                </div>
+
+                <!-- 4-Topic Competency Breakdown -->
+                <div class="bg-white/95 rounded-2xl p-5 border border-slate-200 max-w-2xl mx-auto text-left space-y-3">
+                    <h3 class="font-heading font-extrabold text-sm sm:text-base text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-emerald-600"></i> Biểu đồ năng lực theo 4 mảng kiến thức Chuyên đề 2:
+                    </h3>
+                    <div id="summaryTopicBars" class="space-y-2.5 text-xs sm:text-sm"></div>
+                    <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-950 font-medium">
+                        <strong><i class="fa-solid fa-graduation-cap text-emerald-600 mr-1"></i>Lời khuyên ôn tập:</strong>
+                        <span id="summaryAdviceText">Đang tổng hợp nhận xét...</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                    <button onclick="app.startCampaign()" class="eco-btn-primary w-full sm:w-auto px-7 py-3.5 rounded-2xl text-white font-heading font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Chơi lại Chiến dịch</span>
+                    </button>
+                    <button onclick="app.goHome()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-heading font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Về màn hình chính</span>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="eco-glass border-t border-emerald-200/70 py-2.5 px-4 text-center text-xs text-slate-600 font-medium">
+        <strong>Chiến Dịch Xanh: Hóa Học & Môi Trường 10</strong> • Chuyên đề học tập Hóa học 10 (Chương trình GDPT 2018)
+    </footer>
+
+    <!-- ================================================================
+         MODAL QUẢN LÝ NGÂN HÀNG CÂU HỎI CHO GIÁO VIÊN
+    ================================================================ -->
+    <div id="bankModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border-2 border-emerald-300 animate-pop">
+            <div class="px-6 py-4 bg-gradient-to-r from-emerald-700 to-teal-700 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-database text-amber-300 text-xl"></i>
+                    <div>
+                        <h3 class="font-heading font-bold text-lg">Ngân Hàng Câu Hỏi Chuyên Đề 2: Hóa Học & Môi Trường</h3>
+                        <p class="text-xs text-emerald-100">Giáo viên có thể xem đáp án, thêm câu hỏi mới cho Pha 1 hoặc khôi phục mặc định</p>
+                    </div>
+                </div>
+                <button onclick="app.closeBankModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto flex-grow space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                    <span class="text-xs sm:text-sm font-bold text-slate-700">Danh sách câu hỏi Pha 1 (Radar Khí quyển):</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="app.toggleAddP1Form()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-plus"></i> Thêm câu hỏi
+                        </button>
+                        <button onclick="app.resetDefaultData()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
+                            Khôi phục mặc định
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add Question Form -->
+                <div id="addP1Form" class="hidden bg-emerald-50/80 p-4 rounded-2xl border border-emerald-200 space-y-3 text-xs">
+                    <h4 class="font-bold text-emerald-900 text-sm">Thêm Câu Hỏi Trắc Nghiệm Môi Trường Mới</h4>
+                    <input type="text" id="newP1Q" placeholder="Nội dung câu hỏi..." class="w-full p-2.5 rounded-xl border border-slate-300 bg-white">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" id="newP1A" placeholder="Phương án A" class="p-2 rounded-xl border border-slate-300 bg-white">
+                        <input type="text" id="newP1B" placeholder="Phương án B" class="p-2 rounded-xl border border-slate-300 bg-white">
+                        <input type="text" id="newP1C" placeholder="Phương án C" class="p-2 rounded-xl border border-slate-300 bg-white">
+                        <input type="text" id="newP1D" placeholder="Phương án D" class="p-2 rounded-xl border border-slate-300 bg-white">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <select id="newP1Correct" class="p-2 rounded-xl border border-slate-300 bg-white font-bold">
+                            <option value="0">Đáp án đúng: A</option>
+                            <option value="1">Đáp án đúng: B</option>
+                            <option value="2">Đáp án đúng: C</option>
+                            <option value="3">Đáp án đúng: D</option>
+                        </select>
+                        <input type="text" id="newP1Exp" placeholder="Giải thích ngắn gọn..." class="p-2 rounded-xl border border-slate-300 bg-white">
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="app.toggleAddP1Form()" class="px-4 py-1.5 rounded-xl bg-slate-200 font-bold">Hủy</button>
+                        <button onclick="app.saveNewP1Question()" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">Lưu câu hỏi</button>
+                    </div>
+                </div>
+
+                <!-- List Container -->
+                <div id="bankListContainer" class="space-y-2.5"></div>
+            </div>
+
+            <div class="px-6 py-3 bg-slate-50 border-t flex justify-end">
+                <button onclick="app.closeBankModal()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs cursor-pointer">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ENGINE & DATA ==================== -->
+    <script>
+        /* ==========================================================================
+           1. WEB AUDIO API SOUND SYNTHESIZER
+           ========================================================================== */
+        class EcoSoundFX {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                const icon = document.getElementById('soundIcon');
+                const label = document.getElementById('soundLabel');
+                if (this.enabled) {
+                    icon.className = 'fa-solid fa-volume-high text-amber-600';
+                    if (label) label.innerText = 'Âm thanh';
+                    this.playClick();
+                } else {
+                    icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+                    if (label) label.innerText = 'Đã tắt';
+                }
+            }
+
+            playClick() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(560, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.07);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.07);
+                } catch (e) {}
+            }
+
+            playSuccess() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((f, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(f, now + idx * 0.08);
+                        gain.gain.setValueAtTime(0.18, now + idx * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + idx * 0.08);
+                        osc.stop(now + idx * 0.08 + 0.35);
+                    });
+                } catch (e) {}
+            }
+
+            playError() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(195, now);
+                    osc.frequency.linearRampToValueAtTime(130, now + 0.32);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.32);
+                } catch (e) {}
+            }
+        }
+
+        const soundFX = new EcoSoundFX();
+
+        /* ==========================================================================
+           2. SVG PHENOMENA DIAGRAMS FOR PHASE 1
+           ========================================================================== */
+        const PHASE1_SVGS = {
+            acid_rain: `
+                <svg viewBox="0 0 240 160" class="w-full h-36">
+                    <rect width="240" height="160" rx="14" fill="#f0f9ff"/>
+                    <!-- Dark Acid Cloud -->
+                    <path d="M55 62 H185 A22 22 0 0 0 185 22 A30 30 0 0 0 130 16 A26 26 0 0 0 50 30 A18 18 0 0 0 55 62 Z" fill="#64748b"/>
+                    <text x="120" y="45" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="13" fill="#fef08a">SO₂ + NOₓ + H₂O</text>
+                    <!-- Acid Rain Drops -->
+                    <line x1="75" y1="72" x2="65" y2="105" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="115" y1="72" x2="105" y2="105" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="155" y1="72" x2="145" y2="105" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+                    <text x="120" y="138" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="800" font-size="13" fill="#b45309">Mưa Acid (pH &lt; 5,6)</text>
+                </svg>
+            `,
+            greenhouse: `
+                <svg viewBox="0 0 240 160" class="w-full h-36">
+                    <rect width="240" height="160" rx="14" fill="#fffbeb"/>
+                    <circle cx="42" cy="36" r="20" fill="#facc15"/>
+                    <!-- Atmosphere Layer -->
+                    <path d="M 20 80 Q 120 35 220 80" fill="none" stroke="#ef4444" stroke-width="5" stroke-dasharray="6 4"/>
+                    <text x="120" y="50" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="12" fill="#dc2626">Lớp khí CO₂, CH₄ giữ nhiệt</text>
+                    <!-- Trapped Heat Arrows -->
+                    <path d="M 90 125 L 110 85 L 130 125" fill="none" stroke="#f97316" stroke-width="3"/>
+                    <rect x="20" y="128" width="200" height="22" rx="8" fill="#10b981"/>
+                    <text x="120" y="143" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="800" font-size="12" fill="#ffffff">Hiệu ứng Nhà kính</text>
+                </svg>
+            `,
+            ozone_hole: `
+                <svg viewBox="0 0 240 160" class="w-full h-36">
+                    <rect width="240" height="160" rx="14" fill="#eef2ff"/>
+                    <path d="M 20 75 Q 80 55 100 65" fill="none" stroke="#0284c7" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M 140 65 Q 160 55 220 75" fill="none" stroke="#0284c7" stroke-width="8" stroke-linecap="round"/>
+                    <text x="120" y="42" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="12" fill="#4f46e5">Khí CFCs phá hủy tầng O₃</text>
+                    <!-- UV Rays piercing through hole -->
+                    <line x1="120" y1="20" x2="120" y2="125" stroke="#e11d48" stroke-width="4" stroke-dasharray="5 3"/>
+                    <text x="120" y="145" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="800" font-size="12" fill="#be123c">Tia cực tím (UV) chiếu xuống</text>
+                </svg>
+            `,
+            co_poisoning: `
+                <svg viewBox="0 0 240 160" class="w-full h-36">
+                    <rect width="240" height="160" rx="14" fill="#fff1f2"/>
+                    <circle cx="120" cy="68" r="36" fill="#f43f5e"/>
+                    <text x="120" y="75" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="900" font-size="22" fill="#ffffff">CO</text>
+                    <text x="120" y="125" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="800" font-size="12" fill="#9f1239">Khí không màu, không mùi</text>
+                    <text x="120" y="144" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="700" font-size="11" fill="#be123c">Liên kết bền với Hemoglobin</text>
+                </svg>
+            `
+        };
+
+        /* ==========================================================================
+           3. STRUCTURED CURRICULUM DATA: CHUYÊN ĐỀ 2 HÓA HỌC 10 (GDPT 2018)
+           ========================================================================== */
+        const DEFAULT_GAME_DATA = {
+            // PHA 1: RADAR PHÂN TÍCH KHÍ QUYỂN (4 CÂU TRẮC NGHIỆM TRỰC QUAN)
+            phase1Questions: [
+                {
+                    id: "P1-1",
+                    diagram: "acid_rain",
+                    question: "Hai khí thải công nghiệp và giao thông nào là nguyên nhân chủ yếu gây ra hiện tượng Mưa acid (nước mưa có pH < 5,6)?",
+                    options: [
+                        "SO₂ và các oxide của nitrogen (NOₓ)",
+                        "CO₂ và khí hiếm Argon (Ar)",
+                        "CH₄ và hơi nước (H₂O)",
+                        "N₂ và khí hydrogen (H₂)"
+                    ],
+                    correct: 0,
+                    explanation: "Khí SO₂ và NOₓ kết hợp với oxygen và hơi nước trong khí quyển tạo thành acid H₂SO₄ và HNO₃ rơi xuống theo nước mưa gây mưa acid ăn mòn công trình và hủy hoại cây trồng."
+                },
+                {
+                    id: "P1-2",
+                    diagram: "greenhouse",
+                    question: "Khí nào sau đây là tác nhân hàng đầu gây gia tăng Hiệu ứng nhà kính làm Trái Đất nóng lên toàn cầu?",
+                    options: [
+                        "Khí oxygen (O₂)",
+                        "Khí carbon dioxide (CO₂)",
+                        "Khí nitrogen (N₂)",
+                        "Khí helium (He)"
+                    ],
+                    correct: 1,
+                    explanation: "Khí CO₂ phát sinh mạnh từ việc đốt cháy nhiên liệu hóa thạch (than đá, dầu mỏ, khí đốt) hấp thụ mạnh bức xạ hồng ngoại làm nhiệt độ Trái Đất tăng lên."
+                },
+                {
+                    id: "P1-3",
+                    diagram: "ozone_hole",
+                    question: "Hợp chất nào từng được dùng phổ biến trong tủ lạnh, điều hòa và bình xịt là thủ phạm chính làm thủng tầng ozone (O₃) ở tầng bình lưu?",
+                    options: [
+                        "Hợp chất chlorofluorocarbon (CFCs)",
+                        "Khí hydrogen sulfide (H₂S)",
+                        "Khí ammonia (NH₃)",
+                        "Khí sulfur hexafluoride (SF₆)"
+                    ],
+                    correct: 0,
+                    explanation: "Dưới tác dụng của tia tử ngoại, phân tử CFCs giải phóng nguyên tử gốc tự do Chlorine (Cl•) phá hủy hàng chục nghìn phân tử ozone (O₃)."
+                },
+                {
+                    id: "P1-4",
+                    diagram: "co_poisoning",
+                    question: "Đốt than tổ ong hoặc sưởi ấm bằng than củi trong phòng kín dễ gây ngộ độc tử vong do sinh ra khí độc nào sau đây?",
+                    options: [
+                        "Khí carbon monoxide (CO)",
+                        "Khí ozone (O₃)",
+                        "Khí nitrogen (N₂)",
+                        "Hơi nước bão hòa"
+                    ],
+                    correct: 0,
+                    explanation: "Trong điều kiện thiếu oxygen (phòng kín), carbon cháy không hoàn toàn sinh ra khí CO không màu, không mùi; CO kết hợp bền vững với hemoglobin trong máu làm mất khả năng vận chuyển O₂."
+                }
+            ],
+
+            // PHA 2: TRẠM XỬ LÝ NƯỚC THẢI (GHÉP CẶP & ĐÚNG/SAI)
+            phase2Matching: [
+                {
+                    leftId: "L1",
+                    leftText: "1. Dư thừa ion NO₃⁻, PO₄³⁻ từ phân bón, nước thải",
+                    rightId: "R1",
+                    rightText: "A. Gây hiện tượng Phú dưỡng hóa làm tảo nở hoa, thiếu O₂"
+                },
+                {
+                    leftId: "L2",
+                    leftText: "2. Keo tụ cặn lơ lửng bằng phèn chua KAl(SO₄)₂.12H₂O",
+                    rightId: "R2",
+                    rightText: "B. Tạo kết tủa keo Al(OH)₃ kéo theo hạt bẩn lắng xuống"
+                },
+                {
+                    leftId: "L3",
+                    leftText: "3. Nước nhiễm ion kim loại nặng Pb²⁺, Hg²⁺, As",
+                    rightId: "R3",
+                    rightText: "C. Kết tủa dưới dạng hydroxide hoặc sulfide ít tan để tách lọc"
+                },
+                {
+                    leftId: "L4",
+                    leftText: "4. Khử trùng nước sinh hoạt ở giai đoạn cuối",
+                    rightId: "R4",
+                    rightText: "D. Dùng khí chlorine (Cl₂), nước Javel hoặc khí ozone (O₃)"
+                }
+            ],
+
+            phase2TrueFalse: [
+                {
+                    label: "a",
+                    text: "Hiện tượng phú dưỡng hóa (eutrophication) làm tăng hàm lượng oxygen hòa tan (DO) trong nước giúp cá tôm phát triển mạnh.",
+                    correct: false,
+                    explanation: "SAI. Phú dưỡng hóa làm tảo phát triển bùng phát rồi chết đi; vi khuẩn phân hủy xác tảo tiêu thụ cạn kiệt oxygen hòa tan khiến thủy sinh vật chết hàng loạt."
+                },
+                {
+                    label: "b",
+                    text: "Chỉ số BOD (nhu cầu oxygen sinh hóa) và COD càng cao chứng tỏ nguồn nước càng bị ô nhiễm nhiều chất hữu cơ.",
+                    correct: true,
+                    explanation: "ĐÚNG. BOD và COD cao cho thấy lượng chất hữu cơ trong nước lớn, cần nhiều oxygen để oxi hóa chúng."
+                },
+                {
+                    label: "c",
+                    text: "Nước cứng chứa nhiều ion Ca²⁺ và Mg²⁺ gây đóng cặn nồi hơi, làm giảm tác dụng giặt rửa của xà phòng.",
+                    correct: true,
+                    explanation: "ĐÚNG. Ion Ca²⁺, Mg²⁺ tạo kết tủa với gốc acid béo trong xà phòng và tạo cặn CaCO₃, MgCO₃ khi đun nóng."
+                },
+                {
+                    label: "d",
+                    text: "Có thể xả trực tiếp nước thải mạ điện chứa ion kim loại nặng ra sông ngòi vì chúng tự phân hủy sinh học sau vài ngày.",
+                    correct: false,
+                    explanation: "SAI. Các ion kim loại nặng (Pb²⁺, Hg²⁺, Cd²⁺...) không tự phân hủy sinh học mà tích tụ sinh học qua chuỗi thức ăn gây độc nghiêm trọng."
+                }
+            ],
+
+            // PHA 3: BĂNG CHUYỀN PHÂN LOẠI & HÓA HỌC XANH (6 THẺ TÌNH HUỐNG)
+            phase3Conveyor: [
+                {
+                    text: "Vỏ rau củ, bã cà phê và lá cây khô thu gom từ căng-tin trường học",
+                    category: "ORGANIC",
+                    explanation: "Đây là rác thải hữu cơ dễ phân hủy sinh học, thích hợp ủ làm phân hữu cơ (compost) cải tạo đất."
+                },
+                {
+                    text: "Pin kiềm, ắc quy chì – acid hỏng và chai đựng thuốc bảo vệ thực vật dư thừa",
+                    category: "HAZARD",
+                    explanation: "Pin hỏng chứa kim loại nặng (Pb, Hg, Cd) và bao bì thuốc BVTV là chất thải nguy hại hóa học, cần thu gom và xử lý riêng biệt."
+                },
+                {
+                    text: "Sử dụng xúc tác enzyme sinh học thay cho hóa chất độc hại ở nhiệt độ cao trong sản xuất công nghiệp",
+                    category: "GREEN_CHEM",
+                    explanation: "Dùng xúc tác chọn lọc và điều kiện phản ứng êm dịu giúp tiết kiệm năng lượng, giảm chất thải độc hại – đúng tinh thần 12 nguyên tắc Hóa học xanh!"
+                },
+                {
+                    text: "Chai nước khoáng nhựa PET và lon nước ngọt bằng nhôm đã làm sạch",
+                    category: "RECYCLE",
+                    explanation: "Nhựa PET và nhôm là vật liệu có khả năng tái chế cao giúp tiết kiệm tài nguyên và giảm rác thải nhựa khó phân hủy trong đất."
+                },
+                {
+                    text: "Thiết kế sản phẩm hóa học sao cho sau khi sử dụng có thể tự phân hủy sinh học an toàn trong môi trường",
+                    category: "GREEN_CHEM",
+                    explanation: "Đây là nguyên tắc số 10 của Hóa học xanh: Thiết kế các sản phẩm có khả năng phân hủy sinh học sau sử dụng để không tích tụ gây ô nhiễm."
+                },
+                {
+                    text: "Túi nilon PE dùng một lần chôn lấp trong đất nông nghiệp làm giảm độ tơi xốp và ngăn rễ cây hấp thụ nước",
+                    category: "RECYCLE",
+                    explanation: "Túi nilon PE thuộc nhóm polyolefin rất khó phân hủy trong đất (mất hàng trăm năm), cần thu gom tái chế và thay thế bằng túi sinh học."
+                }
+            ],
+
+            // PHA 4: PHÒNG LAB XỬ LÝ SỰ CỐ MÔI TRƯỜNG (4 TÌNH HUỐNG CHỐT CÔNG THỨC)
+            phase4Scenarios: [
+                {
+                    scenario: "Khí thải nhà máy nhiệt điện chứa nhiều khí sulfur dioxide (SO₂) gây mưa acid. Trong tháp hấp thụ, kỹ sư dẫn khí thải đi qua dung dịch sữa vôi dư để giữ lại SO₂ dưới dạng kết tủa bền.",
+                    prefix: "SO₂  +  ",
+                    suffix: "  ➔  CaSO₃↓  +  H₂O",
+                    chips: ["Ca(OH)₂", "HCl", "NaCl", "H₂SO₄"],
+                    correctChip: "Ca(OH)₂",
+                    explanation: "Sữa vôi Ca(OH)₂ (hoặc huyền phù đá vôi CaCO₃) phản ứng với oxide acid SO₂ tạo muối CaSO₃ ít tan, giúp loại bỏ hiệu quả khí độc SO₂ trước khi thải ra môi trường."
+                },
+                {
+                    scenario: "Một vùng đất trồng trọt bị chua hóa nghiêm trọng (pH đất giảm thấp) do ảnh hưởng của mưa acid và bón phân đạm ammonium kéo dài. Bà con nông dân cần bón chất nào để khử chua và cải tạo đất?",
+                    prefix: "2H⁺ (đất chua)  +  ",
+                    suffix: "  ➔  Ca²⁺  +  CO₂↑  +  H₂O",
+                    chips: ["CaCO₃ (Bột đá vôi)", "NH₄NO₃ (Đạm)", "NaCl (Muối ăn)", "KCl (Phân kali)"],
+                    correctChip: "CaCO₃ (Bột đá vôi)",
+                    explanation: "Bột đá vôi (CaCO₃) hoặc vôi tôi Ca(OH)₂ có tính base giúp trung hòa ion H⁺ dư thừa trong đất chua, nâng độ pH đất về mức phù hợp cho cây trồng."
+                },
+                {
+                    scenario: "Để giảm phát thải khí CO₂ và thay thế dần xăng khoáng hóa thạch trong giao thông vận tải theo hướng Hóa học xanh, người ta pha trộn xăng E5 chứa 5% thể tích nhiên liệu sinh học nào?",
+                    prefix: "Xăng E5  =  95% Xăng khoáng  +  5% ",
+                    suffix: " (Cồn sinh học)",
+                    chips: ["C₂H₅OH (Ethanol)", "CH₃OH (Methanol độc)", "C₆H₆ (Benzene)", "CHCl₃ (Chloroform)"],
+                    correctChip: "C₂H₅OH (Ethanol)",
+                    explanation: "Ethanol sinh học (C₂H₅OH) được sản xuất từ quá trình lên men tinh bột (sắn, ngô) hoặc phụ phẩm nông nghiệp, cháy sạch hơn và giảm phát thải khí nhà kính."
+                },
+                {
+                    scenario: "Nước giếng khoan ở một số khu vực bị nhiễm phèn sắt (chứa nhiều ion Fe²⁺). Khi bơm lên bể thoáng khí, Fe²⁺ bị oxi hóa bởi oxygen không khí tạo kết tủa nâu đỏ dễ lọc bỏ.",
+                    prefix: "4Fe²⁺  +  O₂  +  10H₂O  ➔  4",
+                    suffix: "↓ (nâu đỏ)  +  8H⁺",
+                    chips: ["Fe(OH)₃", "FeCl₂", "FeSO₄", "FeO"],
+                    correctChip: "Fe(OH)₃",
+                    explanation: "Iron(III) hydroxide Fe(OH)₃ là kết tủa màu nâu đỏ không tan, giúp lắng lọc sạch tạp chất sắt trong bể xử lý nước sinh hoạt."
+                }
+            ]
+        };
+
+        /* ==========================================================================
+           4. MAIN CAMPAIGN CONTROLLER
+           ========================================================================== */
+        class GreenCampaignApp {
+            constructor() {
+                this.data = null;
+                this.playerName = "Biệt Đội Xanh 10A1";
+                this.campaignMode = "FULL"; // 'FULL' | '1' | '2' | '3' | '4'
+                this.score = 0;
+                this.combo = 0;
+                this.maxCombo = 0;
+
+                // Topic accuracy counters: { air: [correct, total], water: [...], soilGreen: [...], lab: [...] }
+                this.topicStats = {
+                    air: [0, 0],
+                    water: [0, 0],
+                    soilGreen: [0, 0],
+                    lab: [0, 0]
+                };
+
+                // Phase 1 state
+                this.p1Idx = 0;
+                this.p1Answered = false;
+
+                // Phase 2 state
+                this.p2SelectedLeft = null;
+                this.p2Pairs = {};
+                this.p2TfSelections = {};
+
+                // Phase 3 state
+                this.p3Idx = 0;
+                this.p3Answered = false;
+                this.p3Timer = null;
+                this.p3TimeLeft = 18;
+
+                // Phase 4 state
+                this.p4Idx = 0;
+                this.p4SelectedChip = "";
+                this.p4Answered = false;
+            }
+
+            init() {
+                this.loadData();
+            }
+
+            loadData() {
+                const saved = localStorage.getItem('chiendichxanh_hoa10_data_v1');
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && Array.isArray(parsed.phase1Questions)) {
+                            this.data = parsed;
+                            return;
+                        }
+                    } catch (e) {}
+                }
+                this.data = JSON.parse(JSON.stringify(DEFAULT_GAME_DATA));
+            }
+
+            saveData() {
+                localStorage.setItem('chiendichxanh_hoa10_data_v1', JSON.stringify(this.data));
+            }
+
+            goHome() {
+                this.stopP3Timer();
+                ['phase-1-view', 'phase-2-view', 'phase-3-view', 'phase-4-view', 'screen-summary', 'campaignStepperBar', 'headerEcoMeter'].forEach(id => {
+                    document.getElementById(id).classList.add('hidden');
+                });
+                document.getElementById('screen-start').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            startSinglePhase(phaseNum) {
+                document.getElementById('campaignModeSelect').value = String(phaseNum);
+                this.startCampaign();
+            }
+
+            startCampaign() {
+                soundFX.playClick();
+                const nameVal = document.getElementById('playerNameInput').value.trim();
+                this.playerName = nameVal || "Biệt Đội Xanh 10A1";
+                this.campaignMode = document.getElementById('campaignModeSelect').value;
+
+                // Reset campaign stats
+                this.score = 0;
+                this.combo = 0;
+                this.maxCombo = 0;
+                this.topicStats = {
+                    air: [0, 0],
+                    water: [0, 0],
+                    soilGreen: [0, 0],
+                    lab: [0, 0]
+                };
+
+                document.getElementById('screen-start').classList.add('hidden');
+                document.getElementById('screen-summary').classList.add('hidden');
+                document.getElementById('campaignStepperBar').classList.remove('hidden');
+                document.getElementById('headerEcoMeter').classList.remove('hidden');
+                document.getElementById('headerEcoMeter').classList.add('flex');
+
+                this.updateGlobalHUD(20);
+
+                if (this.campaignMode === 'FULL' || this.campaignMode === '1') {
+                    this.enterPhase1();
+                } else if (this.campaignMode === '2') {
+                    this.enterPhase2();
+                } else if (this.campaignMode === '3') {
+                    this.enterPhase3();
+                } else if (this.campaignMode === '4') {
+                    this.enterPhase4();
+                }
+            }
+
+            updateGlobalHUD(ecoRestorePct = null) {
+                document.getElementById('liveScoreVal').innerText = this.score;
+                const comboChip = document.getElementById('liveComboChip');
+                if (this.combo >= 2) {
+                    comboChip.classList.remove('hidden');
+                    document.getElementById('liveComboVal').innerText = `x${this.combo}`;
+                } else {
+                    comboChip.classList.add('hidden');
+                }
+                if (ecoRestorePct !== null) {
+                    document.getElementById('headerEcoPct').innerText = `${ecoRestorePct}%`;
+                }
+            }
+
+            highlightStepper(activePhase) {
+                for (let p = 1; p <= 4; p++) {
+                    const pill = document.getElementById(`step-pill-${p}`);
+                    if (p < activePhase) {
+                        pill.className = "px-3 py-1.5 rounded-xl font-heading font-extrabold text-xs flex items-center gap-1.5 bg-emerald-100 text-emerald-800 border border-emerald-300";
+                    } else if (p === activePhase) {
+                        pill.className = "px-3 py-1.5 rounded-xl font-heading font-extrabold text-xs flex items-center gap-1.5 bg-emerald-600 text-white shadow scale-105 transition";
+                    } else {
+                        pill.className = "px-3 py-1.5 rounded-xl font-heading font-bold text-xs flex items-center gap-1.5 bg-slate-100 text-slate-500";
+                    }
+                }
+            }
+
+            hideAllPhaseViews() {
+                ['phase-1-view', 'phase-2-view', 'phase-3-view', 'phase-4-view', 'screen-summary'].forEach(id => {
+                    document.getElementById(id).classList.add('hidden');
+                });
+            }
+
+            /* ==========================================================================
+               PHA 1: RADAR PHÂN TÍCH KHÍ QUYỂN
+               ========================================================================== */
+            enterPhase1() {
+                this.hideAllPhaseViews();
+                this.highlightStepper(1);
+                document.getElementById('phase-1-view').classList.remove('hidden');
+                this.p1Idx = 0;
+                this.renderPhase1Question();
+            }
+
+            renderPhase1Question() {
+                this.p1Answered = false;
+                const list = this.data.phase1Questions;
+                const q = list[this.p1Idx];
+
+                document.getElementById('p1ProgressLabel').innerText = `Tín hiệu ${this.p1Idx + 1} / ${list.length}`;
+                document.getElementById('p1DiagramBox').innerHTML = PHASE1_SVGS[q.diagram] || PHASE1_SVGS.acid_rain;
+                document.getElementById('p1QuestionText').innerText = q.question;
+                document.getElementById('p1FeedbackBox').classList.add('hidden');
+
+                // Update AQI Meter dynamically based on progress
+                const progressRatio = this.p1Idx / list.length;
+                const currentAqi = Math.round(280 - progressRatio * 220);
+                document.getElementById('aqiNumberDisplay').innerText = currentAqi;
+                document.getElementById('aqiCleanBar').style.width = `${15 + progressRatio * 70}%`;
+
+                if (currentAqi > 180) {
+                    document.getElementById('aqiNumberDisplay').className = "font-heading font-black text-3xl sm:text-4xl text-rose-600";
+                    document.getElementById('aqiStatusBadge').innerText = "Báo động ô nhiễm!";
+                    document.getElementById('aqiStatusBadge').className = "px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-800 text-xs font-extrabold";
+                } else {
+                    document.getElementById('aqiNumberDisplay').className = "font-heading font-black text-3xl sm:text-4xl text-amber-600";
+                    document.getElementById('aqiStatusBadge').innerText = "Đang thanh lọc...";
+                    document.getElementById('aqiStatusBadge').className = "px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold";
+                }
+
+                const grid = document.getElementById('p1OptionsGrid');
+                const letters = ['A', 'B', 'C', 'D'];
+                grid.innerHTML = q.options.map((opt, idx) => `
+                    <button id="p1-opt-${idx}" onclick="app.submitPhase1Choice(${idx})"
+                            class="w-full text-left p-4 rounded-2xl bg-white hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-500 font-bold text-xs sm:text-sm text-slate-800 flex items-start gap-3 transition cursor-pointer shadow-sm">
+                        <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-800 font-heading font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
+                        <span class="pt-1 leading-snug">${opt}</span>
+                    </button>
+                `).join('');
+            }
+
+            submitPhase1Choice(chosenIdx) {
+                if (this.p1Answered) return;
+                this.p1Answered = true;
+
+                const q = this.data.phase1Questions[this.p1Idx];
+                const isCorrect = (chosenIdx === q.correct);
+                this.topicStats.air[1]++;
+
+                document.querySelectorAll('#p1OptionsGrid button').forEach(b => b.disabled = true);
+                const chosenBtn = document.getElementById(`p1-opt-${chosenIdx}`);
+                const correctBtn = document.getElementById(`p1-opt-${q.correct}`);
+
+                const fbBox = document.getElementById('p1FeedbackBox');
+                const fbTitle = document.getElementById('p1FeedbackTitle');
+                const fbExp = document.getElementById('p1FeedbackExp');
+                fbBox.classList.remove('hidden');
+
+                if (isCorrect) {
+                    soundFX.playSuccess();
+                    this.score += 100;
+                    this.combo++;
+                    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+                    this.topicStats.air[0]++;
+
+                    chosenBtn.className = "w-full text-left p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 font-bold text-xs sm:text-sm text-emerald-950 flex items-start gap-3 shadow";
+                    fbBox.className = "p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-400 space-y-2 animate-pop";
+                    fbTitle.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> <span class="text-emerald-800">Chính xác! Chỉ số AQI giảm mạnh (+100 điểm)</span>`;
+
+                    if (this.p1Idx === this.data.phase1Questions.length - 1) {
+                        document.getElementById('aqiNumberDisplay').innerText = "25";
+                        document.getElementById('aqiNumberDisplay').className = "font-heading font-black text-3xl sm:text-4xl text-emerald-600";
+                        document.getElementById('aqiStatusBadge').innerText = "Không khí Trong lành!";
+                        document.getElementById('aqiStatusBadge').className = "px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold";
+                        document.getElementById('aqiCleanBar').style.width = "100%";
+                    }
+                } else {
+                    soundFX.playError();
+                    this.combo = 0;
+                    chosenBtn.className = "w-full text-left p-4 rounded-2xl bg-rose-50 border-2 border-rose-500 font-bold text-xs sm:text-sm text-rose-950 flex items-start gap-3 animate-shake";
+                    if (correctBtn) {
+                        correctBtn.className = "w-full text-left p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 font-bold text-xs sm:text-sm text-emerald-950 flex items-start gap-3";
+                    }
+                    fbBox.className = "p-4 rounded-2xl border-2 bg-amber-50 border-amber-400 space-y-2 animate-pop";
+                    fbTitle.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600"></i> <span class="text-amber-900">Chưa chính xác! Xem phân tích bên dưới:</span>`;
+                }
+
+                fbExp.innerText = q.explanation;
+                this.updateGlobalHUD(20 + Math.round(((this.p1Idx + 1) / this.data.phase1Questions.length) * 20));
+            }
+
+            nextPhase1Step() {
+                soundFX.playClick();
+                this.p1Idx++;
+                if (this.p1Idx < this.data.phase1Questions.length) {
+                    this.renderPhase1Question();
+                } else {
+                    if (this.campaignMode === 'FULL') {
+                        this.enterPhase2();
+                    } else {
+                        this.showCampaignSummary();
+                    }
+                }
+            }
+
+            /* ==========================================================================
+               PHA 2: TRẠM XỬ LÝ NƯỚC THẢI (GHÉP CẶP & ĐÚNG/SAI)
+               ========================================================================== */
+            enterPhase2() {
+                this.hideAllPhaseViews();
+                this.highlightStepper(2);
+                document.getElementById('phase-2-view').classList.remove('hidden');
+
+                // Reset Tank Visual to turbid water (30%)
+                document.getElementById('waterTankLiquid').setAttribute('fill', '#a16207');
+                document.getElementById('waterPurityText').textContent = '30%';
+
+                document.getElementById('p2MatchingStage').classList.remove('hidden');
+                document.getElementById('p2TrueFalseStage').classList.add('hidden');
+                document.getElementById('p2FeedbackBox').classList.add('hidden');
+                document.getElementById('p2StepBadge').innerText = 'Bước 1 / 2';
+                document.getElementById('p2TaskTitle').innerText = 'Nhiệm vụ 1/2: Ghép cặp Tác nhân ô nhiễm – Biện pháp xử lý nước';
+
+                this.renderPhase2Matching();
+            }
+
+            renderPhase2Matching() {
+                this.p2SelectedLeft = null;
+                this.p2Pairs = {};
+                const verifyBtn = document.getElementById('p2VerifyMatchBtn');
+                verifyBtn.classList.remove('hidden');
+
+                const items = this.data.phase2Matching;
+                const shuffledRight = this.shuffleArray([...items]);
+
+                document.getElementById('p2LeftCol').innerHTML = items.map(item => `
+                    <div id="p2-left-${item.leftId}" onclick="app.selectP2Left('${item.leftId}')"
+                         class="match-node p-3.5 rounded-2xl bg-white border-2 border-slate-200 font-bold text-xs sm:text-sm text-slate-800 shadow-sm">
+                        ${item.leftText}
+                    </div>
+                `).join('');
+
+                document.getElementById('p2RightCol').innerHTML = shuffledRight.map(item => `
+                    <div id="p2-right-${item.rightId}" onclick="app.selectP2Right('${item.rightId}')"
+                         class="match-node p-3.5 rounded-2xl bg-white border-2 border-slate-200 font-semibold text-xs sm:text-sm text-slate-700 shadow-sm">
+                        ${item.rightText}
+                    </div>
+                `).join('');
+            }
+
+            selectP2Left(leftId) {
+                soundFX.playClick();
+                document.querySelectorAll('#p2LeftCol .match-node').forEach(el => el.classList.remove('selected'));
+                const target = document.getElementById(`p2-left-${leftId}`);
+                if (target && !target.classList.contains('matched')) {
+                    target.classList.add('selected');
+                    this.p2SelectedLeft = leftId;
+                }
+            }
+
+            selectP2Right(rightId) {
+                if (!this.p2SelectedLeft) {
+                    soundFX.playError();
+                    return;
+                }
+                soundFX.playClick();
+                this.p2Pairs[this.p2SelectedLeft] = rightId;
+
+                const leftEl = document.getElementById(`p2-left-${this.p2SelectedLeft}`);
+                const rightEl = document.getElementById(`p2-right-${rightId}`);
+                leftEl.classList.remove('selected');
+                leftEl.classList.add('matched');
+                rightEl.classList.add('matched');
+                this.p2SelectedLeft = null;
+            }
+
+            verifyPhase2Matching() {
+                const items = this.data.phase2Matching;
+                if (Object.keys(this.p2Pairs).length < items.length) {
+                    soundFX.playError();
+                    return;
+                }
+
+                let correctPairs = 0;
+                items.forEach(item => {
+                    this.topicStats.water[1]++;
+                    if (this.p2Pairs[item.leftId] === item.rightId) {
+                        correctPairs++;
+                        this.topicStats.water[0]++;
+                    }
+                });
+
+                const earned = correctPairs * 50;
+                this.score += earned;
+                if (correctPairs === items.length) {
+                    soundFX.playSuccess();
+                    this.combo++;
+                    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+                } else {
+                    soundFX.playError();
+                    this.combo = 0;
+                }
+
+                // Water becomes clearer (65%)
+                document.getElementById('waterTankLiquid').setAttribute('fill', '#0ea5e9');
+                document.getElementById('waterPurityText').textContent = '65%';
+                document.getElementById('p2VerifyMatchBtn').classList.add('hidden');
+
+                // Transition directly to Phase 2 Sub-task B (True/False)
+                setTimeout(() => {
+                    document.getElementById('p2MatchingStage').classList.add('hidden');
+                    document.getElementById('p2TrueFalseStage').classList.remove('hidden');
+                    document.getElementById('p2StepBadge').innerText = 'Bước 2 / 2';
+                    document.getElementById('p2TaskTitle').innerText = 'Nhiệm vụ 2/2: Đánh giá Đúng/Sai các chỉ số & quy trình xử lý nước';
+                    this.renderPhase2TrueFalse();
+                    this.updateGlobalHUD(50);
+                }, 400);
+            }
+
+            renderPhase2TrueFalse() {
+                this.p2TfSelections = {};
+                const list = document.getElementById('p2TfList');
+                document.getElementById('p2VerifyTfBtn').classList.remove('hidden');
+
+                list.innerHTML = this.data.phase2TrueFalse.map((st, idx) => `
+                    <div id="p2-tf-card-${idx}" class="bg-white rounded-2xl p-4 border-2 border-slate-200 shadow-sm flex flex-col justify-between gap-3">
+                        <p class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
+                            <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-extrabold mr-1">${st.label})</span>
+                            ${st.text}
+                        </p>
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                            <button id="p2-tf-${idx}-true" onclick="app.chooseP2Tf(${idx}, true)"
+                                    class="py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 text-emerald-800 font-heading font-extrabold text-xs cursor-pointer transition">
+                                ĐÚNG
+                            </button>
+                            <button id="p2-tf-${idx}-false" onclick="app.chooseP2Tf(${idx}, false)"
+                                    class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 text-rose-800 font-heading font-extrabold text-xs cursor-pointer transition">
+                                SAI
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            chooseP2Tf(idx, val) {
+                soundFX.playClick();
+                this.p2TfSelections[idx] = val;
+                const tBtn = document.getElementById(`p2-tf-${idx}-true`);
+                const fBtn = document.getElementById(`p2-tf-${idx}-false`);
+                if (val === true) {
+                    tBtn.className = "py-2 rounded-xl bg-emerald-600 border-2 border-emerald-700 text-white font-heading font-extrabold text-xs shadow cursor-pointer";
+                    fBtn.className = "py-2 rounded-xl bg-slate-100 border-2 border-slate-200 text-slate-500 font-heading font-bold text-xs cursor-pointer";
+                } else {
+                    fBtn.className = "py-2 rounded-xl bg-rose-600 border-2 border-rose-700 text-white font-heading font-extrabold text-xs shadow cursor-pointer";
+                    tBtn.className = "py-2 rounded-xl bg-slate-100 border-2 border-slate-200 text-slate-500 font-heading font-bold text-xs cursor-pointer";
+                }
+            }
+
+            verifyPhase2TrueFalse() {
+                const list = this.data.phase2TrueFalse;
+                if (Object.keys(this.p2TfSelections).length < list.length) {
+                    soundFX.playError();
+                    return;
+                }
+
+                document.getElementById('p2VerifyTfBtn').classList.add('hidden');
+                let rightCount = 0;
+                let expHtml = '';
+
+                list.forEach((st, idx) => {
+                    this.topicStats.water[1]++;
+                    const isRight = (this.p2TfSelections[idx] === st.correct);
+                    const card = document.getElementById(`p2-tf-card-${idx}`);
+                    if (isRight) {
+                        rightCount++;
+                        this.topicStats.water[0]++;
+                        card.className = "bg-emerald-50 rounded-2xl p-4 border-2 border-emerald-500 shadow-sm flex flex-col justify-between gap-3";
+                    } else {
+                        card.className = "bg-rose-50 rounded-2xl p-4 border-2 border-rose-500 shadow-sm flex flex-col justify-between gap-3";
+                    }
+                    expHtml += `<p><strong>Ý ${st.label}):</strong> ${st.explanation}</p>`;
+                });
+
+                const earned = rightCount * 50;
+                this.score += earned;
+                if (rightCount >= 3) {
+                    soundFX.playSuccess();
+                    this.combo++;
+                    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+                } else {
+                    soundFX.playError();
+                    this.combo = 0;
+                }
+
+                // Tank becomes crystal clear cyan (100%)
+                document.getElementById('waterTankLiquid').setAttribute('fill', '#06b6d4');
+                document.getElementById('waterPurityText').textContent = '100%';
+
+                const fbBox = document.getElementById('p2FeedbackBox');
+                fbBox.classList.remove('hidden');
+                fbBox.className = "p-4 rounded-2xl border-2 bg-teal-50 border-teal-400 space-y-2 animate-pop";
+                document.getElementById('p2FeedbackTitle').innerHTML =
+                    `<i class="fa-solid fa-droplet text-teal-600 mr-1"></i> Nguồn nước đã được làm sạch 100%! Đạt ${rightCount}/4 ý (+${earned} điểm)`;
+                document.getElementById('p2FeedbackBody').innerHTML = expHtml;
+
+                this.updateGlobalHUD(60);
+            }
+
+            advanceFromPhase2() {
+                soundFX.playClick();
+                if (this.campaignMode === 'FULL') {
+                    this.enterPhase3();
+                } else {
+                    this.showCampaignSummary();
+                }
+            }
+
+            /* ==========================================================================
+               PHA 3: BĂNG CHUYỀN PHÂN LOẠI RÁC THẢI & HÓA HỌC XANH
+               ========================================================================== */
+            enterPhase3() {
+                this.hideAllPhaseViews();
+                this.highlightStepper(3);
+                document.getElementById('phase-3-view').classList.remove('hidden');
+                this.p3Idx = 0;
+                this.renderPhase3Item();
+            }
+
+            renderPhase3Item() {
+                this.p3Answered = false;
+                const list = this.data.phase3Conveyor;
+                const item = list[this.p3Idx];
+
+                document.getElementById('p3ItemCounter').innerText = `Thẻ ${this.p3Idx + 1} / ${list.length}`;
+                document.getElementById('p3ItemBadge').innerText = `Mẫu vật / Tình huống #${this.p3Idx + 1}`;
+                document.getElementById('p3ItemText').innerText = item.text;
+                document.getElementById('p3FeedbackBox').classList.add('hidden');
+
+                document.querySelectorAll('.p4-bin').forEach(b => b.disabled = false);
+
+                // Start 18s Conveyor Timer
+                this.stopP3Timer();
+                this.p3TimeLeft = 18;
+                document.getElementById('p3TimerText').innerText = `${this.p3TimeLeft}s`;
+                this.p3Timer = setInterval(() => {
+                    if (this.p3TimeLeft > 0) {
+                        this.p3TimeLeft--;
+                        document.getElementById('p3TimerText').innerText = `${this.p3TimeLeft}s`;
+                    } else {
+                        this.stopP3Timer();
+                        if (!this.p3Answered) {
+                            this.sortConveyorItem('TIMEOUT');
+                        }
+                    }
+                }, 1000);
+            }
+
+            stopP3Timer() {
+                if (this.p3Timer) {
+                    clearInterval(this.p3Timer);
+                    this.p3Timer = null;
+                }
+            }
+
+            sortConveyorItem(chosenCat) {
+                if (this.p3Answered) return;
+                this.p3Answered = true;
+                this.stopP3Timer();
+
+                const item = this.data.phase3Conveyor[this.p3Idx];
+                const isCorrect = (chosenCat === item.category);
+                this.topicStats.soilGreen[1]++;
+
+                document.querySelectorAll('.p4-bin').forEach(b => b.disabled = true);
+
+                const fbBox = document.getElementById('p3FeedbackBox');
+                const fbTitle = document.getElementById('p3FeedbackTitle');
+                const fbExp = document.getElementById('p3FeedbackExp');
+                fbBox.classList.remove('hidden');
+
+                if (isCorrect) {
+                    soundFX.playSuccess();
+                    const bonus = Math.max(0, this.p3TimeLeft * 2);
+                    const earned = 80 + bonus;
+                    this.score += earned;
+                    this.combo++;
+                    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+                    this.topicStats.soilGreen[0]++;
+
+                    fbBox.className = "p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-400 space-y-2 animate-pop";
+                    fbTitle.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Phân loại chính xác! (+${earned} điểm)`;
+                } else {
+                    soundFX.playError();
+                    this.combo = 0;
+                    fbBox.className = "p-4 rounded-2xl border-2 bg-rose-50 border-rose-400 space-y-2 animate-pop";
+                    fbTitle.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 mr-1"></i> ${chosenCat === 'TIMEOUT' ? 'Hết thời gian băng chuyền!' : 'Chưa đúng cổng phân loại!'}`;
+                }
+
+                fbExp.innerText = item.explanation;
+                this.updateGlobalHUD(60 + Math.round(((this.p3Idx + 1) / this.data.phase3Conveyor.length) * 20));
+            }
+
+            nextConveyorItem() {
+                soundFX.playClick();
+                this.p3Idx++;
+                if (this.p3Idx < this.data.phase3Conveyor.length) {
+                    this.renderPhase3Item();
+                } else {
+                    if (this.campaignMode === 'FULL') {
+                        this.enterPhase4();
+                    } else {
+                        this.showCampaignSummary();
+                    }
+                }
+            }
+
+            /* ==========================================================================
+               PHA 4: PHÒNG LAB XỬ LÝ SỰ CỐ MÔI TRƯỜNG
+               ========================================================================== */
+            enterPhase4() {
+                this.hideAllPhaseViews();
+                this.highlightStepper(4);
+                document.getElementById('phase-4-view').classList.remove('hidden');
+                this.p4Idx = 0;
+                this.renderPhase4Scenario();
+            }
+
+            renderPhase4Scenario() {
+                this.p4Answered = false;
+                this.p4SelectedChip = "";
+
+                const list = this.data.phase4Scenarios;
+                const sc = list[this.p4Idx];
+
+                document.getElementById('p4ProgressLabel').innerText = `Sự cố ${this.p4Idx + 1} / ${list.length}`;
+                document.getElementById('p4ScenarioText').innerText = sc.scenario;
+                document.getElementById('p4EquationPrefix').innerText = sc.prefix;
+                document.getElementById('p4BlankSlot').innerText = "[ ? ]";
+                document.getElementById('p4EquationSuffix').innerText = sc.suffix;
+
+                document.getElementById('p4FeedbackBox').classList.add('hidden');
+                const execBtn = document.getElementById('p4ExecuteBtn');
+                execBtn.classList.remove('hidden');
+
+                const shuffledChips = this.shuffleArray([...sc.chips]);
+                document.getElementById('p4ChipsContainer').innerHTML = shuffledChips.map(chip => `
+                    <button onclick="app.selectLabChip('${chip.replace(/'/g, "\\'")}')"
+                            class="lab-chip-btn px-5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-400 font-heading font-extrabold text-sm text-emerald-950 shadow-sm transition cursor-pointer">
+                        ${chip}
+                    </button>
+                `).join('');
+            }
+
+            selectLabChip(chipVal) {
+                if (this.p4Answered) return;
+                soundFX.playClick();
+                this.p4SelectedChip = chipVal;
+                document.getElementById('p4BlankSlot').innerText = chipVal;
+            }
+
+            executeLabReaction() {
+                if (this.p4Answered) return;
+                if (!this.p4SelectedChip) {
+                    soundFX.playError();
+                    return;
+                }
+
+                this.p4Answered = true;
+                const sc = this.data.phase4Scenarios[this.p4Idx];
+                const isCorrect = (this.p4SelectedChip === sc.correctChip);
+                this.topicStats.lab[1]++;
+
+                document.getElementById('p4ExecuteBtn').classList.add('hidden');
+                document.querySelectorAll('.lab-chip-btn').forEach(b => b.disabled = true);
+
+                const fbBox = document.getElementById('p4FeedbackBox');
+                const fbTitle = document.getElementById('p4FeedbackTitle');
+                const fbExp = document.getElementById('p4FeedbackExp');
+                fbBox.classList.remove('hidden');
+
+                if (isCorrect) {
+                    soundFX.playSuccess();
+                    this.score += 120;
+                    this.combo++;
+                    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+                    this.topicStats.lab[0]++;
+
+                    fbBox.className = "p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-400 space-y-2 animate-pop";
+                    fbTitle.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Phản ứng xử lý thành công! (+120 điểm)`;
+                } else {
+                    soundFX.playError();
+                    this.combo = 0;
+                    document.getElementById('p4BlankSlot').innerText = sc.correctChip;
+                    fbBox.className = "p-4 rounded-2xl border-2 bg-amber-50 border-amber-400 space-y-2 animate-pop";
+                    fbTitle.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i> Đáp án chuẩn phải là: ${sc.correctChip}`;
+                }
+
+                fbExp.innerText = sc.explanation;
+                this.updateGlobalHUD(80 + Math.round(((this.p4Idx + 1) / this.data.phase4Scenarios.length) * 20));
+            }
+
+            nextPhase4Step() {
+                soundFX.playClick();
+                this.p4Idx++;
+                if (this.p4Idx < this.data.phase4Scenarios.length) {
+                    this.renderPhase4Scenario();
+                } else {
+                    this.showCampaignSummary();
+                }
+            }
+
+            /* ==========================================================================
+               FINAL CAMPAIGN SUMMARY
+               ========================================================================== */
+            showCampaignSummary() {
+                this.stopP3Timer();
+                this.hideAllPhaseViews();
+                document.getElementById('campaignStepperBar').classList.add('hidden');
+                document.getElementById('screen-summary').classList.remove('hidden');
+
+                let totalCorrect = 0;
+                let totalTasks = 0;
+                Object.values(this.topicStats).forEach(([c, t]) => {
+                    totalCorrect += c;
+                    totalTasks += t;
+                });
+
+                const accuracy = totalTasks > 0 ? Math.round((totalCorrect / totalTasks) * 100) : 100;
+                const ecoRestore = Math.min(100, Math.max(40, accuracy));
+
+                document.getElementById('sumEcoRestore').innerText = `${ecoRestore}%`;
+                document.getElementById('sumTotalScore').innerText = this.score;
+                document.getElementById('sumCorrectTasks').innerText = `${totalCorrect}/${totalTasks}`;
+                document.getElementById('sumMaxCombo').innerText = this.maxCombo;
+                document.getElementById('summaryPlayerText').innerText =
+                    `Chúc mừng ${this.playerName} đã hoàn thành nhiệm vụ giải cứu môi trường!`;
+
+                const badgeTitle = document.getElementById('summaryBadgeTitle');
+                const adviceText = document.getElementById('summaryAdviceText');
+
+                if (accuracy >= 85) {
+                    badgeTitle.innerText = "🏆 ĐẠI SỨ HÀNH TINH XANH";
+                    adviceText.innerText = "Xuất sắc! Bạn nắm vững toàn diện kiến thức Chuyên đề 2 Hóa học 10 từ ô nhiễm không khí, nước, đất đến 12 nguyên tắc Hóa học xanh và ứng dụng thực tiễn.";
+                } else if (accuracy >= 60) {
+                    badgeTitle.innerText = "🌿 CHUYÊN GIA HÓA HỌC MÔI TRƯỜNG";
+                    adviceText.innerText = "Kết quả rất tốt! Hãy ôn tập thêm các phương trình xử lý khí thải (SO₂, NOₓ), khử chua đất và phân biệt điểm chớp cháy để đạt điểm tối đa nhé.";
+                } else {
+                    badgeTitle.innerText = "🌱 CHIẾN BINH XANH TẬP SỰ";
+                    adviceText.innerText = "Khởi đầu đầy nỗ lực! Hãy chơi lại từng Pha để ghi nhớ kĩ các tác nhân gây ô nhiễm và giải pháp Hóa học xanh nhé.";
+                }
+
+                // Render Topic Bars
+                const topicsMeta = [
+                    { key: 'air', label: '1. Ô nhiễm & Thanh lọc Không khí (Pha 1)' },
+                    { key: 'water', label: '2. Ô nhiễm & Xử lý Nguồn nước (Pha 2)' },
+                    { key: 'soilGreen', label: '3. Ô nhiễm Đất & Hóa học xanh (Pha 3)' },
+                    { key: 'lab', label: '4. Vận dụng Xử lý Sự cố Thực tiễn (Pha 4)' }
+                ];
+
+                let barsHtml = '';
+                topicsMeta.forEach(tm => {
+                    const [c, t] = this.topicStats[tm.key];
+                    if (t === 0) return;
+                    const pct = Math.round((c / t) * 100);
+                    barsHtml += `
+                        <div class="space-y-1">
+                            <div class="flex justify-between font-bold text-slate-700">
+                                <span>${tm.label}</span>
+                                <span class="text-emerald-700">${c}/${t} (${pct}%)</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-emerald-500 to-sky-500 rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+                document.getElementById('summaryTopicBars').innerHTML = barsHtml;
+
+                soundFX.playSuccess();
+                if (window.confetti) {
+                    confetti({ particleCount: 160, spread: 85, origin: { y: 0.6 } });
+                }
+            }
+
+            /* ==========================================================================
+               TEACHER QUESTION BANK MANAGER
+               ========================================================================== */
+            openBankModal() {
+                soundFX.playClick();
+                this.renderBankList();
+                document.getElementById('bankModal').classList.remove('hidden');
+            }
+
+            closeBankModal() {
+                soundFX.playClick();
+                document.getElementById('bankModal').classList.add('hidden');
+            }
+
+            renderBankList() {
+                const container = document.getElementById('bankListContainer');
+                const letters = ['A', 'B', 'C', 'D'];
+                container.innerHTML = this.data.phase1Questions.map((q, idx) => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-extrabold">Pha 1 • Câu ${idx + 1}</span>
+                            <p class="font-bold text-xs sm:text-sm text-slate-900">${q.question}</p>
+                            <p class="text-xs font-bold text-emerald-700">Đáp án đúng: ${letters[q.correct]}. ${q.options[q.correct]}</p>
+                        </div>
+                        <button onclick="app.deleteP1Question(${idx})" class="text-rose-500 hover:text-rose-700 p-1.5 text-xs cursor-pointer" title="Xóa câu hỏi">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            toggleAddP1Form() {
+                document.getElementById('addP1Form').classList.toggle('hidden');
+            }
+
+            saveNewP1Question() {
+                const question = document.getElementById('newP1Q').value.trim();
+                const optA = document.getElementById('newP1A').value.trim();
+                const optB = document.getElementById('newP1B').value.trim();
+                const optC = document.getElementById('newP1C').value.trim();
+                const optD = document.getElementById('newP1D').value.trim();
+                const correct = parseInt(document.getElementById('newP1Correct').value);
+                const exp = document.getElementById('newP1Exp').value.trim() || "Đáp án chính xác theo Chuyên đề Hóa học 10.";
+
+                if (!question || !optA || !optB || !optC || !optD) return;
+
+                this.data.phase1Questions.push({
+                    id: "CUSTOM-" + Date.now(),
+                    diagram: "greenhouse",
+                    question,
+                    options: [optA, optB, optC, optD],
+                    correct,
+                    explanation: exp
+                });
+
+                this.saveData();
+                this.toggleAddP1Form();
+                this.renderBankList();
+            }
+
+            deleteP1Question(idx) {
+                if (this.data.phase1Questions.length <= 2) return;
+                this.data.phase1Questions.splice(idx, 1);
+                this.saveData();
+                this.renderBankList();
+            }
+
+            resetDefaultData() {
+                this.data = JSON.parse(JSON.stringify(DEFAULT_GAME_DATA));
+                this.saveData();
+                this.renderBankList();
+            }
+
+            shuffleArray(arr) {
+                const a = [...arr];
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+        }
+
+        // Launch Application on Window Load
+        let app;
+        window.onload = function () {
+            app = new GreenCampaignApp();
+            app.init();
+        };
+    </script>
+</body>
+</html>

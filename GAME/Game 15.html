@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trò Chơi Lật Hình - Hóa Học Và Phản Ứng Cháy, Nổ (Hóa Học 10)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Be Vietnam Pro & Lexend (Sans-serif hiện đại, không chân, dễ đọc) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Lexend:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                        heading: ['"Lexend"', '"Be Vietnam Pro"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: linear-gradient(135deg, #fff8eb 0%, #ffedd5 45%, #e0f7fa 100%);
+            min-height: 100vh;
+            color: #1e293b;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Lexend', 'Be Vietnam Pro', sans-serif;
+        }
+
+        .glass-card {
+            background: rgba(255, 253, 249, 0.92);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 14px 36px -6px rgba(255, 122, 0, 0.14), 0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        /* ==========================================================================
+           PUZZLE BOARD & 3D TILE FLIP ANIMATION
+           ========================================================================== */
+        .puzzle-stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 5px solid #ff7a00;
+            box-shadow: 0 18px 40px -8px rgba(234, 88, 12, 0.35), 0 0 0 4px #fff7ed;
+            background: #ffffff;
+        }
+
+        .puzzle-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+        }
+
+        .puzzle-grid-6 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+        }
+
+        .puzzle-tile {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease, filter 0.2s ease;
+            transform-style: preserve-3d;
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .puzzle-tile:hover:not(.tile-opened) {
+            filter: brightness(1.06);
+            z-index: 10;
+        }
+
+        /* Trạng thái 0: Chưa mở */
+        .tile-unopened {
+            opacity: 1;
+            transform: rotateY(0deg) scale(1);
+        }
+
+        /* Trạng thái 1: Đang chọn / Đã mở câu hỏi */
+        .tile-question-viewed {
+            box-shadow: inset 0 0 0 4px #ffffff, 0 0 20px rgba(255, 183, 3, 0.8);
+        }
+
+        /* Trạng thái 2: Đã hiện đáp án -> Sẵn sàng bấm lần 3 để lật hình */
+        @keyframes readyPulse {
+            0%, 100% { transform: scale(1); box-shadow: inset 0 0 0 5px #fef08a; }
+            50% { transform: scale(0.985); box-shadow: inset 0 0 0 8px #ffffff; }
+        }
+        .tile-answer-ready {
+            animation: readyPulse 1.4s infinite ease-in-out;
+        }
+
+        /* Trạng thái 3: Đã lật mở mảnh ghép (ẩn mảnh che để lộ bức tranh nền) */
+        .tile-opened {
+            opacity: 0;
+            transform: rotateY(95deg) scale(0.85);
+            pointer-events: none;
+        }
+
+        /* Bảng màu 6 mảnh ghép tươi sáng gắn liền chủ đề Hóa học & Nhiệt năng */
+        .tile-theme-0 { background: linear-gradient(135deg, #ff7a00 0%, #ff5400 100%); }
+        .tile-theme-1 { background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%); }
+        .tile-theme-2 { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .tile-theme-3 { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .tile-theme-4 { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); }
+        .tile-theme-5 { background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-slow {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Thanh cuộn tinh gọn */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff7ed;
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #fdba74;
+            border-radius: 99px;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen">
+
+    <!-- ==================== HEADER BAR ==================== -->
+    <header class="glass-card sticky top-0 z-40 px-3 sm:px-6 py-2.5 border-b border-orange-200/80">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-orange-500 via-amber-400 to-rose-500 text-white flex items-center justify-center shadow-lg shadow-orange-500/30 shrink-0">
+                    <i class="fa-solid fa-fire-flame-curved text-2xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-heading font-black text-base sm:text-xl tracking-tight bg-gradient-to-r from-orange-600 via-rose-600 to-teal-700 bg-clip-text text-transparent leading-tight">
+                            TRÒ CHƠI LẬT HÌNH: HÓA HỌC & CHÁY, NỔ
+                        </h1>
+                        <span class="hidden lg:inline-block px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[11px] font-extrabold border border-orange-300">
+                            Chuyên đề Hóa học 10 • GDPT 2018
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-500 font-medium hidden sm:block">
+                        Khám phá bức tranh bí ẩn qua từng mảnh ghép tri thức Phòng chống cháy, nổ
+                    </p>
+                </div>
+            </div>
+
+            <!-- Controls & Teacher Tools -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <!-- Round Switcher -->
+                <div class="bg-orange-50 border border-orange-200 rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-layer-group text-orange-600 text-xs"></i>
+                    <select id="roundSelect" onchange="game.selectRound(this.value)" class="bg-transparent font-bold text-xs sm:text-sm text-slate-800 focus:outline-none cursor-pointer">
+                        <option value="0" selected>Vòng 1: Tam Giác Cháy (4 ô)</option>
+                        <option value="1">Vòng 2: Nổ Vật Lí & Hóa Học (4 ô)</option>
+                        <option value="2">Vòng 3: An Toàn PCCC (4 ô)</option>
+                        <option value="3">Vòng 4: Tổng Hợp Nâng Cao (6 ô)</option>
+                    </select>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button onclick="soundFX.toggle()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer" title="Bật / Tắt Âm thanh">
+                    <i id="soundIcon" class="fa-solid fa-volume-high text-amber-600"></i>
+                    <span id="soundLabel" class="hidden md:inline">Âm thanh</span>
+                </button>
+
+                <!-- Teacher Question Editor -->
+                <button onclick="game.openTeacherModal()" class="px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer" title="Chỉnh sửa câu hỏi & đáp án">
+                    <i class="fa-solid fa-pen-to-square text-teal-600"></i>
+                    <span class="hidden sm:inline">Sửa câu hỏi</span>
+                </button>
+
+                <!-- Reset Current Round -->
+                <button onclick="game.resetCurrentRound()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer" title="Úp lại toàn bộ mảnh ghép vòng này">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span class="hidden md:inline">Chơi lại vòng</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN GAME WORKSPACE ==================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 flex flex-col justify-center">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            
+            <!-- ============================================================
+                 CỘT TRÁI (8/12): KHUNG TRANH BÍ ẨN & CÁC MẢNH GHÉP LẬT HÌNH
+            ============================================================ -->
+            <section class="lg:col-span-8 space-y-3.5">
+                
+                <!-- Thanh hướng dẫn 3 bước bấm chuẩn PPT -->
+                <div class="glass-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                    <div class="flex items-center gap-2 font-bold text-slate-700">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-orange-500 text-white font-extrabold text-xs">Luật chơi 3 bước</span>
+                        <span id="stepGuideText">Click 1: Mở câu hỏi ➔ Click 2: Hiện đáp án ➔ Click 3: Lật mảnh ghép!</span>
+                    </div>
+                    <div class="font-extrabold text-teal-700 bg-teal-50 px-3 py-1 rounded-xl border border-teal-200">
+                        Đã lật: <span id="flippedCounter">0/4</span> mảnh
+                    </div>
+                </div>
+
+                <!-- KHUNG SÂN KHẤU LẬT HÌNH (PUZZLE STAGE) -->
+                <div class="puzzle-stage" id="puzzleStage">
+                    <!-- Lớp nền dưới cùng: Bức tranh minh họa SVG Hóa học 10 sắc nét -->
+                    <div id="mysteryPictureLayer" class="absolute inset-0 w-full h-full bg-white flex items-center justify-center">
+                        <!-- Custom SVG Illustration injected dynamically per round -->
+                    </div>
+
+                    <!-- Lớp phủ trên cùng: Lưới các mảnh ghép số 1, 2, 3, 4 (hoặc 1..6) -->
+                    <div id="puzzleTilesOverlay" class="absolute inset-0 w-full h-full puzzle-grid-4 z-10">
+                        <!-- Puzzle Tiles rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Thanh nút hành động dưới khung tranh -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <!-- Nút đoán từ khóa / bức tranh bí mật -->
+                    <button id="guessPictureBtn" onclick="game.openGuessModal()" class="flex-1 sm:flex-none px-6 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-heading font-extrabold text-sm sm:text-base shadow-lg shadow-orange-500/30 flex items-center justify-center gap-2.5 transition transform active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-magnifying-glass-sparkles text-lg"></i>
+                        <span>ĐOÁN BỨC TRANH BÍ MẬT</span>
+                    </button>
+
+                    <!-- Nút Mở toàn bộ tranh & Xem Lời dẫn vào bài học -->
+                    <button id="revealFullLessonBtn" onclick="game.revealAllAndShowLesson()" class="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-heading font-extrabold text-sm sm:text-base shadow-lg shadow-teal-600/25 flex items-center justify-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-book-open-reader"></i>
+                        <span>Lật Hết & Vào Bài Học</span>
+                    </button>
+                </div>
+
+            </section>
+
+            <!-- ============================================================
+                 CỘT PHẢI (4/12): BẢNG THEO DÕI TRẠNG THÁI Ô CHỮ & LỜI DẪN BÀI HỌC
+            ============================================================ -->
+            <aside class="lg:col-span-4 space-y-4">
+                
+                <!-- Card Danh sách các câu hỏi / mảnh ghép trong vòng hiện tại -->
+                <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-orange-100 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center font-bold">
+                                <i class="fa-solid fa-puzzle-piece"></i>
+                            </div>
+                            <div>
+                                <h2 id="sidebarRoundTitle" class="font-heading font-extrabold text-base text-slate-900">Vòng 1: Tam Giác Cháy</h2>
+                                <p class="text-xs text-slate-500">Bấm vào ô số trên tranh hoặc chọn nhanh bên dưới</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Danh sách trạng thái từng mảnh ghép -->
+                    <div id="tileStatusList" class="space-y-2.5">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Card Chú thích 3 bước thao tác trực quan -->
+                <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-2.5 bg-gradient-to-br from-white to-orange-50/70">
+                    <h3 class="font-heading font-extrabold text-sm text-orange-900 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info text-orange-500"></i>
+                        <span>Trạng thái từng mảnh ghép:</span>
+                    </h3>
+                    <div class="space-y-2 text-xs font-semibold text-slate-600">
+                        <div class="flex items-center gap-2.5 bg-white p-2 rounded-xl border border-slate-100">
+                            <span class="w-6 h-6 rounded-lg bg-orange-500 text-white font-black flex items-center justify-center shrink-0">1</span>
+                            <span><strong>Click lần 1:</strong> Mở câu hỏi Hóa học 10</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 bg-white p-2 rounded-xl border border-slate-100">
+                            <span class="w-6 h-6 rounded-lg bg-amber-400 text-slate-950 font-black flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-xs"></i></span>
+                            <span><strong>Click lần 2:</strong> Hiện đáp án & giải thích</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 bg-white p-2 rounded-xl border border-slate-100">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-500 text-white font-black flex items-center justify-center shrink-0"><i class="fa-solid fa-eye text-xs"></i></span>
+                            <span><strong>Click lần 3:</strong> Lật mở mảnh hình bí ẩn</span>
+                        </div>
+                    </div>
+                </div>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="glass-card border-t border-orange-200/70 py-2.5 px-4 text-center text-xs text-slate-600 font-medium">
+        <strong>Trò Chơi Lật Hình Khám Phá</strong> • Chuyên đề học tập Hóa học 10: <em>Hóa học trong việc phòng chống cháy, nổ</em> (GDPT 2018)
+    </footer>
+
+    <!-- ================================================================
+         MODAL 1: CỬA SỔ CÂU HỎI & ĐÁP ÁN MẢNH GHÉP (BƯỚC 1 & BƯỚC 2)
+    ================================================================ -->
+    <div id="questionModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-[#fffdf9] rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border-4 border-orange-400 animate-pop">
+            
+            <!-- Modal Header -->
+            <div id="qModalHeader" class="px-6 py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span id="qModalTileBadge" class="w-10 h-10 rounded-2xl bg-white text-orange-600 font-heading font-black text-xl flex items-center justify-center shadow">
+                        1
+                    </span>
+                    <div>
+                        <h3 id="qModalTitle" class="font-heading font-extrabold text-lg">CÂU HỎI MẢNH GHÉP SỐ 1</h3>
+                        <p class="text-xs text-orange-100 font-medium">Chuyên đề Hóa học 10 • Phản ứng cháy, nổ</p>
+                    </div>
+                </div>
+
+                <!-- Optional 30s Timer & Close -->
+                <div class="flex items-center gap-2">
+                    <div class="bg-black/20 px-3 py-1 rounded-xl flex items-center gap-1.5 font-heading font-extrabold text-sm">
+                        <i class="fa-regular fa-clock"></i>
+                        <span id="qModalTimer">30s</span>
+                    </div>
+                    <button onclick="game.closeQuestionModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer" title="Đóng tạm thời">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 sm:p-7 space-y-5">
+                <!-- Question Text -->
+                <div class="bg-orange-50/90 border-2 border-orange-200 rounded-2xl p-5">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-orange-600 mb-1.5">
+                        <i class="fa-solid fa-flask mr-1"></i> Câu hỏi thử thách:
+                    </div>
+                    <p id="qModalText" class="font-heading font-bold text-lg sm:text-xl text-slate-900 leading-relaxed">
+                        Nội dung câu hỏi sẽ hiển thị tại đây...
+                    </p>
+                </div>
+
+                <!-- Optional Quick Choices Hint (if teacher wants students to pick or answer verbally) -->
+                <div id="qModalOptionsHint" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <!-- Rendered if question has 4 quick options -->
+                </div>
+
+                <!-- Answer & Scientific Explanation Box (Revealed on Click 2) -->
+                <div id="qModalAnswerBox" class="hidden rounded-2xl p-5 bg-emerald-50 border-2 border-emerald-400 space-y-2 animate-pop">
+                    <div class="flex items-center gap-2 font-heading font-extrabold text-emerald-800 text-base sm:text-lg">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-xl"></i>
+                        <span>ĐÁP ÁN CHÍNH XÁC:</span>
+                    </div>
+                    <p id="qModalAnswerText" class="font-heading font-extrabold text-base sm:text-lg text-emerald-950">
+                        Đáp án chuẩn Hóa học 10...
+                    </p>
+                    <p id="qModalExplanationText" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed pt-1 border-t border-emerald-200">
+                        Giải thích kiến thức hóa học...
+                    </p>
+                </div>
+
+                <!-- Action Footer Buttons (Controls Click 2 -> Click 3) -->
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="game.closeQuestionModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm cursor-pointer">
+                        Quay lại bảng ô
+                    </button>
+
+                    <div class="flex items-center gap-2.5 ml-auto">
+                        <!-- Click 2 Button: Hiện Đáp Án -->
+                        <button id="btnStep2RevealAnswer" onclick="game.revealAnswerInModal()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-heading font-extrabold text-sm sm:text-base shadow-lg flex items-center gap-2 cursor-pointer transition">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>HIỆN ĐÁP ÁN (BƯỚC 2)</span>
+                        </button>
+
+                        <!-- Click 3 Button: Lật Mảnh Ghép -->
+                        <button id="btnStep3FlipTile" onclick="game.flipTileFromModal()" class="hidden px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-heading font-extrabold text-sm sm:text-base shadow-lg flex items-center gap-2 cursor-pointer transition transform hover:scale-105">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>LẬT MẢNH GHÉP (BƯỚC 3)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         MODAL 2: ĐOÁN BỨC TRANH BÍ MẬT (GUESS MYSTERY IMAGE)
+    ================================================================ -->
+    <div id="guessModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-[#fffdf9] rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl border-4 border-teal-500 space-y-5 animate-pop">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-heading font-extrabold text-lg text-slate-900">ĐOÁN BỨC TRANH BÍ MẬT</h3>
+                        <p class="text-xs text-slate-500">Chọn chủ đề hóa học tương ứng với hình ảnh ẩn sau các mảnh ghép</p>
+                    </div>
+                </div>
+                <button onclick="game.closeGuessModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="guessOptionsContainer" class="space-y-2.5">
+                <!-- 4 Keyword options rendered dynamically -->
+            </div>
+
+            <div id="guessFeedbackAlert" class="hidden p-3.5 rounded-2xl text-xs sm:text-sm font-bold text-center"></div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         MODAL 3: LỜI DẪN VÀO BÀI HỌC & GIẢI MÃ BỨC TRANH (LESSON LEAD-IN)
+    ================================================================ -->
+    <div id="lessonLeadModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-[#fffdf9] rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border-4 border-orange-500 my-auto animate-pop">
+            
+            <!-- Header -->
+            <div class="px-6 py-4 bg-gradient-to-r from-orange-600 via-amber-500 to-teal-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-fire-flame-curved text-2xl text-yellow-200"></i>
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-100">Chúc Mừng Giải Mã Thành Công Bức Tranh!</span>
+                        <h3 id="lessonKeywordTitle" class="font-heading font-black text-xl sm:text-2xl">
+                            TAM GIÁC CHÁY (FIRE TRIANGLE)
+                        </h3>
+                    </div>
+                </div>
+                <button onclick="game.closeLessonModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Content -->
+            <div class="p-6 sm:p-7 space-y-5 max-h-[80vh] overflow-y-auto">
+                <!-- Full Picture Preview inside Lesson Lead-in -->
+                <div id="lessonPicturePreview" class="w-full max-w-lg mx-auto aspect-[16/10] rounded-2xl overflow-hidden border-2 border-orange-200 shadow-md bg-white">
+                    <!-- Cloned SVG picture -->
+                </div>
+
+                <!-- Lời dẫn vào bài học (Adapted from PPT Slide 5 pedagogical structure) -->
+                <div class="bg-gradient-to-br from-orange-50 to-amber-50 border-2 border-orange-200 rounded-2xl p-5 space-y-2.5">
+                    <div class="flex items-center gap-2 font-heading font-extrabold text-orange-900 text-base sm:text-lg">
+                        <i class="fa-solid fa-chalkboard-user text-orange-600"></i>
+                        <span>LỜI DẪN VÀO BÀI HỌC (CHUYÊN ĐỀ HÓA HỌC 10):</span>
+                    </div>
+                    <p id="lessonLeadInParagraph" class="text-sm sm:text-base text-slate-800 leading-relaxed font-medium">
+                        Lời dẫn vào bài học...
+                    </p>
+                </div>
+
+                <!-- Key Takeaways Bullet Points -->
+                <div class="bg-teal-50/80 border border-teal-200 rounded-2xl p-4 space-y-2">
+                    <h4 class="font-heading font-extrabold text-sm text-teal-900">
+                        <i class="fa-solid fa-atom text-teal-600 mr-1.5"></i>Kiến thức trọng tâm rút ra từ bức tranh:
+                    </h4>
+                    <ul id="lessonTakeawaysList" class="text-xs sm:text-sm text-slate-700 space-y-1.5 font-medium list-disc pl-5">
+                        <!-- Bullets -->
+                    </ul>
+                </div>
+
+                <!-- Footer Controls -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <button onclick="game.closeLessonModal()" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm cursor-pointer">
+                        Xem lại bức tranh trên bảng
+                    </button>
+                    <button onclick="game.nextRound()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-teal-600 hover:from-orange-600 hover:to-teal-700 text-white font-heading font-extrabold text-sm shadow-lg flex items-center gap-2 cursor-pointer">
+                        <span>Chuyển sang Vòng tiếp theo</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         MODAL 4: CÔNG CỤ CHỈNH SỬA CÂU HỎI DÀNH CHO GIÁO VIÊN
+    ================================================================ -->
+    <div id="teacherModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border-2 border-teal-300 animate-pop">
+            <div class="px-6 py-4 bg-gradient-to-r from-teal-700 to-emerald-700 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-pen-to-square text-amber-300 text-xl"></i>
+                    <div>
+                        <h3 class="font-heading font-bold text-lg">Tùy Chỉnh Câu Hỏi & Đáp Án Vòng Hiện Tại</h3>
+                        <p class="text-xs text-teal-100">Giáo viên có thể sửa nội dung câu hỏi/đáp án cho khớp với giáo án trên lớp</p>
+                    </div>
+                </div>
+                <button onclick="game.closeTeacherModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="teacherEditFormContainer" class="p-5 overflow-y-auto flex-grow space-y-4">
+                <!-- Dynamic inputs for each tile in current round -->
+            </div>
+
+            <div class="px-6 py-4 bg-slate-50 border-t flex flex-wrap items-center justify-between gap-2">
+                <button onclick="game.restoreDefaultRounds()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
+                    <i class="fa-solid fa-rotate-left mr-1"></i>Khôi phục mặc định
+                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="game.closeTeacherModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Hủy</button>
+                    <button onclick="game.saveTeacherEdits()" class="px-6 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow cursor-pointer">Lưu thay đổi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT GAME ENGINE ==================== -->
+    <script>
+        /* ==========================================================================
+           1. WEB AUDIO API SOUND SYNTHESIZER
+           ========================================================================== */
+        class LabSoundEffects {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                const icon = document.getElementById('soundIcon');
+                const label = document.getElementById('soundLabel');
+                if (this.enabled) {
+                    icon.className = 'fa-solid fa-volume-high text-amber-600';
+                    if (label) label.innerText = 'Âm thanh';
+                    this.playClick();
+                } else {
+                    icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+                    if (label) label.innerText = 'Đã tắt';
+                }
+            }
+
+            playClick() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(580, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.07);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.07);
+                } catch (e) {}
+            }
+
+            playAnswerDing() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    [659.25, 880].forEach((freq, i) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                        gain.gain.setValueAtTime(0.16, now + i * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + i * 0.08);
+                        osc.stop(now + i * 0.08 + 0.25);
+                    });
+                } catch (e) {}
+            }
+
+            playFlipWhoosh() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(280, now);
+                    osc.frequency.exponentialRampToValueAtTime(840, now + 0.24);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.24);
+                } catch (e) {}
+            }
+
+            playVictory() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const melody = [523.25, 659.25, 783.99, 1046.50];
+                    melody.forEach((f, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(f, now + idx * 0.09);
+                        gain.gain.setValueAtTime(0.18, now + idx * 0.09);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + idx * 0.09);
+                        osc.stop(now + idx * 0.09 + 0.35);
+                    });
+                } catch (e) {}
+            }
+        }
+
+        const soundFX = new LabSoundEffects();
+
+        /* ==========================================================================
+           2. CUSTOM HIGH-CONTRAST SVG ILLUSTRATIONS (HÓA HỌC 10 - CHÁY, NỔ)
+           ========================================================================== */
+        const MYSTERY_SVGS = {
+            fire_triangle: `
+                <svg viewBox="0 0 800 500" class="w-full h-full">
+                    <defs>
+                        <linearGradient id="bgWarm" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fffbeb"/>
+                            <stop offset="100%" stop-color="#fed7aa"/>
+                        </linearGradient>
+                        <linearGradient id="flameGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                            <stop offset="0%" stop-color="#ef4444"/>
+                            <stop offset="55%" stop-color="#f97316"/>
+                            <stop offset="100%" stop-color="#facc15"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="500" fill="url(#bgWarm)"/>
+                    <!-- Subtle grid -->
+                    <circle cx="400" cy="260" r="210" fill="none" stroke="#fdba74" stroke-width="2" stroke-dasharray="8 8"/>
+                    
+                    <!-- Center Flame -->
+                    <path d="M400 175 C430 220 455 245 455 285 C455 318 430 340 400 340 C370 340 345 318 345 285 C345 245 370 220 400 175 Z" fill="url(#flameGrad)"/>
+                    <path d="M400 225 C418 250 430 265 430 290 C430 308 416 320 400 320 C384 320 370 308 370 290 C370 265 382 250 400 225 Z" fill="#fef08a"/>
+
+                    <!-- Fire Triangle Sides -->
+                    <!-- Left Side: Nguồn nhiệt (Heat) -->
+                    <polygon points="400,75 215,395 250,415 435,95" fill="#ef4444" stroke="#991b1b" stroke-width="3"/>
+                    <!-- Right Side: Chất oxi hóa (Oxygen) -->
+                    <polygon points="400,75 585,395 550,415 365,95" fill="#0284c7" stroke="#075985" stroke-width="3"/>
+                    <!-- Bottom Side: Chất cháy (Fuel) -->
+                    <rect x="215" y="385" width="370" height="36" rx="12" fill="#10b981" stroke="#065f46" stroke-width="3"/>
+
+                    <!-- Labels on Sides -->
+                    <text x="275" y="235" transform="rotate(-60 275 235)" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="22" fill="#991b1b">NGUỒN NHIỆT</text>
+                    <text x="525" y="235" transform="rotate(60 525 235)" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="22" fill="#075985">CHẤT OXI HÓA (O₂)</text>
+                    <text x="400" y="409" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="22" fill="#ffffff">CHẤT CHÁY (Xăng, Gỗ, Gas...)</text>
+
+                    <!-- Corner Badges -->
+                    <circle cx="400" cy="75" r="32" fill="#f59e0b" stroke="#ffffff" stroke-width="4"/>
+                    <text x="400" y="83" text-anchor="middle" font-size="26">🔥</text>
+
+                    <circle cx="215" cy="400" r="30" fill="#10b981" stroke="#ffffff" stroke-width="4"/>
+                    <text x="215" y="408" text-anchor="middle" font-size="24">🪵</text>
+
+                    <circle cx="585" cy="400" r="30" fill="#0ea5e9" stroke="#ffffff" stroke-width="4"/>
+                    <text x="585" y="407" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="900" font-size="20" fill="#ffffff">O₂</text>
+
+                    <!-- Top Banner Title -->
+                    <rect x="210" y="12" width="380" height="40" rx="20" fill="#ea580c"/>
+                    <text x="400" y="38" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="20" fill="#ffffff">TAM GIÁC CHÁY (FIRE TRIANGLE)</text>
+                </svg>
+            `,
+            explosion_types: `
+                <svg viewBox="0 0 800 500" class="w-full h-full">
+                    <rect width="800" height="500" fill="#f0f9ff"/>
+                    <!-- Divider Line -->
+                    <line x1="400" y1="70" x2="400" y2="475" stroke="#94a3b8" stroke-width="3" stroke-dasharray="10 6"/>
+                    
+                    <!-- Top Title -->
+                    <rect x="170" y="14" width="460" height="42" rx="21" fill="#0284c7"/>
+                    <text x="400" y="41" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="20" fill="#ffffff">PHÂN BIỆT NỔ VẬT LÍ &amp; NỔ HÓA HỌC</text>
+
+                    <!-- Left: Nổ Vật Lí (High pressure cylinder / boiler) -->
+                    <rect x="40" y="80" width="330" height="385" rx="24" fill="#e0f2fe" stroke="#38bdf8" stroke-width="3"/>
+                    <text x="205" y="118" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="22" fill="#0369a1">1. NỔ VẬT LÍ</text>
+                    <!-- Pressurized Tank SVG -->
+                    <rect x="155" y="160" width="100" height="165" rx="35" fill="#0ea5e9" stroke="#0369a1" stroke-width="4"/>
+                    <rect x="185" y="138" width="40" height="24" rx="4" fill="#475569"/>
+                    <text x="205" y="245" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="900" font-size="22" fill="#ffffff">P &gt;&gt; P₀</text>
+                    <!-- Outward Pressure Arrows -->
+                    <path d="M 145 230 L 105 230" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+                    <polygon points="105,230 118,222 118,238" fill="#ef4444"/>
+                    <path d="M 265 230 L 305 230" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+                    <polygon points="305,230 292,222 292,238" fill="#ef4444"/>
+                    <text x="205" y="365" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="700" font-size="16" fill="#0f172a">Áp suất tăng quá giới hạn vỏ chứa</text>
+                    <text x="205" y="392" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="600" font-size="14" fill="#334155">(Nổ lốp xe, nổ nồi hơi, bình khí nén)</text>
+                    <text x="205" y="422" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="800" font-size="14" fill="#0284c7">Không sinh ra chất mới</text>
+
+                    <!-- Right: Nổ Hóa Học (Chemical reaction H2 + O2 / Dust explosion) -->
+                    <rect x="430" y="80" width="330" height="385" rx="24" fill="#fef3c7" stroke="#fbbf24" stroke-width="3"/>
+                    <text x="595" y="118" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="22" fill="#b45309">2. NỔ HÓA HỌC</text>
+                    <!-- Starburst Reaction -->
+                    <polygon points="595,145 620,195 675,185 645,235 690,275 635,285 645,335 595,305 545,335 555,285 500,275 545,235 515,185 570,195" fill="#f97316" stroke="#dc2626" stroke-width="3"/>
+                    <text x="595" y="250" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="900" font-size="18" fill="#ffffff">2H₂ + O₂</text>
+                    <text x="595" y="365" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="700" font-size="16" fill="#0f172a">Phản ứng tỏa nhiệt cực nhanh</text>
+                    <text x="595" y="392" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="600" font-size="14" fill="#334155">(Nổ hỗn hợp khí gas, nổ bụi mịn)</text>
+                    <text x="595" y="422" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="800" font-size="14" fill="#dc2626">Tạo chất mới &amp; tăng thể tích khí</text>
+                </svg>
+            `,
+            fire_safety: `
+                <svg viewBox="0 0 800 500" class="w-full h-full">
+                    <rect width="800" height="500" fill="#ecfdf5"/>
+                    <!-- Top Title -->
+                    <rect x="160" y="14" width="480" height="42" rx="21" fill="#059669"/>
+                    <text x="400" y="41" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="20" fill="#ffffff">NGUYÊN TẮC PHÒNG CHÁY &amp; CHỮA CHÁY</text>
+
+                    <!-- Fire Extinguisher Graphic Left -->
+                    <g transform="translate(110, 110)">
+                        <rect x="45" y="65" width="95" height="225" rx="32" fill="#ef4444" stroke="#991b1b" stroke-width="4"/>
+                        <rect x="75" y="35" width="35" height="32" rx="6" fill="#1e293b"/>
+                        <!-- Handle & Nozzle -->
+                        <path d="M 95 42 L 155 22" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/>
+                        <path d="M 75 50 Q 25 75 30 175" fill="none" stroke="#1e293b" stroke-width="10" stroke-linecap="round"/>
+                        <polygon points="15,175 45,175 52,215 8,215" fill="#0f172a"/>
+                        <rect x="62" y="125" width="60" height="85" rx="8" fill="#ffffff"/>
+                        <text x="92" y="162" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="900" font-size="18" fill="#dc2626">CO₂</text>
+                        <text x="92" y="185" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="14" fill="#1e293b">PCCC</text>
+                    </g>
+
+                    <!-- 3 Key Rules Cards on Right -->
+                    <rect x="315" y="95" width="430" height="100" rx="20" fill="#ffffff" stroke="#10b981" stroke-width="3"/>
+                    <text x="340" y="135" font-family="Lexend, sans-serif" font-weight="800" font-size="18" fill="#047857">1. Hạ nhiệt độ dưới nhiệt độ bắt cháy</text>
+                    <text x="340" y="165" font-family="Be Vietnam Pro, sans-serif" font-weight="600" font-size="15" fill="#475569">Phun nước (với đám cháy gỗ, giấy, vải thông thường).</text>
+
+                    <rect x="315" y="215" width="430" height="100" rx="20" fill="#ffffff" stroke="#0284c7" stroke-width="3"/>
+                    <text x="340" y="255" font-family="Lexend, sans-serif" font-weight="800" font-size="18" fill="#0369a1">2. Cách li chất cháy &amp; ngăn Oxygen</text>
+                    <text x="340" y="285" font-family="Be Vietnam Pro, sans-serif" font-weight="600" font-size="15" fill="#475569">Dùng bình bột, khí CO₂, chăn ướt hoặc cát phủ kín.</text>
+
+                    <rect x="315" y="335" width="430" height="105" rx="20" fill="#fff1f2" stroke="#f43f5e" stroke-width="3"/>
+                    <text x="340" y="375" font-family="Lexend, sans-serif" font-weight="800" font-size="18" fill="#be123c">⚠️ CẢNH BÁO AN TOÀN ĐẶC BIỆT</text>
+                    <text x="340" y="405" font-family="Be Vietnam Pro, sans-serif" font-weight="700" font-size="14" fill="#881337">KHÔNG dùng nước dập cháy xăng dầu, điện, kim loại Na/K!</text>
+                </svg>
+            `,
+            flash_point: `
+                <svg viewBox="0 0 800 500" class="w-full h-full">
+                    <rect width="800" height="500" fill="#fffbeb"/>
+                    <rect x="140" y="14" width="520" height="42" rx="21" fill="#d97706"/>
+                    <text x="400" y="41" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="19" fill="#ffffff">ĐIỂM CHỚP CHÁY &amp; NHIỆT ĐỘ TỰ BỐC CHÁY</text>
+
+                    <!-- Thermometer Graphic -->
+                    <rect x="110" y="95" width="44" height="290" rx="22" fill="#ffffff" stroke="#64748b" stroke-width="4"/>
+                    <circle cx="132" cy="395" r="36" fill="#ef4444" stroke="#64748b" stroke-width="4"/>
+                    <rect x="122" y="150" width="20" height="230" rx="10" fill="#ef4444"/>
+
+                    <!-- Threshold Cards -->
+                    <rect x="210" y="100" width="530" height="110" rx="20" fill="#ffffff" stroke="#f59e0b" stroke-width="3"/>
+                    <text x="235" y="138" font-family="Lexend, sans-serif" font-weight="800" font-size="18" fill="#b45309">🔥 Điểm chớp cháy (Flash Point)</text>
+                    <text x="235" y="168" font-family="Be Vietnam Pro, sans-serif" font-weight="600" font-size="14" fill="#334155">Nhiệt độ thấp nhất tạo đủ lượng hơi bốc cháy khi gặp nguồn lửa.</text>
+                    <text x="235" y="192" font-family="Be Vietnam Pro, sans-serif" font-weight="700" font-size="14" fill="#dc2626">Chất lỏng có điểm chớp cháy &lt; 37,8°C là chất lỏng dễ cháy!</text>
+
+                    <rect x="210" y="230" width="530" height="105" rx="20" fill="#ffffff" stroke="#ef4444" stroke-width="3"/>
+                    <text x="235" y="268" font-family="Lexend, sans-serif" font-weight="800" font-size="18" fill="#dc2626">🌡️ Nhiệt độ tự bốc cháy</text>
+                    <text x="235" y="298" font-family="Be Vietnam Pro, sans-serif" font-weight="600" font-size="14" fill="#334155">Nhiệt độ thấp nhất chất tự bốc cháy mà KHÔNG cần nguồn lửa ngoài.</text>
+
+                    <rect x="210" y="355" width="530" height="95" rx="20" fill="#ecfdf5" stroke="#10b981" stroke-width="3"/>
+                    <text x="235" y="392" font-family="Lexend, sans-serif" font-weight="800" font-size="18" fill="#047857">💥 Nổ bụi (Dust Explosion)</text>
+                    <text x="235" y="422" font-family="Be Vietnam Pro, sans-serif" font-weight="600" font-size="14" fill="#334155">Bụi mịn hữu cơ (bột mì, than, gỗ) lơ lửng nồng độ cao gặp tia lửa điện.</text>
+                </svg>
+            `
+        };
+
+        /* ==========================================================================
+           3. DEFAULT ROUNDS & QUESTIONS DATA (HÓA HỌC 10 - CHUYÊN ĐỀ CHÁY NỔ)
+           ========================================================================== */
+        const DEFAULT_ROUNDS_DATA = [
+            {
+                id: 0,
+                title: "Vòng 1: Tam Giác Cháy",
+                cols: 2,
+                svgKey: "fire_triangle",
+                secretKeyword: "TAM GIÁC CHÁY (FIRE TRIANGLE)",
+                guessOptions: [
+                    "TAM GIÁC CHÁY (3 YẾU TỐ GÂY CHÁY)",
+                    "CHU TRÌNH NITROGEN TRONG TỰ NHIÊN",
+                    "CẤU TẠO BÌNH CHỮA CHÁY KHÍ CO₂",
+                    "QUÁ TRÌNH ĐIỆN PHÂN NÓNG CHẢY"
+                ],
+                correctGuessIdx: 0,
+                lessonLeadIn: "Trong đời sống và sản xuất, lửa mang lại nguồn nhiệt quý giá cho con người nhưng cũng tiềm ẩn nguy cơ hỏa hoạn khôn lường nếu mất kiểm soát. Bức tranh bí ẩn vừa mở ra chính là mô hình 'Tam giác cháy' – chìa khóa khoa học giúp chúng ta hiểu rõ bản chất phản ứng cháy và cách phòng chống cháy, nổ hiệu quả trong Chuyên đề Hóa học 10 hôm nay!",
+                takeaways: [
+                    "Phản ứng cháy là phản ứng oxi hóa – khử giữa chất cháy và chất oxi hóa (thường là oxygen), có tỏa nhiệt và phát sáng.",
+                    "Điều kiện cần và đủ để phát sinh sự cháy: Đủ 3 yếu tố của Tam giác cháy (Chất cháy – Chất oxi hóa – Nguồn nhiệt đạt tới nhiệt độ bắt cháy) và tiếp xúc với nhau theo tỉ lệ thích hợp."
+                ],
+                tiles: [
+                    {
+                        num: 1,
+                        question: "Câu 1: Về mặt hóa học, phản ứng cháy có bản chất là loại phản ứng nào sau đây?",
+                        options: ["A. Phản ứng oxi hóa – khử có tỏa nhiệt và phát sáng", "B. Phản ứng trao đổi ion trong dung dịch", "C. Phản ứng phân hủy thu nhiệt", "D. Phản ứng trung hòa acid – base"],
+                        answer: "A. Phản ứng oxi hóa – khử có tỏa nhiệt và phát sáng.",
+                        explanation: "Phản ứng cháy là phản ứng oxi hóa – khử giữa chất cháy (chất khử) và chất oxi hóa (thường là O₂ trong không khí), luôn kèm theo hiện tượng tỏa nhiều nhiệt và phát sáng."
+                    },
+                    {
+                        num: 2,
+                        question: "Câu 2: Ba yếu tố bắt buộc tạo nên 'Tam giác cháy' để phát sinh sự cháy gồm những yếu tố nào?",
+                        options: ["A. Chất cháy, nước và ánh sáng", "B. Chất cháy, chất oxi hóa và nguồn nhiệt", "C. Khí nitrogen, chất cháy và áp suất", "D. Tia lửa điện, khí CO₂ và nhiên liệu"],
+                        answer: "B. Chất cháy, chất oxi hóa và nguồn nhiệt.",
+                        explanation: "Tam giác cháy gồm 3 đỉnh: (1) Chất cháy, (2) Chất oxi hóa (thường là O₂) và (3) Nguồn nhiệt đạt đến nhiệt độ bắt cháy của chất."
+                    },
+                    {
+                        num: 3,
+                        question: "Câu 3: Trong các phản ứng cháy thông thường trong không khí, chất nào đóng vai trò là chất oxi hóa phổ biến nhất?",
+                        options: ["A. Khí nitrogen (N₂)", "B. Khí carbon dioxide (CO₂)", "C. Khí oxygen (O₂)", "D. Hơi nước (H₂O)"],
+                        answer: "C. Khí oxygen (O₂).",
+                        explanation: "Oxygen chiếm khoảng 21% thể tích không khí và là chất oxi hóa duy trì sự cháy phổ biến nhất trong tự nhiên."
+                    },
+                    {
+                        num: 4,
+                        question: "Câu 4: Dấu hiệu đặc trưng giúp nhận biết một phản ứng cháy đang xảy ra là gì?",
+                        options: ["A. Có kết tủa trắng xuất hiện", "B. Tỏa nhiều nhiệt và phát sáng", "C. Dung dịch chuyển sang màu xanh", "D. Hấp thụ nhiệt làm lạnh môi trường"],
+                        answer: "B. Tỏa nhiều nhiệt và phát sáng.",
+                        explanation: "Mọi phản ứng cháy đều giải phóng năng lượng lớn dưới dạng nhiệt năng (tỏa nhiệt) và quang năng (phát sáng ngọn lửa)."
+                    }
+                ]
+            },
+            {
+                id: 1,
+                title: "Vòng 2: Nổ Vật Lí & Hóa Học",
+                cols: 2,
+                svgKey: "explosion_types",
+                secretKeyword: "PHÂN BIỆT NỔ VẬT LÍ VÀ NỔ HÓA HỌC",
+                guessOptions: [
+                    "QUY TRÌNH SẢN XUẤT ACID SULFURIC",
+                    "PHÂN BIỆT NỔ VẬT LÍ VÀ NỔ HÓA HỌC",
+                    "HIỆU ỨNG NHÀ KÍNH TOÀN CẦU",
+                    "CẤU TẠO PIN ĐIỆN HÓA HỌC"
+                ],
+                correctGuessIdx: 1,
+                lessonLeadIn: "Không phải vụ nổ nào cũng bắt nguồn từ phản ứng đốt cháy nhiên liệu! Bức tranh bí ẩn vừa hé lộ hai cơ chế nổ hoàn toàn khác nhau trong tự nhiên và công nghiệp: Nổ vật lí (do áp suất nén vượt giới hạn vỏ chứa) và Nổ hóa học (do phản ứng hóa học tỏa nhiệt cực nhanh sinh ra lượng lớn chất khí). Hãy cùng khám phá sâu hơn trong bài học hôm nay!",
+                takeaways: [
+                    "Nổ vật lí xảy ra do áp suất trong một thể tích kín tăng quá cao vượt mức chịu đựng của vỏ chứa mà không có phản ứng hóa học (nổ lốp xe, nổ nồi hơi).",
+                    "Nổ hóa học xảy ra do phản ứng hóa học diễn ra với tốc độ cực lớn, tỏa nhiều nhiệt và sinh ra lượng lớn chất khí gây sóng xung kích mạnh."
+                ],
+                tiles: [
+                    {
+                        num: 1,
+                        question: "Câu 1: Hiện tượng nổ lốp xe ô tô khi bơm quá căng hoặc đi dưới trời nắng gắt thuộc loại nổ nào?",
+                        options: ["A. Nổ vật lí", "B. Nổ hóa học", "C. Nổ bụi", "D. Nổ hạt nhân"],
+                        answer: "A. Nổ vật lí.",
+                        explanation: "Không có phản ứng hóa học tạo chất mới; vụ nổ xảy ra do áp suất khí bên trong lốp tăng vượt quá giới hạn bền của cao su."
+                    },
+                    {
+                        num: 2,
+                        question: "Câu 2: Nổ hỗn hợp khí hydrogen (H₂) và oxygen (O₂) khi có tia lửa điện thuộc loại nổ nào?",
+                        options: ["A. Nổ vật lí", "B. Nổ hóa học", "C. Nổ áp suất cơ học", "D. Sự bay hơi nhanh"],
+                        answer: "B. Nổ hóa học.",
+                        explanation: "Phản ứng 2H₂ + O₂ → 2H₂O xảy ra tức thời, tỏa nhiệt lượng rất lớn làm hơi nước giãn nở đột ngột gây sóng xung kích và tiếng nổ lớn."
+                    },
+                    {
+                        num: 3,
+                        question: "Câu 3: 'Nổ bụi' (Dust explosion) thường có nguy cơ xảy ra ở môi trường nào sau đây?",
+                        options: ["A. Kho chứa cát ướt và đá sỏi", "B. Xưởng xay xát bột mì, xưởng cưa gỗ khô kín gió có tia lửa điện", "C. Bể chứa nước sạch sinh hoạt", "D. Phòng thí nghiệm chân không hoàn toàn"],
+                        answer: "B. Xưởng xay xát bột mì, xưởng cưa gỗ khô kín gió có tia lửa điện.",
+                        explanation: "Nổ bụi là vụ nổ hóa học gây ra bởi quá trình bốc cháy nhanh của các hạt bụi mịn dễ cháy (bột mì, bụi than, mùn cưa) lơ lửng trong không khí với nồng độ đủ lớn khi gặp nguồn nhiệt."
+                    },
+                    {
+                        num: 4,
+                        question: "Câu 4: Đặc điểm chung của mọi phản ứng nổ là gì?",
+                        options: ["A. Tốc độ phản ứng rất chậm, thu nhiệt", "B. Tốc độ rất lớn, tăng thể tích đột ngột và tỏa nhiệt mạnh", "C. Luôn cần có chất xúc tác kim loại quý", "D. Chỉ xảy ra ở nhiệt độ dưới 0°C"],
+                        answer: "B. Tốc độ rất lớn, tăng thể tích đột ngột và tỏa nhiệt mạnh.",
+                        explanation: "Phản ứng nổ diễn ra trong thời gian cực ngắn, giải phóng năng lượng lớn và tạo sự gia tăng áp suất/thể tích đột ngột gây sóng xung kích."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "Vòng 3: An Toàn PCCC",
+                cols: 2,
+                svgKey: "fire_safety",
+                secretKeyword: "NGUYÊN TẮC PHÒNG CHÁY VÀ CHỮA CHÁY",
+                guessOptions: [
+                    "CÁCH ĐIỀU CHẾ KHÍ OXYGEN TRONG PHÒNG THÍ NGHIỆM",
+                    "NGUYÊN TẮC PHÒNG CHÁY VÀ CHỮA CHÁY",
+                    "QUY TRÌNH XỬ LÍ NƯỚC THẢI CÔNG NGHIỆP",
+                    "SƠ ĐỒ TUẦN HOÀN NƯỚC TRONG TỰ NHIÊN"
+                ],
+                correctGuessIdx: 1,
+                lessonLeadIn: "Hiểu rõ hóa học về phản ứng cháy, nổ chính là trang bị 'lá chắn' bảo vệ tính mạng cho bản thân và gia đình! Bức tranh bí ẩn đã mở ra các nguyên tắc vàng trong Phòng cháy chữa cháy (PCCC): muốn dập tắt đám cháy, ta chỉ cần phá vỡ một mắt xích của Tam giác cháy và lựa chọn đúng chất chữa cháy phù hợp với từng loại đám cháy!",
+                takeaways: [
+                    "Nguyên tắc chữa cháy: Loại bỏ ít nhất 1 trong 3 yếu tố của Tam giác cháy (hạ nhiệt độ, ngăn oxygen hoặc cách li chất cháy).",
+                    "Tuyệt đối KHÔNG dùng nước để dập tắt đám cháy xăng dầu, đám cháy thiết bị đang có điện hoặc cháy kim loại hoạt động mạnh (Na, K, Mg)."
+                ],
+                tiles: [
+                    {
+                        num: 1,
+                        question: "Câu 1: Nguyên tắc cơ bản để dập tắt một đám cháy là gì?",
+                        options: ["A. Bổ sung thêm oxygen để cháy nhanh hết", "B. Loại bỏ ít nhất một trong ba yếu tố của tam giác cháy", "C. Tăng nhiệt độ của vùng cháy lên mức cực đại", "D. Chỉ sử dụng nước cho mọi loại đám cháy"],
+                        answer: "B. Loại bỏ ít nhất một trong ba yếu tố của tam giác cháy.",
+                        explanation: "Chỉ cần triệt tiêu 1 trong 3 yếu tố (cách li chất cháy, ngăn tiếp xúc oxygen, hoặc hạ nhiệt độ xuống dưới nhiệt độ bắt cháy) thì sự cháy sẽ chấm dứt."
+                    },
+                    {
+                        num: 2,
+                        question: "Câu 2: Vì sao không được dùng nước để dập tắt đám cháy xăng, dầu?",
+                        options: ["A. Vì xăng dầu phản ứng nổ với nước", "B. Vì xăng dầu nhẹ hơn nước, không tan trong nước nên nổi lên trên làm đám cháy lan rộng", "C. Vì nước làm tăng nhiệt độ sôi của xăng dầu", "D. Vì nước sinh ra khí oxygen duy trì sự cháy"],
+                        answer: "B. Vì xăng dầu nhẹ hơn nước, không tan trong nước nên nổi lên trên làm đám cháy lan rộng.",
+                        explanation: "Khối lượng riêng của xăng dầu nhỏ hơn nước nên khi phun nước vào, xăng dầu nổi lên bề mặt nước và tiếp tục cháy lan ra diện rộng."
+                    },
+                    {
+                        num: 3,
+                        question: "Câu 3: Khi phát hiện mùi khí gas (LPG) rò rỉ trong bếp, hành động nào sau đây là AN TOÀN nhất?",
+                        options: ["A. Bật công tắc đèn điện để kiểm tra vị trí rò rỉ", "B. Bật quạt thông gió điện ngay lập tức", "C. Khóa van bình gas, mở rộng cửa thông thoáng tự nhiên, tuyệt đối không bật lửa hay thiết bị điện", "D. Dùng bật lửa soi đường ống dẫn gas"],
+                        answer: "C. Khóa van bình gas, mở rộng cửa thông thoáng tự nhiên, không bật lửa hay thiết bị điện.",
+                        explanation: "Tia lửa điện phát sinh khi bật/tắt công tắc đèn hoặc quạt điện có thể kích nổ ngay lập tức hỗn hợp khí gas – không khí."
+                    },
+                    {
+                        num: 4,
+                        question: "Câu 4: Vì sao khí carbon dioxide (CO₂) trong bình chữa cháy có tác dụng dập tắt lửa?",
+                        options: ["A. Vì CO₂ nhẹ hơn không khí nên bay lên cao", "B. Vì CO₂ nặng hơn không khí, không duy trì sự cháy, bao phủ ngăn cách chất cháy với O₂ và làm lạnh vùng cháy", "C. Vì CO₂ phản ứng hóa học tạo ra nước", "D. Vì CO₂ làm tăng nồng độ oxygen quanh đám cháy"],
+                        answer: "B. Vì CO₂ nặng hơn không khí, không duy trì sự cháy, ngăn cách O₂ và thu nhiệt làm lạnh.",
+                        explanation: "Khí CO₂ nặng gấp ~1,52 lần không khí nên bao phủ lớp dưới vùng cháy, đẩy oxygen ra ngoài đồng thời khí CO₂ hóa lỏng bay hơi thu nhiệt làm hạ nhiệt độ."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "Vòng 4: Tổng Hợp Nâng Cao (6 Ô)",
+                cols: 3,
+                svgKey: "flash_point",
+                secretKeyword: "ĐIỂM CHỚP CHÁY & NHIỆT ĐỘ TỰ BỐC CHÁY",
+                guessOptions: [
+                    "ĐIỂM CHỚP CHÁY & NHIỆT ĐỘ TỰ BỐC CHÁY",
+                    "PHẢN ỨNG TRÙNG HỢP CHẤT DẺO",
+                    "CÂN BẰNG HÓA HỌC TRONG DUNG DỊCH",
+                    "TỐC ĐỘ PHẢN ỨNG VÀ XÚC TÁC ENZYME"
+                ],
+                correctGuessIdx: 0,
+                lessonLeadIn: "Trong công tác phòng chống cháy nổ, hai thông số kĩ thuật quan trọng hàng đầu để phân loại mức độ nguy hiểm của nhiên liệu chính là 'Điểm chớp cháy' và 'Nhiệt độ tự bốc cháy'. Vòng thử thách 6 mảnh ghép vừa giúp lớp mình hệ thống hóa toàn diện kiến thức Chuyên đề Hóa học 10!",
+                takeaways: [
+                    "Điểm chớp cháy là nhiệt độ thấp nhất ở áp suất khí quyển mà chất lỏng dễ bay hơi tạo đủ lượng hơi bốc cháy khi gặp nguồn lửa.",
+                    "Chất lỏng có điểm chớp cháy nhỏ hơn 37,8°C được xếp vào nhóm chất lỏng dễ cháy (như xăng, cồn ethanol, acetone)."
+                ],
+                tiles: [
+                    {
+                        num: 1,
+                        question: "Câu 1: 'Điểm chớp cháy' (Flash point) của một chất lỏng dễ bay hơi được định nghĩa là gì?",
+                        options: ["A. Nhiệt độ sôi của chất lỏng ở áp suất 1 atm", "B. Nhiệt độ thấp nhất mà hơi chất lỏng đủ bốc cháy trong không khí khi gặp nguồn lửa", "C. Nhiệt độ chất lỏng đông đặc hoàn toàn", "D. Nhiệt độ cao nhất của ngọn lửa khi cháy"],
+                        answer: "B. Nhiệt độ thấp nhất mà hơi chất lỏng đủ bốc cháy trong không khí khi gặp nguồn lửa.",
+                        explanation: "Điểm chớp cháy là nhiệt độ thấp nhất ở áp suất khí quyển mà chất hữu cơ/vật liệu dễ bay hơi tạo thành lượng hơi đủ để bốc cháy trong không khí khi có nguồn lửa tiếp xúc."
+                    },
+                    {
+                        num: 2,
+                        question: "Câu 2: Theo quy chuẩn an toàn hóa chất, chất lỏng có điểm chớp cháy nhỏ hơn 37,8°C được gọi là gì?",
+                        options: ["A. Chất lỏng khó cháy", "B. Chất lỏng dễ cháy (Flammable liquid)", "C. Chất lỏng trơ hóa học", "D. Chất lỏng không bay hơi"],
+                        answer: "B. Chất lỏng dễ cháy (Flammable liquid).",
+                        explanation: "Chất lỏng có điểm chớp cháy < 37,8°C là chất lỏng dễ cháy (ví dụ: xăng có điểm chớp cháy khoảng -43°C, ethanol khoảng 13°C); còn từ 37,8°C đến 93,3°C là chất lỏng có thể cháy."
+                    },
+                    {
+                        num: 3,
+                        question: "Câu 3: 'Nhiệt độ tự bốc cháy' khác với 'Điểm chớp cháy' ở điểm nào?",
+                        options: ["A. Chất tự bốc cháy mà không cần tiếp xúc với nguồn lửa bên ngoài", "B. Nhiệt độ tự bốc cháy luôn thấp hơn điểm chớp cháy", "C. Chỉ xảy ra đối với các kim loại nặng", "D. Không cần có mặt khí oxygen"],
+                        answer: "A. Chất tự bốc cháy mà không cần tiếp xúc với nguồn lửa bên ngoài.",
+                        explanation: "Tại nhiệt độ tự bốc cháy, hỗn hợp hơi chất cháy và không khí tự phát hỏa mà không cần tia lửa hay ngọn lửa mồi từ bên ngoài."
+                    },
+                    {
+                        num: 4,
+                        question: "Câu 4: Vì sao không được dùng bình chữa cháy khí CO₂ để dập tắt đám cháy kim loại mạnh như Magnesium (Mg), Natri (Na)?",
+                        options: ["A. Vì khí CO₂ làm kim loại bay hơi", "B. Vì kim loại mạnh khử được CO₂ ở nhiệt độ cao tạo muội than và tỏa thêm nhiệt", "C. Vì CO₂ hòa tan kim loại tạo dung dịch acid", "D. Vì bình CO₂ không phun được ở nhiệt độ phòng"],
+                        answer: "B. Vì kim loại mạnh khử được CO₂ ở nhiệt độ cao (2Mg + CO₂ → 2MgO + C).",
+                        explanation: "Ở nhiệt độ cao, các kim loại có tính khử mạnh như Mg, Na, K cháy được trong khí CO₂, làm đám cháy càng dữ dội hơn."
+                    },
+                    {
+                        num: 5,
+                        question: "Câu 5: Phản ứng oxi hóa glucose trong cơ thể người (C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O) khác gì với phản ứng đốt cháy đường ngoài không khí?",
+                        options: ["A. Không phải là phản ứng oxi hóa – khử", "B. Diễn ra êm dịu qua nhiều giai đoạn nhờ enzyme, không phát sáng ngọn lửa", "C. Không giải phóng năng lượng", "D. Không tiêu thụ khí oxygen"],
+                        answer: "B. Diễn ra êm dịu qua nhiều giai đoạn nhờ enzyme, không phát sáng ngọn lửa.",
+                        explanation: "Quá trình hô hấp tế bào là sự oxi hóa chậm có xúc tác enzyme nên giải phóng năng lượng từ từ, không tạo ngọn lửa như sự cháy."
+                    },
+                    {
+                        num: 6,
+                        question: "Câu 6: Biện pháp nào sau đây giúp phòng ngừa nguy cơ nổ bụi trong các nhà máy chế biến nông sản, gỗ?",
+                        options: ["A. Đóng kín toàn bộ cửa để giữ bụi tập trung một chỗ", "B. Lắp đặt hệ thống hút bụi, thông gió tốt và kiểm soát chặt nguồn nhiệt/tia lửa điện", "C. Tăng nhiệt độ nhà xưởng lên trên 50°C", "D. Sử dụng thiết bị điện trần không có vỏ bọc chống nổ"],
+                        answer: "B. Lắp đặt hệ thống hút bụi, thông gió tốt và kiểm soát chặt nguồn nhiệt/tia lửa điện.",
+                        explanation: "Giảm nồng độ bụi mịn lơ lửng dưới giới hạn nổ dưới và loại bỏ nguồn phát sinh tia lửa điện là biện pháp phòng chống nổ bụi hiệu quả nhất."
+                    }
+                ]
+            }
+        ];
+
+        /* ==========================================================================
+           4. PUZZLE GAME CONTROLLER (EXACT 3-CLICK MECHANIC FROM PPT)
+           ========================================================================== */
+        class PuzzleFlipGame {
+            constructor() {
+                this.rounds = [];
+                this.currentRoundIdx = 0;
+                // Tile states: 0 = unopened, 1 = question viewed, 2 = answer revealed, 3 = flipped open
+                this.tileStates = [];
+                this.activeModalTileIdx = null;
+                this.roundSolved = false;
+
+                // Timer
+                this.timerMax = 30;
+                this.timeLeft = 30;
+                this.timerInterval = null;
+            }
+
+            init() {
+                this.loadRoundsData();
+                this.selectRound(0);
+            }
+
+            loadRoundsData() {
+                const saved = localStorage.getItem('lathinh_hoa10_rounds_v1');
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            this.rounds = parsed;
+                            return;
+                        }
+                    } catch (e) {}
+                }
+                this.rounds = JSON.parse(JSON.stringify(DEFAULT_ROUNDS_DATA));
+            }
+
+            saveRoundsData() {
+                localStorage.setItem('lathinh_hoa10_rounds_v1', JSON.stringify(this.rounds));
+            }
+
+            selectRound(idx) {
+                this.currentRoundIdx = parseInt(idx) || 0;
+                document.getElementById('roundSelect').value = String(this.currentRoundIdx);
+                this.resetCurrentRound();
+            }
+
+            resetCurrentRound() {
+                this.stopModalTimer();
+                const round = this.rounds[this.currentRoundIdx];
+                this.tileStates = new Array(round.tiles.length).fill(0);
+                this.activeModalTileIdx = null;
+                this.roundSolved = false;
+
+                document.getElementById('sidebarRoundTitle').innerText = round.title;
+                document.getElementById('mysteryPictureLayer').innerHTML = MYSTERY_SVGS[round.svgKey] || MYSTERY_SVGS.fire_triangle;
+
+                this.renderPuzzleOverlay();
+                this.renderSidebarStatus();
+            }
+
+            renderPuzzleOverlay() {
+                const round = this.rounds[this.currentRoundIdx];
+                const overlay = document.getElementById('puzzleTilesOverlay');
+
+                // Grid layout (4 tiles = 2x2, 6 tiles = 3x2)
+                if (round.cols === 3) {
+                    overlay.className = "absolute inset-0 w-full h-full puzzle-grid-6 z-10";
+                } else {
+                    overlay.className = "absolute inset-0 w-full h-full puzzle-grid-4 z-10";
+                }
+
+                let html = '';
+                round.tiles.forEach((tile, idx) => {
+                    const state = this.tileStates[idx];
+                    const themeClass = `tile-theme-${idx % 6}`;
+                    let stateClasses = "tile-unopened";
+                    let badgeHtml = `<span class="mt-2 px-3 py-1 rounded-full bg-black/25 text-white text-xs font-bold backdrop-blur-sm">Click mở câu hỏi</span>`;
+
+                    if (state === 1) {
+                        stateClasses = "tile-question-viewed";
+                        badgeHtml = `<span class="mt-2 px-3 py-1 rounded-full bg-white text-orange-700 text-xs font-extrabold shadow">Đang chờ đáp án</span>`;
+                    } else if (state === 2) {
+                        stateClasses = "tile-answer-ready";
+                        badgeHtml = `<span class="mt-2 px-3 py-1 rounded-full bg-emerald-400 text-slate-950 text-xs font-black shadow animate-bounce">Click lần 3 để LẬT HÌNH!</span>`;
+                    } else if (state === 3) {
+                        stateClasses = "tile-opened";
+                    }
+
+                    html += `
+                        <div id="puzzle-tile-${idx}" onclick="game.handleTileClick(${idx})"
+                             class="puzzle-tile ${themeClass} ${stateClasses}">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-white/25 border-2 border-white/70 flex items-center justify-center shadow-lg">
+                                <span class="font-heading font-black text-3xl sm:text-5xl text-white drop-shadow">
+                                    ${tile.num}
+                                </span>
+                            </div>
+                            ${badgeHtml}
+                        </div>
+                    `;
+                });
+
+                overlay.innerHTML = html;
+                this.updateFlippedCounter();
+            }
+
+            renderSidebarStatus() {
+                const round = this.rounds[this.currentRoundIdx];
+                const list = document.getElementById('tileStatusList');
+
+                let html = '';
+                round.tiles.forEach((tile, idx) => {
+                    const state = this.tileStates[idx];
+                    let statusBadge = `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">Chưa mở</span>`;
+                    let cardBorder = "border-slate-200 bg-white";
+
+                    if (state === 1) {
+                        statusBadge = `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">Đã xem câu hỏi</span>`;
+                        cardBorder = "border-amber-300 bg-amber-50/50";
+                    } else if (state === 2) {
+                        statusBadge = `<span class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[11px] font-extrabold">Bấm để lật hình!</span>`;
+                        cardBorder = "border-teal-400 bg-teal-50/70";
+                    } else if (state === 3) {
+                        statusBadge = `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">✓ Đã lật mảnh</span>`;
+                        cardBorder = "border-emerald-300 bg-emerald-50/40";
+                    }
+
+                    html += `
+                        <div onclick="game.handleTileClick(${idx})" class="p-3 rounded-2xl border-2 ${cardBorder} flex items-center justify-between gap-2 cursor-pointer hover:shadow-sm transition">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-xl tile-theme-${idx % 6} text-white font-heading font-black text-sm flex items-center justify-center shrink-0">
+                                    ${tile.num}
+                                </span>
+                                <span class="text-xs font-bold text-slate-800 truncate">
+                                    ${tile.question.replace(/^Câu \d+:\s*/, '')}
+                                </span>
+                            </div>
+                            <div class="shrink-0">${statusBadge}</div>
+                        </div>
+                    `;
+                });
+
+                list.innerHTML = html;
+            }
+
+            updateFlippedCounter() {
+                const total = this.tileStates.length;
+                const opened = this.tileStates.filter(s => s === 3).length;
+                document.getElementById('flippedCounter').innerText = `${opened}/${total}`;
+            }
+
+            /* ==========================================================================
+               EXACT 3-STEP CLICK MECHANIC ON EACH PUZZLE TILE
+               - Click 1 (state 0 -> 1): Open Question Modal
+               - Click 2 (state 1 -> 2): Reveal Answer inside Modal (or clicking tile again)
+               - Click 3 (state 2 -> 3): Flip open the puzzle piece!
+               ========================================================================== */
+            handleTileClick(idx) {
+                const state = this.tileStates[idx];
+
+                if (state === 0) {
+                    // CLICK 1: Mở câu hỏi
+                    soundFX.playClick();
+                    this.tileStates[idx] = 1;
+                    this.renderPuzzleOverlay();
+                    this.renderSidebarStatus();
+                    this.openQuestionModal(idx, false);
+                } else if (state === 1) {
+                    // Nếu đã xem câu hỏi nhưng chưa hiện đáp án -> mở lại modal để hiện đáp án (Click 2)
+                    soundFX.playClick();
+                    this.openQuestionModal(idx, false);
+                } else if (state === 2) {
+                    // CLICK 3: Đã hiện đáp án -> Bấm lần nữa vào ô đó sẽ lật mở mảnh ghép ngay!
+                    this.flipTilePiece(idx);
+                } else if (state === 3) {
+                    // Mảnh ghép đã mở -> Cho phép xem lại câu hỏi & đáp án nếu cần
+                    soundFX.playClick();
+                    this.openQuestionModal(idx, true);
+                }
+            }
+
+            openQuestionModal(idx, alreadyAnswered) {
+                this.activeModalTileIdx = idx;
+                const round = this.rounds[this.currentRoundIdx];
+                const tile = round.tiles[idx];
+
+                document.getElementById('qModalTileBadge').innerText = tile.num;
+                document.getElementById('qModalTitle').innerText = `CÂU HỎI MẢNH GHÉP SỐ ${tile.num}`;
+                document.getElementById('qModalText').innerText = tile.question;
+
+                // Render optional A, B, C, D choices if present
+                const optsContainer = document.getElementById('qModalOptionsHint');
+                if (tile.options && tile.options.length > 0) {
+                    optsContainer.classList.remove('hidden');
+                    optsContainer.innerHTML = tile.options.map((opt, oIdx) => `
+                        <div onclick="game.revealAnswerInModal()" class="p-3 rounded-xl bg-white hover:bg-orange-50 border border-slate-200 hover:border-orange-300 text-xs sm:text-sm font-bold text-slate-800 cursor-pointer transition">
+                            ${opt}
+                        </div>
+                    `).join('');
+                } else {
+                    optsContainer.classList.add('hidden');
+                    optsContainer.innerHTML = '';
+                }
+
+                // Configure Step 2 & Step 3 Buttons based on tile state
+                const ansBox = document.getElementById('qModalAnswerBox');
+                const btnStep2 = document.getElementById('btnStep2RevealAnswer');
+                const btnStep3 = document.getElementById('btnStep3FlipTile');
+
+                if (this.tileStates[idx] >= 2 || alreadyAnswered) {
+                    ansBox.classList.remove('hidden');
+                    document.getElementById('qModalAnswerText').innerText = tile.answer;
+                    document.getElementById('qModalExplanationText').innerText = tile.explanation;
+                    btnStep2.classList.add('hidden');
+
+                    if (this.tileStates[idx] === 3) {
+                        btnStep3.classList.add('hidden');
+                    } else {
+                        btnStep3.classList.remove('hidden');
+                    }
+                } else {
+                    ansBox.classList.add('hidden');
+                    btnStep2.classList.remove('hidden');
+                    btnStep3.classList.add('hidden');
+                }
+
+                document.getElementById('questionModal').classList.remove('hidden');
+                this.startModalTimer();
+            }
+
+            // STEP 2 ACTION: Hiện Đáp Án
+            revealAnswerInModal() {
+                if (this.activeModalTileIdx === null) return;
+                const idx = this.activeModalTileIdx;
+                const tile = this.rounds[this.currentRoundIdx].tiles[idx];
+
+                soundFX.playAnswerDing();
+                this.stopModalTimer();
+
+                if (this.tileStates[idx] < 2) {
+                    this.tileStates[idx] = 2;
+                }
+
+                document.getElementById('qModalAnswerText').innerText = tile.answer;
+                document.getElementById('qModalExplanationText').innerText = tile.explanation;
+                document.getElementById('qModalAnswerBox').classList.remove('hidden');
+
+                document.getElementById('btnStep2RevealAnswer').classList.add('hidden');
+                if (this.tileStates[idx] !== 3) {
+                    document.getElementById('btnStep3FlipTile').classList.remove('hidden');
+                }
+
+                this.renderPuzzleOverlay();
+                this.renderSidebarStatus();
+            }
+
+            // STEP 3 ACTION: Lật Mảnh Ghép
+            flipTileFromModal() {
+                if (this.activeModalTileIdx === null) return;
+                const idx = this.activeModalTileIdx;
+                this.closeQuestionModal();
+                this.flipTilePiece(idx);
+            }
+
+            flipTilePiece(idx) {
+                soundFX.playFlipWhoosh();
+                this.tileStates[idx] = 3;
+                this.renderPuzzleOverlay();
+                this.renderSidebarStatus();
+
+                // Check if all pieces have been flipped
+                const allFlipped = this.tileStates.every(s => s === 3);
+                if (allFlipped && !this.roundSolved) {
+                    this.roundSolved = true;
+                    setTimeout(() => {
+                        this.celebrateAndShowLesson();
+                    }, 750);
+                }
+            }
+
+            closeQuestionModal() {
+                this.stopModalTimer();
+                document.getElementById('questionModal').classList.add('hidden');
+            }
+
+            /* ==========================================================================
+               GUESS MYSTERY IMAGE & LESSON LEAD-IN REVEAL
+               ========================================================================== */
+            openGuessModal() {
+                soundFX.playClick();
+                const round = this.rounds[this.currentRoundIdx];
+                const container = document.getElementById('guessOptionsContainer');
+                const alertBox = document.getElementById('guessFeedbackAlert');
+                alertBox.classList.add('hidden');
+
+                const letters = ['A', 'B', 'C', 'D'];
+                container.innerHTML = round.guessOptions.map((opt, idx) => `
+                    <button onclick="game.submitPictureGuess(${idx})" class="w-full text-left p-4 rounded-2xl bg-white hover:bg-teal-50 border-2 border-slate-200 hover:border-teal-500 font-heading font-bold text-sm sm:text-base text-slate-800 flex items-center gap-3 transition cursor-pointer">
+                        <span class="w-8 h-8 rounded-xl bg-teal-100 text-teal-800 font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
+                        <span>${opt}</span>
+                    </button>
+                `).join('');
+
+                document.getElementById('guessModal').classList.remove('hidden');
+            }
+
+            closeGuessModal() {
+                soundFX.playClick();
+                document.getElementById('guessModal').classList.add('hidden');
+            }
+
+            submitPictureGuess(chosenIdx) {
+                const round = this.rounds[this.currentRoundIdx];
+                const alertBox = document.getElementById('guessFeedbackAlert');
+                alertBox.classList.remove('hidden');
+
+                if (chosenIdx === round.correctGuessIdx) {
+                    this.closeGuessModal();
+                    this.revealAllAndShowLesson();
+                } else {
+                    soundFX.playClick();
+                    alertBox.className = "p-3.5 rounded-2xl bg-rose-50 border border-rose-300 text-rose-800 text-xs sm:text-sm font-bold text-center";
+                    alertBox.innerText = "Chưa chính xác! Hãy lật thêm mảnh ghép để quan sát rõ chi tiết bức tranh nhé!";
+                }
+            }
+
+            revealAllAndShowLesson() {
+                this.roundSolved = true;
+                this.tileStates = this.tileStates.map(() => 3);
+                this.renderPuzzleOverlay();
+                this.renderSidebarStatus();
+                this.celebrateAndShowLesson();
+            }
+
+            celebrateAndShowLesson() {
+                soundFX.playVictory();
+                if (window.confetti) {
+                    confetti({ particleCount: 150, spread: 85, origin: { y: 0.6 } });
+                }
+
+                const round = this.rounds[this.currentRoundIdx];
+                document.getElementById('lessonKeywordTitle').innerText = round.secretKeyword;
+                document.getElementById('lessonPicturePreview').innerHTML = MYSTERY_SVGS[round.svgKey] || MYSTERY_SVGS.fire_triangle;
+                document.getElementById('lessonLeadInParagraph').innerText = round.lessonLeadIn;
+                document.getElementById('lessonTakeawaysList').innerHTML = round.takeaways.map(t => `<li>${t}</li>`).join('');
+
+                document.getElementById('lessonLeadModal').classList.remove('hidden');
+            }
+
+            closeLessonModal() {
+                soundFX.playClick();
+                document.getElementById('lessonLeadModal').classList.add('hidden');
+            }
+
+            nextRound() {
+                this.closeLessonModal();
+                const nextIdx = (this.currentRoundIdx + 1) % this.rounds.length;
+                this.selectRound(nextIdx);
+            }
+
+            /* ==========================================================================
+               MODAL TIMER (30 SECONDS)
+               ========================================================================== */
+            startModalTimer() {
+                this.stopModalTimer();
+                this.timeLeft = this.timerMax;
+                document.getElementById('qModalTimer').innerText = `${this.timeLeft}s`;
+                this.timerInterval = setInterval(() => {
+                    if (this.timeLeft > 0) {
+                        this.timeLeft--;
+                        document.getElementById('qModalTimer').innerText = `${this.timeLeft}s`;
+                    } else {
+                        this.stopModalTimer();
+                    }
+                }, 1000);
+            }
+
+            stopModalTimer() {
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+            }
+
+            /* ==========================================================================
+               TEACHER QUESTION CUSTOMIZATION MODAL
+               ========================================================================== */
+            openTeacherModal() {
+                soundFX.playClick();
+                const round = this.rounds[this.currentRoundIdx];
+                const container = document.getElementById('teacherEditFormContainer');
+
+                container.innerHTML = round.tiles.map((tile, idx) => `
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
+                        <div class="font-heading font-extrabold text-sm text-orange-700">Mảnh ghép số ${tile.num}</div>
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Nội dung câu hỏi:</label>
+                            <input type="text" id="edit-q-${idx}" value="${tile.question.replace(/"/g, '&quot;')}" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-emerald-700 mb-1">Đáp án hiển thị (Bước 2):</label>
+                            <input type="text" id="edit-ans-${idx}" value="${tile.answer.replace(/"/g, '&quot;')}" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white font-semibold text-emerald-900">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Giải thích chi tiết:</label>
+                            <input type="text" id="edit-exp-${idx}" value="${tile.explanation.replace(/"/g, '&quot;')}" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white">
+                        </div>
+                    </div>
+                `).join('');
+
+                document.getElementById('teacherModal').classList.remove('hidden');
+            }
+
+            closeTeacherModal() {
+                soundFX.playClick();
+                document.getElementById('teacherModal').classList.add('hidden');
+            }
+
+            saveTeacherEdits() {
+                const round = this.rounds[this.currentRoundIdx];
+                round.tiles.forEach((tile, idx) => {
+                    const qVal = document.getElementById(`edit-q-${idx}`).value.trim();
+                    const ansVal = document.getElementById(`edit-ans-${idx}`).value.trim();
+                    const expVal = document.getElementById(`edit-exp-${idx}`).value.trim();
+                    if (qVal) tile.question = qVal;
+                    if (ansVal) tile.answer = ansVal;
+                    if (expVal) tile.explanation = expVal;
+                });
+                this.saveRoundsData();
+                this.closeTeacherModal();
+                this.renderSidebarStatus();
+            }
+
+            restoreDefaultRounds() {
+                this.rounds = JSON.parse(JSON.stringify(DEFAULT_ROUNDS_DATA));
+                this.saveRoundsData();
+                this.closeTeacherModal();
+                this.resetCurrentRound();
+            }
+        }
+
+        // Initialize Game on Window Load
+        let game;
+        window.onload = function () {
+            game = new PuzzleFlipGame();
+            game.init();
+        };
+    </script>
+</body>
+</html>

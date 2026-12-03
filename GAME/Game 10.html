@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gà con qua cầu – Ôn tập giữa kì Hóa học 10</title>
+<style>
+:root{--bg1:#e6fbf7;--bg2:#e9efff;--ink:#12304a;--card:#fff;--line:#b9dcdf;--teal:#0d9488;--blue:#2563eb;--pur:#7c3aed;--org:#f97316;--ok:#16a34a;--bad:#e11d48;--water:#38bdf8;--glow:rgba(13,148,136,.25);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#06232b;--bg2:#17123a;--ink:#e6fbff;--card:#0e2f3c;--line:#1f5b66;--teal:#2dd4bf;--blue:#60a5fa;--pur:#a78bfa;--org:#fb923c;--ok:#4ade80;--bad:#fb7185;--glow:rgba(45,212,191,.3)}}
+:root[data-theme="dark"]{--bg1:#06232b;--bg2:#17123a;--ink:#e6fbff;--card:#0e2f3c;--line:#1f5b66;--teal:#2dd4bf;--blue:#60a5fa;--pur:#a78bfa;--org:#fb923c;--ok:#4ade80;--bad:#fb7185;--glow:rgba(45,212,191,.3)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+.fl{position:fixed;bottom:-50px;z-index:0;font:700 clamp(16px,3vw,24px) "Segoe UI",sans-serif;color:var(--teal);opacity:.22;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-115vh) rotate(25deg)}}
+#app{position:relative;z-index:1;min-height:100%;max-width:900px;margin:0 auto;padding:12px 14px 22px;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column}.screen.on{display:flex;animation:pop .45s ease}
+@keyframes pop{from{transform:scale(.93);opacity:0}to{transform:none;opacity:1}}
+.btn{font:inherit;font-weight:800;font-size:clamp(17px,4.4vw,23px);border:0;border-radius:16px;padding:14px 28px;min-height:58px;cursor:pointer;color:#fff;background:linear-gradient(90deg,#0d9488,#2563eb);box-shadow:0 0 20px var(--glow),0 6px 0 #0b4f6c;transition:transform .12s,filter .2s}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:translateY(4px);box-shadow:0 0 10px var(--glow),0 2px 0 #0b4f6c}
+.btn.o{background:linear-gradient(90deg,#f97316,#e11d48);box-shadow:0 0 20px rgba(249,115,22,.35),0 6px 0 #9a3412}
+.btn.o:active{box-shadow:0 0 10px rgba(249,115,22,.3),0 2px 0 #9a3412}
+#home{justify-content:center;align-items:center;text-align:center;gap:12px}
+.atom{width:min(52vw,190px);filter:drop-shadow(0 0 14px var(--teal))}
+.atom g.o{transform-origin:100px 100px;animation:rot 4s linear infinite}
+.atom g.o2{animation-duration:6s;animation-direction:reverse}.atom g.o3{animation-duration:5s}
+@keyframes rot{to{transform:rotate(360deg)}}
+h1{margin:0;font-size:clamp(30px,8.6vw,58px);font-weight:900;background:linear-gradient(90deg,var(--teal),var(--pur),var(--org));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-weight:800;font-size:clamp(16px,4vw,22px);margin:0;color:var(--pur)}
+.story{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 18px;max-width:540px;font-weight:600;font-size:clamp(15px,3.6vw,18px)}
+.icons{font-size:30px;letter-spacing:8px}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;font-size:clamp(14px,3.6vw,18px)}
+.snd{font-size:22px;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:50%;width:44px;height:44px}
+.scene{position:relative;margin-top:12px;border-radius:20px;border:2px solid var(--line);background:var(--card);overflow:hidden;padding:44px 0 0}
+.deck{position:relative;display:flex;gap:3px;margin:0 40px}
+.tile{flex:1;min-width:0;aspect-ratio:1/1.05;max-height:50px;border-radius:7px;background:linear-gradient(160deg,#5eead4,#60a5fa);color:#073b4c;font-weight:900;font-size:clamp(11px,3vw,18px);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;border:2px solid #fff;transition:.4s}
+.tile s{text-decoration:none;font-size:8px;font-weight:700;opacity:.8}
+.tile.cur{box-shadow:0 0 0 3px var(--org),0 0 14px var(--org);transform:translateY(-3px)}
+.tile.ok{background:linear-gradient(160deg,#86efac,#22c55e);box-shadow:0 0 14px var(--ok)}
+.tile.no{background:#cbd5e1;color:#64748b;transform:rotate(-8deg) translateY(4px);opacity:.7}
+.water{position:relative;height:34px;margin-top:6px;background:linear-gradient(var(--water),#0ea5e9);overflow:hidden}
+.water i{position:absolute;bottom:-8px;width:8px;height:8px;border-radius:50%;border:2px solid rgba(255,255,255,.8);animation:bub 3s ease-in infinite}
+@keyframes bub{to{transform:translateY(-44px);opacity:0}}
+.chick{position:absolute;top:4px;left:0;font-size:32px;transition:left .6s cubic-bezier(.3,1.2,.5,1);transform:translateX(-50%);z-index:2}
+.chick span{display:inline-block}
+.chick.hop span{animation:hop .6s}
+@keyframes hop{40%{transform:translateY(-22px)}}
+.chick.fall span{animation:fall .9s forwards}
+@keyframes fall{30%{transform:translateY(-6px)}100%{transform:translateY(46px) rotate(40deg) scale(.5);opacity:0}}
+.bank{position:absolute;top:6px;font-size:30px}.bl{left:6px}.br{right:6px}
+.splash{position:absolute;top:34px;font-size:26px;display:none;z-index:3;transform:translateX(-50%)}
+.splash.on{display:block;animation:pop .5s}
+.qcard{background:var(--card);border:2px solid var(--teal);border-radius:20px;padding:14px 18px;margin-top:12px;box-shadow:0 0 20px var(--glow)}
+.tag{display:inline-block;background:linear-gradient(90deg,#0d9488,#7c3aed);color:#fff;border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px}
+.q{font-size:clamp(18px,4.6vw,25px);font-weight:800;line-height:1.35;margin:8px 0 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:620px){.opts{grid-template-columns:1fr}}
+.opt{font:inherit;font-weight:700;font-size:clamp(16px,4vw,20px);text-align:left;display:flex;gap:10px;align-items:center;min-height:64px;padding:8px 12px;border-radius:16px;border:3px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 0 12px var(--c);transition:transform .1s,filter .2s}
+.opt b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:17px}
+.opt:nth-child(1){--c:#0d9488}.opt:nth-child(2){--c:#7c3aed}.opt:nth-child(3){--c:#f97316}.opt:nth-child(4){--c:#2563eb}
+.opt:hover{filter:brightness(1.1)}.opt:active{transform:scale(.97)}
+.opt.ok{background:rgba(34,197,94,.25);border-color:var(--ok);box-shadow:0 0 26px var(--ok)}
+.opt.bad{background:rgba(225,29,72,.18);border-color:var(--bad);animation:gl .4s}
+.opt.dim{opacity:.5}.off{pointer-events:none}
+@keyframes gl{25%{transform:translateX(-8px)}60%{transform:translateX(8px)}}
+.st{display:grid;grid-template-columns:34px 1fr auto auto;gap:8px;align-items:center;padding:8px;border:2px solid var(--line);border-radius:14px;margin-top:8px}
+@media(max-width:620px){.st{grid-template-columns:34px 1fr}.st .tfb{grid-column:span 1}.st .tfb:nth-of-type(1){grid-column:2}}
+.sl{width:34px;height:34px;border-radius:50%;background:var(--pur);color:#fff;font-weight:900;display:grid;place-items:center}
+.stx{font-weight:700;font-size:clamp(15px,3.8vw,19px)}
+.tfb{font:inherit;font-weight:800;font-size:17px;min-width:84px;min-height:48px;border-radius:12px;border:3px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tfb.sel{background:var(--blue);border-color:var(--blue);color:#fff}
+.st.ok{border-color:var(--ok);background:rgba(34,197,94,.15)}.st.no{border-color:var(--bad);background:rgba(225,29,72,.12)}
+.toast{text-align:center;font-weight:800;font-size:clamp(17px,4.4vw,23px);min-height:28px;margin-top:8px}
+.acts{display:none;justify-content:center;margin-top:10px}.acts.on{display:flex;animation:pop .3s}
+#end{justify-content:center;align-items:center;text-align:center;gap:12px}
+.medal{font-size:clamp(80px,22vw,130px);animation:fl2 2s ease-in-out infinite}
+@keyframes fl2{50%{transform:translateY(-12px)}}
+.score{font-size:clamp(26px,7vw,42px);font-weight:900}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.conf{position:fixed;top:-40px;font-size:26px;z-index:5;animation:cf linear forwards;pointer-events:none}
+@keyframes cf{to{transform:translateY(110vh) rotate(360deg)}}
+</style></head>
+<body>
+<script>["H₂O","CO₂","NaCl","O₂","e⁻","H⁺","Na⁺","Cl⁻"].forEach((t,i)=>{const s=document.createElement('span');s.className='fl';s.textContent=t;s.style.left=(4+i*12)+'%';s.style.animationDuration=(12+Math.random()*10)+'s';s.style.animationDelay=(-Math.random()*14)+'s';document.body.appendChild(s)})</script>
+<div id="app">
+<section id="home" class="screen on">
+<svg class="atom" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="var(--teal)" stroke-width="2"><g class="o"><ellipse cx="100" cy="100" rx="80" ry="28"/><circle cx="180" cy="100" r="6" fill="var(--org)" stroke="none"/></g><g transform="rotate(60 100 100)"><g class="o o2"><ellipse cx="100" cy="100" rx="80" ry="28"/><circle cx="180" cy="100" r="6" fill="var(--pur)" stroke="none"/></g></g><g transform="rotate(120 100 100)"><g class="o o3"><ellipse cx="100" cy="100" rx="80" ry="28"/><circle cx="180" cy="100" r="6" fill="var(--blue)" stroke="none"/></g></g></g><circle cx="100" cy="100" r="13" fill="var(--org)"/><circle cx="95" cy="96" r="5" fill="#fff" opacity=".5"/></svg>
+<h1>GÀ CON QUA CẦU</h1>
+<p class="sub">Phòng thí nghiệm ảo · Hóa học 10</p>
+<div class="story">🐥 Giúp gà con qua cầu bằng các ô nguyên tố! Trả lời đúng để bước tiếp, sai thì rơi xuống nước.</div>
+<div class="icons">🧪⚗️🔬🧫🔭</div>
+<button class="btn" id="play">▶ BẮT ĐẦU</button>
+</section>
+<section id="game" class="screen">
+<div class="top"><span class="chip" id="cnt"></span><span class="chip" id="sc"></span><button class="snd" id="snd" aria-label="Âm thanh">🔊</button></div>
+<div class="scene"><span class="bank bl">🏕️</span><span class="bank br">🐓</span><div class="deck" id="deck"></div><div class="water" id="wt"></div><div class="chick" id="ch"><span>🐥</span></div><div class="splash" id="sp">💦</div></div>
+<div class="qcard"><span class="tag" id="tag"></span><p class="q" id="q"></p><div id="body"></div></div>
+<div class="toast" id="toast"></div>
+<div class="acts" id="ck"><button class="btn o" id="check">🔍 Kiểm tra</button></div>
+<div class="acts" id="nx"><button class="btn" id="next">Tiếp tục ➜</button></div>
+</section>
+<section id="end" class="screen">
+<div class="medal" id="medal"></div><div class="score" id="fs"></div><p id="msg" style="font-weight:700;font-size:20px;margin:0"></p>
+<div class="row"><button class="btn" id="again">🔁 Chơi lại</button><button class="btn o" id="redo">📝 Ôn câu chưa đúng</button></div>
+</section>
+</div>
+<script>
+// mc: ["mc", đề, [4 đáp án], đúng, nhãn] · tf: ["tf", đề, [4 ý], [đúng/sai], nhãn]
+const Q=[
+["mc","Trong nguyên tử, khối lượng của hạt nào không đáng kể so với các hạt còn lại?",["Neutron.","Proton và electron.","Proton.","Electron."],3,"⚛️ Cấu tạo nguyên tử"],
+["mc","Hạt nhân nguyên tử được cấu tạo bởi:",["neutron và electron.","proton và electron.","proton và neutron.","electron."],2,"⚛️ Cấu tạo nguyên tử"],
+["mc","Một nguyên tử sulfur có khối lượng là 53,152.10⁻²⁴ gam. Khối lượng nguyên tử sulfur tính theo đơn vị amu là? (biết 1 amu = 1,661×10⁻²⁴ gam)",["12 amu.","24 amu.","32 amu.","48 amu."],2,"⚖️ Khối lượng nguyên tử"],
+["mc","Các nguyên tử thuộc cùng về một nguyên tố hóa học khi",["có cùng số hạt proton.","có cùng số hạt neutron.","có cùng số hạt electron và neutron.","có cùng khối lượng nguyên tử."],0,"🔢 Nguyên tố hóa học"],
+["mc","Số hiệu nguyên tử của nguyên tố hoá học bằng",["số neutron của nguyên tử.","số khối.","số proton của nguyên tử.","số electron lớp ngoài cùng của nguyên tử."],2,"🔢 Nguyên tố hóa học"],
+["mc","Nguyên tử A có 12 electron, 12 neutron, kí hiệu nguyên tử của nguyên tố A là",["¹²₂₅A","²⁴₁₂A","²⁵₁₂A","¹²₂₄A"],1,"🔢 Nguyên tố hóa học"],
+["mc","Kí hiệu và số electron tối đa có trên lớp electron ứng với giá trị n = 2 tương ứng là",["Lớp K và 6e.","Lớp L và 8e.","Lớp K và 8e.","Lớp L và 2e."],1,"🌀 Lớp & cấu hình electron"],
+["mc","Cấu hình electron của nguyên tử nitrogen (Z = 7) là",["1s¹2s¹2p⁵.","1s²2s²2p⁴.","1s²2s²2p³.","1s²2s³2p⁴."],2,"🌀 Lớp & cấu hình electron"],
+["mc","Nguyên tử của các nguyên tố trong cùng một nhóm A (trừ He) có cùng",["số electron.","số electron hoá trị.","số lớp electron.","số electron ở lớp ngoài cùng."],3,"🧪 Bảng tuần hoàn"],
+["mc","Bảng tuần hoàn hiện nay không áp dụng nguyên tắc sắp xếp nào sau đây?",["Mỗi nguyên tố hoá học được xếp vào một ô trong bảng tuần hoàn.","Các nguyên tố có cùng số electron hoá trị trong nguyên tử được xếp thành một cột.","Các nguyên tố có cùng số lớp electron trên nguyên tử được xếp thành một hàng.","Các nguyên tố được sắp xếp theo chiều tăng dần khối lượng nguyên tử."],3,"🧪 Bảng tuần hoàn"],
+["mc","Các nguyên tố có cùng số lớp electron trong nguyên tử được xếp thành một hàng, gọi là",["chu kì.","ô nguyên tố.","nhóm.","bảng tuần hoàn."],0,"🧪 Bảng tuần hoàn"],
+["tf","Nguyên tử R có điện tích lớp vỏ nguyên tử là -41,6.10⁻¹⁹ C. Biết điện tích của 1 electron là -1,602.10⁻¹⁹ C.",["Nguyên tử R trung hòa về điện.","Lớp vỏ nguyên tử R có 26 electron.","Hạt nhân nguyên tử R có 26 proton.","Hạt nhân nguyên tử R có 26 neutron."],[1,1,1,0],"✅ Đúng – Sai"],
+["tf","Nguyên tử của nguyên tố X có 4 lớp electron, có mức năng lượng cao nhất ở phân lớp 3d, phân lớp ngoài cùng đã bão hòa electron.",["X có 2 electron ở lớp ngoài cùng.","Tổng số electron s và electron p của X là 20.","Có 8 cấu hình electron thỏa mãn đặc điểm của X.","Cấu hình electron của X là 1s²2s²2p⁶3s²3p⁶4s²."],[1,1,1,0],"✅ Đúng – Sai"]];
+const SYM=["H","He","Li","Be","B","C","N","O","F","Ne","Na","Mg","Al"];
+const $=id=>document.getElementById(id);
+let list,pos,score,res,lost,reach,locked,sel,snd=true,AC;
+function tone(f,d,t,delay,v){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+(delay||0);o.type=t||'sine';o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(v||.16,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const sOK=()=>{tone(600,.1,'sine');tone(900,.1,'sine',.09);tone(1300,.2,'sine',.18)},sBAD=()=>{tone(500,.4,'sine');tone(250,.4,'sine',.05)},sSel=()=>tone(520,.05,'triangle'),sWIN=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',i*.15));
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function buildDeck(){$('deck').innerHTML=list.map((_,k)=>'<i class="tile" id="t'+k+'">'+SYM[k]+'<s>'+(k+1)+'</s></i>').join('');
+$('wt').innerHTML='';for(let i=0;i<14;i++){const b=document.createElement('i');b.style.left=(Math.random()*100)+'%';b.style.animationDelay=(-Math.random()*3)+'s';$('wt').appendChild(b)}}
+function place(k){const ch=$('ch'),dk=$('deck');let x;if(k<0)x=dk.offsetLeft-20;else if(k>=list.length)x=dk.offsetLeft+dk.offsetWidth+20;else{const t=$('t'+k);x=dk.offsetLeft+t.offsetLeft+t.offsetWidth/2}ch.style.left=x+'px'}
+function start(ids){list=ids;pos=0;score=0;lost=[];reach=-1;buildDeck();show('game');setTimeout(()=>place(-1),30);ask()}
+function ask(){locked=false;sel=[];const q=list[pos],d=Q[q];$('cnt').textContent='Ô '+(pos+1)+'/'+list.length;$('sc').textContent='🧪 '+score;
+document.querySelectorAll('.tile').forEach(t=>t.classList.remove('cur'));$('t'+pos).classList.add('cur');
+$('tag').textContent=d[4];$('q').textContent=d[1];$('toast').textContent='';['ck','nx'].forEach(x=>$(x).classList.remove('on'));$('sp').classList.remove('on');
+const b=$('body');b.innerHTML='';
+if(d[0]=='mc'){const g=document.createElement('div');g.className='opts';const ord=[0,1,2,3].sort(()=>Math.random()-.5);
+ord.forEach((k,j)=>{const o=document.createElement('button');o.className='opt';o.innerHTML='<b>'+'ABCD'[j]+'</b><span></span>';o.lastChild.textContent=d[2][k];o.dataset.c=k===d[3]?1:0;o.onclick=()=>pickMC(o,k===d[3]);g.appendChild(o)});b.appendChild(g)}
+else d[2].forEach((s,i)=>{const r=document.createElement('div');r.className='st';r.innerHTML='<span class="sl">'+'abcd'[i]+'</span><span class="stx"></span><button class="tfb" data-v="1">Đúng</button><button class="tfb" data-v="0">Sai</button>';r.querySelector('.stx').textContent=s;r.querySelectorAll('.tfb').forEach(x=>x.onclick=()=>{if(locked)return;sel[i]=+x.dataset.v;r.querySelectorAll('.tfb').forEach(y=>y.classList.toggle('sel',y===x));sSel();if([0,1,2,3].every(k=>sel[k]!==undefined))$('ck').classList.add('on')});b.appendChild(r)})}
+function pickMC(b,ok){if(locked)return;locked=true;document.querySelectorAll('.opt').forEach(o=>{o.classList.add('off');if(o.dataset.c==1)o.classList.add('ok');else if(o!==b)o.classList.add('dim')});if(!ok)b.classList.add('bad');finish(ok,ok?'Chính xác! Gà con bước tiếp 🐥✨':'Ô này bị gãy, gà con rơi xuống nước! 💦')}
+$('check').onclick=()=>{if(locked)return;locked=true;const d=Q[list[pos]];let c=0;
+document.querySelectorAll('.st').forEach((r,i)=>{const ok=sel[i]===d[3][i];if(ok)c++;r.classList.add(ok?'ok':'no');r.querySelectorAll('.tfb').forEach(x=>{x.classList.add('off');x.classList.toggle('sel',+x.dataset.v===d[3][i])})});
+$('ck').classList.remove('on');const ok=c>=3;finish(ok,'Đúng '+c+'/4 ý. '+(ok?'Gà con qua được! 🐥✨':'Cần đúng từ 3 ý, gà con rơi xuống nước! 💦'))};
+function finish(ok,msg){const t=$('t'+pos),ch=$('ch');$('toast').textContent=msg;
+if(ok){score++;t.className='tile ok';reach=pos;place(pos);ch.classList.add('hop');setTimeout(()=>ch.classList.remove('hop'),650);sOK()}
+else{lost.push(list[pos]);t.className='tile no';const x=ch.style.left;$('sp').style.left=x;$('sp').classList.add('on');ch.classList.add('fall');sBAD();setTimeout(()=>{ch.classList.remove('fall');$('sp').classList.remove('on')},1000)}
+$('sc').textContent='🧪 '+score;$('next').textContent=pos+1<list.length?'Tiếp tục ➜':'Xem kết quả 🏆';$('nx').classList.add('on')}
+$('next').onclick=()=>{pos++;pos<list.length?ask():end()};
+function end(){const n=list.length,p=score/n;if(p>=.7){place(n);$('ch').classList.add('hop')}
+$('medal').textContent=p>=.9?'🏆':p>=.7?'🥇':p>=.5?'🥈':'🔬';$('fs').textContent=score+'/'+n+' ô nguyên tố vượt qua';
+$('msg').textContent=p>=.9?'Nhà hóa học xuất sắc! Cả đàn gà qua cầu an toàn 🐓':p>=.7?'Gà con qua cầu rồi! Ôn thêm chút nữa là đỉnh 🧪':p>=.5?'Gần tới bờ rồi, cùng ôn lại nào! ⚗️':'Cầu còn nhiều ô gãy, thử lại nhé! 🔬';
+$('redo').style.display=lost.length?'':'none';setTimeout(()=>{show('end');sWIN();
+for(let i=0;i<(p>=.5?30:8);i++){const e=document.createElement('span');e.className='conf';e.textContent=['🫧','✨','⚗️','🧪'][i%4];e.style.left=Math.random()*100+'vw';e.style.animationDuration=(2+Math.random()*2.5)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),5000)}},p>=.7?900:0)}
+const all=()=>Q.map((_,i)=>i);
+$('play').onclick=$('again').onclick=()=>start(all());
+$('redo').onclick=()=>start(lost.slice());
+$('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'🔊':'🔇'};
+addEventListener('resize',()=>{if($('game').classList.contains('on'))place(reach)});
+</script></body></html>

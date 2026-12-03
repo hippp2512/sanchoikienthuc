@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>METAVERSE CODER: HÀNH TRÌNH GIẢI MÃ PYTHON - TIN HỌC 11</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter & Fira Code for Code snippets -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Inter:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            dark: '#0b0f19',
+                            card: '#121829',
+                            border: '#1f293d',
+                            neonCyan: '#00f0ff',
+                            neonPurple: '#7000ff',
+                            neonPink: '#ff007f',
+                            neonGreen: '#00ff66',
+                            neonYellow: '#ffe600'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        code: ['Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Sci-Fi Glow Effects */
+        .glow-cyan {
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.4), inset 0 0 10px rgba(0, 240, 255, 0.2);
+        }
+        .glow-purple {
+            box-shadow: 0 0 15px rgba(112, 0, 255, 0.4), inset 0 0 10px rgba(112, 0, 255, 0.2);
+        }
+        .text-glow-cyan {
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.7);
+        }
+        .text-glow-purple {
+            text-shadow: 0 0 10px rgba(112, 0, 255, 0.7);
+        }
+        .border-glow-cyan {
+            border-color: #00f0ff;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f293d;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00f0ff;
+        }
+
+        /* Cyberpunk Button Effects */
+        .cyber-btn {
+            position: relative;
+            transition: all 0.2s ease;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+        .cyber-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.2);
+        }
+        .cyber-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Shake animation for wrong answers */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-6px); }
+            20%, 40%, 60%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* Code Block Styling */
+        .code-container {
+            background-color: #060911;
+            border-left: 4px solid #00f0ff;
+            font-family: 'Fira Code', monospace;
+        }
+
+        /* Particle Canvas Background */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative bg-cyber-dark text-slate-100">
+
+    <!-- Canvas Hạt Background -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Content Wrapper -->
+    <div class="relative z-10 min-h-screen flex flex-col justify-between max-w-6xl mx-auto w-full p-4 sm:p-6">
+        
+        <!-- HEADER / NAVIGATION -->
+        <header class="flex justify-between items-center py-3 border-b border-cyber-border/60 mb-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-cyber-neonCyan to-cyber-neonPurple flex items-center justify-center font-bold text-cyber-dark text-xl shadow-lg">
+                    <i class="fa-solid font-mono fa-terminal"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyber-neonCyan to-cyber-neonPurple">
+                        METAVERSE CODER
+                    </h1>
+                    <p class="text-xs text-slate-400">Tin học 11 • Kết nối tri thức với cuộc sống</p>
+                </div>
+            </div>
+
+            <!-- Controls (Sound & Teacher Mode) -->
+            <div class="flex items-center space-x-3">
+                <button id="sound-toggle" onclick="toggleSound()" class="px-3 py-1.5 rounded-md bg-cyber-card border border-cyber-border hover:border-cyber-neonCyan text-xs flex items-center space-x-2 transition">
+                    <i id="sound-icon" class="fa-solid fa-volume-high text-cyber-neonCyan"></i>
+                    <span id="sound-text" class="hidden sm:inline">Âm thanh: BẬT</span>
+                </button>
+                <button onclick="openTeacherModal()" class="px-3 py-1.5 rounded-md bg-cyber-card border border-cyber-border hover:border-cyber-neonPurple text-xs flex items-center space-x-2 text-cyber-neonPurple transition">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span class="hidden sm:inline">Chế độ Giáo viên</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN CONTAINER FOR SCREENS -->
+        <main class="flex-1 flex flex-col justify-center my-auto">
+            
+            <!-- 1. START SCREEN -->
+            <section id="screen-start" class="w-full max-w-3xl mx-auto text-center py-8">
+                <div class="inline-block px-4 py-1.5 rounded-full bg-cyber-neonCyan/10 border border-cyber-neonCyan/30 text-cyber-neonCyan text-xs font-semibold mb-6 tracking-widest uppercase glow-cyan">
+                    <i class="fa-solid fa-code-branch mr-2"></i>Hệ thống Ôn tập & Đánh giá Tương tác
+                </div>
+                
+                <h2 class="text-4xl sm:text-6xl font-black mb-4 tracking-tight leading-none text-white text-glow-cyan">
+                    HÀNH TRÌNH GIẢI MÃ <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyber-neonCyan via-blue-400 to-cyber-neonPurple text-glow-purple">
+                        PYTHON 11
+                    </span>
+                </h2>
+                
+                <p class="text-slate-300 max-w-xl mx-auto text-sm sm:text-base mb-8 font-light">
+                    Thâm nhập vào không gian mạng Metaverse, giải mã các đoạn chương trình Python, vượt qua các thử thách thuật toán và nâng cấp danh hiệu Coder của bạn!
+                </p>
+
+                <!-- Actions -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <button onclick="startGame()" class="cyber-btn w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-cyber-neonCyan to-blue-600 text-cyber-dark font-black text-lg tracking-wider hover:from-cyan-300 hover:to-blue-500 shadow-lg shadow-cyber-neonCyan/20">
+                        <i class="fa-solid fa-play mr-2"></i> BẮT ĐẦU KÍCH HOẠT
+                    </button>
+                    <button onclick="showScreen('instructions')" class="cyber-btn w-full sm:w-auto px-6 py-4 bg-cyber-card border border-cyber-border hover:border-cyber-neonPurple text-slate-200 font-bold text-base">
+                        <i class="fa-solid fa-circle-info mr-2 text-cyber-neonPurple"></i> HƯỚNG DẪN CHƠI
+                    </button>
+                </div>
+
+                <!-- Info Badges -->
+                <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto mt-12 pt-6 border-t border-cyber-border/40 text-xs text-slate-400">
+                    <div class="p-2 rounded bg-cyber-card/50 border border-cyber-border/30">
+                        <div class="text-cyber-neonCyan font-bold text-base mb-0.5">10</div>
+                        <div>Thử thách Python</div>
+                    </div>
+                    <div class="p-2 rounded bg-cyber-card/50 border border-cyber-border/30">
+                        <div class="text-cyber-neonPurple font-bold text-base mb-0.5">3 HP</div>
+                        <div>Năng lượng Lõi</div>
+                    </div>
+                    <div class="p-2 rounded bg-cyber-card/50 border border-cyber-border/30">
+                        <div class="text-cyber-neonGreen font-bold text-base mb-0.5">Combo</div>
+                        <div>Nhân đôi điểm số</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. INSTRUCTIONS SCREEN -->
+            <section id="screen-instructions" class="hidden w-full max-w-3xl mx-auto bg-cyber-card border border-cyber-border p-6 sm:p-8 rounded-xl glow-purple">
+                <div class="flex items-center justify-between border-b border-cyber-border pb-4 mb-6">
+                    <h3 class="text-xl font-bold text-cyber-neonPurple flex items-center">
+                        <i class="fa-solid fa-scroll mr-3"></i> HƯỚNG DẪN NHIỆM VỤ & LUẬT CHƠI
+                    </h3>
+                    <button onclick="showScreen('start')" class="text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-4 text-sm text-slate-300">
+                    <div class="p-4 rounded-lg bg-cyber-dark/60 border border-cyber-border/50">
+                        <h4 class="font-bold text-cyber-neonCyan mb-1 flex items-center">
+                            <i class="fa-solid fa-space-shuttle mr-2"></i> Cốt truyện
+                        </h4>
+                        <p class="text-xs sm:text-sm text-slate-400">
+                            Bạn là một Hacker mũ trắng thâm nhập vào Hệ thống Siêu máy tính Metaverse. Để khôi phục dữ liệu bị khóa, bạn phải vượt qua 10 nút khóa giải mã Python.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-lg bg-cyber-dark/60 border border-cyber-border/50">
+                            <h4 class="font-bold text-cyber-neonYellow mb-2 flex items-center">
+                                <i class="fa-solid fa-trophy mr-2"></i> Cách tính điểm & Combo
+                            </h4>
+                            <ul class="list-disc list-inside space-y-1 text-xs text-slate-400">
+                                />Điểm cơ bản: <span class="text-white font-semibold">100 - 300 điểm/câu</span></li>
+                                />Bonus thời gian: Trả lời càng nhanh càng nhiều điểm</li>
+                                />Chuỗi Streak (Combo): Trả lời đúng liên tiếp để nhân điểm (<span class="text-cyber-neonYellow">x1.5, x2.0</span>)</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-4 rounded-lg bg-cyber-dark/60 border border-cyber-border/50">
+                            <h4 class="font-bold text-cyber-neonPink mb-2 flex items-center">
+                                <i class="fa-solid fa-heart-pulse mr-2"></i> Mạng sống & Phản hồi
+                            </h4>
+                            <ul class="list-disc list-inside space-y-1 text-xs text-slate-400">
+                                />Bạn có <span class="text-cyber-neonPink font-bold">3 HP Core</span>. Trả lời sai mất 1 HP</li>
+                                />Hết HP = Thất bại nhiệm vụ (Game Over)</li>
+                                />Mỗi câu trả lời sai đều có <span class="text-white font-semibold">giải thích chi tiết</span> để ghi nhớ kiến thức.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-lg bg-cyber-dark/60 border border-cyber-border/50">
+                        <h4 class="font-bold text-cyber-neonGreen mb-1 flex items-center">
+                            <i class="fa-solid fa-keyboard mr-2"></i> Các dạng bài tập Python
+                        </h4>
+                        <p class="text-xs text-slate-400">
+                            Trắc nghiệm lựa chọn, Trắc nghiệm Đúng/Sai, Điền kết quả thực thi chương trình (Output Trace) và Sắp xếp lại thứ tự câu lệnh để được chương trình đúng.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center">
+                    <button onclick="startGame()" class="cyber-btn px-8 py-3 bg-gradient-to-r from-cyber-neonCyan to-cyber-neonPurple text-cyber-dark font-black tracking-wider text-base">
+                        ĐÃ RÕ, BẮT ĐẦU NGAY!
+                    </button>
+                </div>
+            </section>
+
+            <!-- 3. GAMEPLAY SCREEN -->
+            <section id="screen-gameplay" class="hidden w-full max-w-4xl mx-auto">
+                <!-- HUD TOP BAR -->
+                <div class="bg-cyber-card border border-cyber-border rounded-xl p-4 mb-4 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <!-- Level & Progress -->
+                        <div class="flex items-center space-x-3">
+                            <span id="hud-question-number" class="px-3 py-1 bg-cyber-neonCyan/20 border border-cyber-neonCyan text-cyber-neonCyan font-mono font-bold text-xs rounded">
+                                CÂU 1/10
+                            </span>
+                            <span id="hud-difficulty" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold">
+                                Cơ bản
+                            </span>
+                        </div>
+
+                        <!-- HP Cores -->
+                        <div class="flex items-center space-x-1" id="hud-hp-container">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <!-- Score & Streak -->
+                        <div class="flex items-center space-x-4">
+                            <div class="text-right">
+                                <div class="text-[10px] text-slate-400 uppercase tracking-widest">ĐIỂM SỐ</div>
+                                <div id="hud-score" class="text-xl font-black font-mono text-cyber-neonCyan text-glow-cyan">0</div>
+                            </div>
+                            <div class="text-right border-l border-cyber-border pl-4">
+                                <div class="text-[10px] text-slate-400 uppercase tracking-widest">COMBO</div>
+                                <div id="hud-streak" class="text-xl font-black font-mono text-cyber-neonYellow">x1.0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Countdown Timer Bar -->
+                    <div class="mt-3 w-full bg-cyber-dark/80 h-2 rounded-full overflow-hidden border border-cyber-border/50">
+                        <div id="hud-timer-bar" class="h-full bg-gradient-to-r from-cyber-neonCyan to-cyber-neonPurple transition-all duration-200 w-full"></div>
+                    </div>
+                </div>
+
+                <!-- MAIN QUESTION CARD -->
+                <div class="bg-cyber-card border border-cyber-border rounded-xl p-5 sm:p-7 shadow-2xl relative">
+                    
+                    <!-- Topic Tag -->
+                    <div class="flex items-center justify-between mb-3">
+                        <span id="q-topic" class="text-xs font-semibold uppercase tracking-wider text-cyber-neonPurple">
+                            <i class="fa-solid fa-bookmark mr-1.5"></i> Xử lý Danh sách
+                        </span>
+                        <span id="q-timer-text" class="text-xs font-mono text-slate-400">
+                            Thời gian: <span id="timer-seconds" class="text-cyber-neonCyan font-bold">30</span>s
+                        </span>
+                    </div>
+
+                    <!-- Question Text -->
+                    <h3 id="q-text" class="text-base sm:text-lg font-bold text-slate-100 mb-4 leading-relaxed">
+                        Cú pháp khai báo danh sách a = [1, 2, 3]. Lệnh print(a[1]) sẽ in ra kết quả gì?
+                    </h3>
+
+                    <!-- Optional Code Snippet Container -->
+                    <div id="q-code-block" class="code-container p-4 rounded-md mb-6 hidden">
+                        <pre class="text-xs sm:text-sm text-cyan-300 font-code overflow-x-auto"><code id="q-code"></code></pre>
+                    </div>
+
+                    <!-- ANSWER OPTIONS CONTAINER -->
+                    <div id="q-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Options generated dynamically -->
+                    </div>
+
+                    <!-- Hint area (If enabled) -->
+                    <div id="q-hint-container" class="mt-4 pt-3 border-t border-cyber-border/40 hidden">
+                        <p class="text-xs text-slate-400 flex items-center">
+                            <i class="fa-solid fa-lightbulb text-cyber-neonYellow mr-2"></i>
+                            <span id="q-hint-text">Gợi ý: Chỉ số danh sách trong Python bắt đầu từ 0.</span>
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. FEEDBACK MODAL / TOAST -->
+            <div id="modal-feedback" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
+                <div id="feedback-card" class="bg-cyber-card border-2 border-cyber-neonCyan w-full max-w-lg rounded-xl p-6 shadow-2xl transition-all transform">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div id="fb-icon-bg" class="w-12 h-12 rounded-full bg-cyber-neonCyan/20 flex items-center justify-center text-2xl text-cyber-neonCyan">
+                            <i id="fb-icon" class="fa-solid fa-check"></i>
+                        </div>
+                        <div>
+                            <h4 id="fb-title" class="text-xl font-black text-cyber-neonCyan">CHÍNH XÁC!</h4>
+                            <p id="fb-subtitle" class="text-xs text-slate-300">+150 Điểm | Bonus tốc độ</p>
+                        </div>
+                    </div>
+
+                    <!-- Explanation Box -->
+                    <div class="bg-cyber-dark/80 border border-cyber-border rounded-lg p-4 mb-6">
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
+                            <i class="fa-solid fa-graduation-cap text-cyber-neonPurple mr-1"></i> GHI NHỚ KIẾN THỨC
+                        </div>
+                        <p id="fb-explanation" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            Trong Python, chỉ số (index) của danh sách bắt đầu từ 0. Do đó, a[0] = 1, a[1] = 2.
+                        </p>
+                    </div>
+
+                    <button id="fb-next-btn" onclick="nextQuestion()" class="cyber-btn w-full py-3 bg-gradient-to-r from-cyber-neonCyan to-blue-600 text-cyber-dark font-black tracking-wider text-sm">
+                        CÂU TIẾP THEO <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5. RESULTS / VICTORY SCREEN -->
+            <section id="screen-results" class="hidden w-full max-w-3xl mx-auto bg-cyber-card border border-cyber-border p-6 sm:p-8 rounded-xl shadow-2xl">
+                <div class="text-center mb-6">
+                    <div id="res-badge-icon" class="w-20 h-20 mx-auto rounded-full bg-gradient-to-tr from-cyber-neonCyan to-cyber-neonPurple p-1 mb-3 glow-cyan">
+                        <div class="w-full h-full bg-cyber-dark rounded-full flex items-center justify-center text-3xl text-cyber-neonCyan">
+                            <i id="res-icon" class="fa-solid fa-trophy"></i>
+                        </div>
+                    </div>
+                    <h3 id="res-title" class="text-3xl font-black text-white tracking-tight">NHIỆM VỤ HOÀN THÀNH!</h3>
+                    <p id="res-rank" class="text-sm font-bold text-cyber-neonCyan mt-1">Danh hiệu: Senior Python Architect</p>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                    <div class="bg-cyber-dark/70 border border-cyber-border p-3 rounded-lg text-center">
+                        <div class="text-[10px] text-slate-400 uppercase">TỔNG ĐIỂM</div>
+                        <div id="res-score" class="text-xl font-mono font-bold text-cyber-neonCyan">1,850</div>
+                    </div>
+                    <div class="bg-cyber-dark/70 border border-cyber-border p-3 rounded-lg text-center">
+                        <div class="text-[10px] text-slate-400 uppercase">ĐÚNG / TỔNG</div>
+                        <div id="res-accuracy-count" class="text-xl font-mono font-bold text-cyber-neonGreen">9/10</div>
+                    </div>
+                    <div class="bg-cyber-dark/70 border border-cyber-border p-3 rounded-lg text-center">
+                        <div class="text-[10px] text-slate-400 uppercase">TỶ LỆ CHÍNH XÁC</div>
+                        <div id="res-accuracy-percent" class="text-xl font-mono font-bold text-cyber-neonYellow">90%</div>
+                    </div>
+                    <div class="bg-cyber-dark/70 border border-cyber-border p-3 rounded-lg text-center">
+                        <div class="text-[10px] text-slate-400 uppercase">COMBO LỚN NHẤT</div>
+                        <div id="res-max-streak" class="text-xl font-mono font-bold text-cyber-neonPurple">5x</div>
+                    </div>
+                </div>
+
+                <!-- Learning Analysis -->
+                <div class="bg-cyber-dark/80 border border-cyber-border rounded-lg p-4 mb-6">
+                    <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2 flex items-center">
+                        <i class="fa-solid fa-chart-pie text-cyber-neonCyan mr-2"></i> Phân tích kiến thức & Đề xuất ôn tập
+                    </h4>
+                    <div id="res-analysis-list" class="space-y-2 text-xs text-slate-300">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="startGame()" class="cyber-btn flex-1 py-3 bg-gradient-to-r from-cyber-neonCyan to-blue-600 text-cyber-dark font-black tracking-wider text-sm">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> CHƠI LẠI
+                    </button>
+                    <button onclick="toggleAnswerReviewModal()" class="cyber-btn flex-1 py-3 bg-cyber-dark border border-cyber-neonPurple text-cyber-neonPurple hover:bg-cyber-neonPurple/10 font-bold text-sm">
+                        <i class="fa-solid fa-list-check mr-2"></i> XEM CHI TIẾT ĐÁP ÁN
+                    </button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="text-center py-4 border-t border-cyber-border/40 text-xs text-slate-500 mt-6">
+            <p>Ứng dụng Trò chơi Giáo dục Tin học 11 • Định hướng Khoa học Máy tính & Tin học Ứng dụng</p>
+            <p class="mt-1">Xây dựng theo chương trình GDPT 2018 - Kết nối tri thức với cuộc sống</p>
+        </footer>
+    </div>
+
+    <!-- TEACHER MODE MODAL -->
+    <div id="modal-teacher" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
+        <div class="bg-cyber-card border border-cyber-neonPurple w-full max-w-2xl rounded-xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-cyber-border pb-3 mb-4">
+                <h3 class="text-lg font-bold text-cyber-neonPurple flex items-center">
+                    <i class="fa-solid fa-sliders mr-2"></i> CÀI ĐẶT CHẾ ĐỘ GIÁO VIÊN
+                </h3>
+                <button onclick="closeTeacherModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-sm">
+                <!-- Config Options -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Thời gian mỗi câu (giây):</label>
+                        <select id="cfg-time" class="w-full bg-cyber-dark border border-cyber-border rounded p-2 text-xs text-slate-200 focus:border-cyber-neonCyan outline-none">
+                            <option value="15">15 Giây (Nhanh)</option>
+                            <option value="30" selected>30 Giây (Tiêu chuẩn)</option>
+                            <option value="60">60 Giây (Thư thả)</option>
+                            <option value="0">Không giới hạn</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Số lượng câu hỏi trong lượt chơi:</label>
+                        <select id="cfg-qcount" class="w-full bg-cyber-dark border border-cyber-border rounded p-2 text-xs text-slate-200 focus:border-cyber-neonCyan outline-none">
+                            <option value="5">5 Câu hỏi</option>
+                            <option value="10" selected>10 Câu hỏi (Toàn bộ)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Hiển thị gợi ý (Hint):</label>
+                        <select id="cfg-hints" class="w-full bg-cyber-dark border border-cyber-border rounded p-2 text-xs text-slate-200 focus:border-cyber-neonCyan outline-none">
+                            <option value="true" selected>Bật gợi ý</option>
+                            <option value="false">Tắt gợi ý</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Mạng sống (Core HP):</label>
+                        <select id="cfg-hp" class="w-full bg-cyber-dark border border-cyber-border rounded p-2 text-xs text-slate-200 focus:border-cyber-neonCyan outline-none">
+                            <option value="3" selected>3 Mạng (Mặc định)</option>
+                            <option value="5">5 Mạng (Dễ hơn)</option>
+                            <option value="1">1 Mạng (Thử thách sinh tồn)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Preview Question Bank -->
+                <div class="pt-3 border-t border-cyber-border">
+                    <h4 class="text-xs font-bold text-cyber-neonCyan uppercase tracking-wider mb-2">
+                        Ngân hàng câu hỏi Tin học 11 Python (10 câu chuẩn)
+                    </h4>
+                    <div id="teacher-qbank-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 text-right">
+                <button onclick="saveTeacherConfig()" class="cyber-btn px-6 py-2.5 bg-cyber-neonPurple text-white font-bold text-xs rounded">
+                    LƯU CÀI ĐẶT & LÀM MỚI
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ANSWER REVIEW MODAL -->
+    <div id="modal-answer-review" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
+        <div class="bg-cyber-card border border-cyber-neonCyan w-full max-w-3xl rounded-xl p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-cyber-border pb-3 mb-4">
+                <h3 class="text-lg font-bold text-cyber-neonCyan flex items-center">
+                    <i class="fa-solid fa-list-check mr-2"></i> CHI TIẾT ĐÁP ÁN & LỜI GIẢI
+                </h3>
+                <button onclick="toggleAnswerReviewModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div id="review-list-container" class="space-y-4 text-xs sm:text-sm">
+                <!-- Generated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT SECTION -->
+    <script>
+        /* ==========================================================================
+           1. QUESTION BANK (NGÂN HÀNG CÂU HỎI THUẦN PYTHON TIN HỌC 11 - GDPT 2018)
+           ========================================================================== */
+        const QUESTION_BANK = [
+            {
+                id: 1,
+                level: "Cơ bản",
+                topic: "Danh sách (List)",
+                type: "mcq", // Multiple Choice
+                question: "Cho danh sách Python: a = [1, 2, 3]. Cú pháp print(a[1]) sẽ cho ra kết quả nào?",
+                code: "a = [1, 2, 3]\nprint(a[1])",
+                options: ["1", "2", "3", "IndexError"],
+                correct: 1, // "2"
+                explanation: "Trong Python, chỉ số (index) danh sách được đánh số bắt đầu từ 0. Do đó, a[0] = 1, a[1] = 2 và a[2] = 3.",
+                hint: "Nhớ rằng chỉ số phần tử đầu tiên trong danh sách Python luôn là 0."
+            },
+            {
+                id: 2,
+                level: "Cơ bản",
+                topic: "Xâu ký tự (String)",
+                type: "mcq",
+                question: "Hàm chuẩn nào trong Python được dùng để lấy độ dài (số lượng ký tự) của một xâu s?",
+                code: "s = 'Metaverse'\n# Lấy độ dài xâu s",
+                options: ["size(s)", "length(s)", "len(s)", "count(s)"],
+                correct: 2, // "len(s)"
+                explanation: "Hàm len(s) trả về số lượng phần tử của danh sách, xâu ký tự hoặc tập hợp trong Python.",
+                hint: "Viết tắt của từ 'length' trong tiếng Anh."
+            },
+            {
+                id: 3,
+                level: "Thông hiểu",
+                topic: "Cắt xâu (String Slicing)",
+                type: "mcq",
+                question: "Cho s = 'Python'. Câu lệnh print(s[1:4]) sẽ in ra xâu con nào?",
+                code: "s = 'Python'\nprint(s[1:4])",
+                options: ["Pyt", "yth", "ytho", "th"],
+                correct: 1, // "yth"
+                explanation: "Cú pháp cắt s[start:end] lấy các ký tự từ chỉ số `start` đến `end - 1`. Cụ thể: s[1]='y', s[2]='t', s[3]='h'.",
+                hint: "Cắt xâu s[1:4] sẽ lấy ký tự tại chỉ số 1, 2 và 3 (không bao gồm 4)."
+            },
+            {
+                id: 4,
+                level: "Thông hiểu",
+                topic: "Vòng lặp (For Loop)",
+                type: "mcq",
+                question: "Vòng lặp `for i in range(1, 5):` sẽ duyệt qua các giá trị biến i nào?",
+                code: "for i in range(1, 5):\n    print(i, end=' ')",
+                options: ["1, 2, 3, 4, 5", "0, 1, 2, 3, 4", "1, 2, 3, 4", "1, 5"],
+                correct: 2, // "1, 2, 3, 4"
+                explanation: "Hàm range(a, b) sinh ra dãy số nguyên từ a đến b-1. Vì vậy range(1, 5) gồm 1, 2, 3, 4.",
+                hint: "range(start, stop) dừng lại ngay trước giá trị stop."
+            },
+            {
+                id: 5,
+                level: "Thông hiểu",
+                topic: "Phương thức Danh sách",
+                type: "mcq",
+                question: "Phương thức nào dùng để thêm một phần tử x vào cuối danh sách lst trong Python?",
+                code: "lst = [10, 20]\n# Thêm x vào cuối danh sách lst",
+                options: ["lst.add(x)", "lst.append(x)", "lst.insert(x)", "lst.push(x)"],
+                correct: 1, // "lst.append(x)"
+                explanation: "Phương thức `.append(x)` thêm phần tử x vào vị trí cuối cùng của danh sách. Phương thức `.insert(i, x)` thêm vào vị trí chỉ định.",
+                hint: "Từ Tiếng Anh có nghĩa là nối thêm / chèn vào cuối."
+            },
+            {
+                id: 6,
+                level: "Vận dụng",
+                topic: "Toán tử Số học",
+                type: "trace", // Trace / Type input
+                question: "Tính giá trị biểu thức Python: 17 % 5 + 17 // 5. Kết quả in ra là bao nhiêu?",
+                code: "res = 17 % 5 + 17 // 5\nprint(res)",
+                options: ["5", "6", "3.4", "8"],
+                correct: 0, // "5"
+                explanation: "17 % 5 là chia lấy phần dư (17 % 5 = 2). 17 // 5 là chia lấy phần nguyên (17 // 5 = 3). Vậy 2 + 3 = 5.",
+                hint: "% lấy phần dư, // lấy phần nguyên."
+            },
+            {
+                id: 7,
+                level: "Vận dụng",
+                topic: "Sắp xếp Danh sách",
+                type: "mcq",
+                question: "Cho `a = [3, 1, 4, 2]`. Sau khi chạy `a.sort(reverse=True)`, phần tử `a[0]` bằng bao nhiêu?",
+                code: "a = [3, 1, 4, 2]\na.sort(reverse=True)\nprint(a[0])",
+                options: ["1", "2", "3", "4"],
+                correct: 3, // "4"
+                explanation: "Cờ `reverse=True` sắp xếp danh sách theo thứ tự giảm dần: [4, 3, 2, 1]. Do đó a[0] là phần tử lớn nhất = 4.",
+                hint: "reverse=True nghĩa là sắp xếp giảm dần từ lớn đến nhỏ."
+            },
+            {
+                id: 8,
+                level: "Vận dụng",
+                topic: "Thuật toán Tính tổng có điều kiện",
+                type: "mcq",
+                question: "Đoạn mã sau tính tổng các số chẵn từ 1 đến 5. Kết quả in ra s bằng bao nhiêu?",
+                code: "s = 0\nfor i in range(1, 6):\n    if i % 2 == 0:\n        s += i\nprint(s)",
+                options: ["4", "6", "12", "15"],
+                correct: 1, // "6"
+                explanation: "Vòng lặp i duyệt 1, 2, 3, 4, 5. Các số chẵn thỏa mãn `i % 2 == 0` là 2 và 4. Vậy s = 2 + 4 = 6.",
+                hint: "Các số chẵn trong khoảng [1, 5] là 2 và 4."
+            },
+            {
+                id: 9,
+                level: "Vận dụng cao",
+                topic: "Xử lý Xâu nâng cao",
+                type: "mcq",
+                question: "Cho xâu `st = 'Ha Noi 2026'`. Đoạn biểu thức Python nào sau đây đếm đúng số chữ số có trong xâu `st`?",
+                code: "st = 'Ha Noi 2026'",
+                options: [
+                    "sum(1 for c in st if c.isdigit())",
+                    "len([c for c in st if c.isalpha()])",
+                    "st.count('digit')",
+                    "sum(c for c in st if c.isnumeric())"
+                ],
+                correct: 0,
+                explanation: "Phương thức `c.isdigit()` kiểm tra ký tự c có phải là chữ số hay không. Generator expression đếm số ký tự thỏa mãn thỏa 4 chữ số ('2','0','2','6').",
+                hint: "Hàm isdigit() kiểm tra xem ký tự có phải là chữ số hay không."
+            },
+            {
+                id: 10,
+                level: "Vận dụng cao",
+                topic: "Thuật toán Tìm kiếm",
+                type: "mcq",
+                question: "Thuật toán tìm kiếm nhị phân (Binary Search) trên danh sách đã sắp xếp kích thước N có độ phức tạp thời gian trường hợp xấu nhất là bao nhiêu?",
+                code: "# Binary Search Algorithm\n# Độ phức tạp thời gian?",
+                options: ["O(N)", "O(log N)", "O(N²)", "O(1)"],
+                correct: 1, // "O(log N)"
+                explanation: "Sau mỗi bước so sánh, không gian tìm kiếm chia đôi. Do đó độ phức tạp thời gian ở trường hợp xấu nhất là O(log N).",
+                hint: "Mỗi bước tìm kiếm sẽ chia đôi không gian dữ liệu."
+            }
+        ];
+
+        /* ==========================================================================
+           2. AUDIO SYNTHESIZER (WEB AUDIO API - NO EXTERNAL ASSETS)
+           ========================================================================== */
+        class SoundManager {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+            }
+
+            playBeep(freq = 440, duration = 0.1, type = 'sine') {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch(e) {}
+            }
+
+            playCorrect() {
+                if (!this.enabled) return;
+                this.playBeep(523.25, 0.1, 'triangle'); // C5
+                setTimeout(() => this.playBeep(659.25, 0.1, 'triangle'), 80); // E5
+                setTimeout(() => this.playBeep(783.99, 0.25, 'triangle'), 160); // G5
+            }
+
+            playWrong() {
+                if (!this.enabled) return;
+                this.playBeep(220, 0.15, 'sawtooth');
+                setTimeout(() => this.playBeep(180, 0.25, 'sawtooth'), 120);
+            }
+
+            playClick() {
+                this.playBeep(800, 0.04, 'sine');
+            }
+
+            playVictory() {
+                if (!this.enabled) return;
+                const notes = [440, 554.37, 659.25, 880];
+                notes.forEach((n, i) => {
+                    setTimeout(() => this.playBeep(n, 0.2, 'triangle'), i * 120);
+                });
+            }
+        }
+
+        const sound = new SoundManager();
+
+        function toggleSound() {
+            sound.enabled = !sound.enabled;
+            const icon = document.getElementById('sound-icon');
+            const text = document.getElementById('sound-text');
+            if (sound.enabled) {
+                icon.className = 'fa-solid fa-volume-high text-cyber-neonCyan';
+                text.textContent = 'Âm thanh: BẬT';
+                sound.playClick();
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-500';
+                text.textContent = 'Âm thanh: TẮT';
+            }
+        }
+
+        /* ==========================================================================
+           3. GAME STATE MANAGEMENT
+           ========================================================================== */
+        const gameState = {
+            activeQuestions: [],
+            currentIndex: 0,
+            score: 0,
+            streak: 0,
+            maxStreak: 0,
+            hp: 3,
+            maxHp: 3,
+            timePerQuestion: 30, // Default 30s
+            showHints: true,
+            timer: null,
+            timeLeft: 30,
+            userAnswers: [], // { questionId, selectedOption, isCorrect, timeSpent }
+            startTime: 0
+        };
+
+        /* ==========================================================================
+           4. SCREEN SWITCHING LOGIC
+           ========================================================================== */
+        function showScreen(screenId) {
+            sound.playClick();
+            const screens = ['start', 'instructions', 'gameplay', 'results'];
+            screens.forEach(id => {
+                const el = document.getElementById(`screen-${id}`);
+                if (el) {
+                    if (id === screenId) {
+                        el.classList.remove('hidden');
+                    } else {
+                        el.classList.add('hidden');
+                    }
+                }
+            });
+        }
+
+        /* ==========================================================================
+           5. GAME CONTROL FLOW
+           ========================================================================== */
+        function startGame() {
+            // Read Config
+            const qCount = parseInt(document.getElementById('cfg-qcount').value) || 10;
+            gameState.timePerQuestion = parseInt(document.getElementById('cfg-time').value);
+            gameState.showHints = document.getElementById('cfg-hints').value === 'true';
+            gameState.maxHp = parseInt(document.getElementById('cfg-hp').value) || 3;
+            
+            // Reset state
+            gameState.hp = gameState.maxHp;
+            gameState.score = 0;
+            gameState.streak = 0;
+            gameState.maxStreak = 0;
+            gameState.currentIndex = 0;
+            gameState.userAnswers = [];
+            
+            // Shuffle and pick questions
+            const shuffled = [...QUESTION_BANK].sort(() => 0.5 - Math.random());
+            gameState.activeQuestions = shuffled.slice(0, qCount);
+
+            showScreen('gameplay');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (gameState.currentIndex >= gameState.activeQuestions.length || gameState.hp <= 0) {
+                endGame();
+                return;
+            }
+
+            const q = gameState.activeQuestions[gameState.currentIndex];
+            gameState.startTime = Date.now();
+
+            // Render HUD
+            document.getElementById('hud-question-number').textContent = `CÂU ${gameState.currentIndex + 1}/${gameState.activeQuestions.length}`;
+            document.getElementById('hud-difficulty').textContent = q.level;
+            document.getElementById('hud-score').textContent = gameState.score.toLocaleString();
+            
+            // Combo multiplier text
+            let streakMultiplier = 1.0;
+            if (gameState.streak >= 4) streakMultiplier = 2.0;
+            else if (gameState.streak >= 2) streakMultiplier = 1.5;
+            document.getElementById('hud-streak').textContent = `x${streakMultiplier.toFixed(1)}`;
+            
+            renderHP();
+
+            // Render Question Content
+            document.getElementById('q-topic').innerHTML = `<i class="fa-solid fa-bookmark mr-1.5"></i> ${q.topic}`;
+            document.getElementById('q-text').textContent = q.question;
+
+            // Code snippet container
+            const codeBlock = document.getElementById('q-code-block');
+            const codeEl = document.getElementById('q-code');
+            if (q.code) {
+                codeEl.textContent = q.code;
+                codeBlock.classList.remove('hidden');
+            } else {
+                codeBlock.classList.add('hidden');
+            }
+
+            // Hint Container
+            const hintContainer = document.getElementById('q-hint-container');
+            if (gameState.showHints && q.hint) {
+                document.getElementById('q-hint-text').textContent = `Gợi ý: ${q.hint}`;
+                hintContainer.classList.remove('hidden');
+            } else {
+                hintContainer.classList.add('hidden');
+            }
+
+            // Render Answer Options
+            const container = document.getElementById('q-options-container');
+            container.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `cyber-btn w-full p-4 bg-cyber-dark/90 border border-cyber-border hover:border-cyber-neonCyan text-left rounded-lg transition duration-200 flex items-start space-x-3 group`;
+                btn.onclick = () => handleAnswer(idx);
+
+                const label = String.fromCharCode(65 + idx); // A, B, C, D
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded bg-cyber-card border border-cyber-border group-hover:border-cyber-neonCyan text-cyber-neonCyan font-bold flex items-center justify-center text-xs flex-shrink-0">
+                        ${label}
+                    </span>
+                    <span class="text-xs sm:text-sm text-slate-200 font-mono mt-0.5 group-hover:text-white">
+                        ${escapeHtml(opt)}
+                    </span>
+                `;
+                container.appendChild(btn);
+            });
+
+            // Start Timer
+            startTimer();
+        }
+
+        function renderHP() {
+            const container = document.getElementById('hud-hp-container');
+            container.innerHTML = '';
+            for (let i = 0; i < gameState.maxHp; i++) {
+                const heart = document.createElement('i');
+                if (i < gameState.hp) {
+                    heart.className = 'fa-solid fa-heart text-cyber-neonPink text-sm glow-pink';
+                } else {
+                    heart.className = 'fa-solid fa-heart text-slate-700 text-sm';
+                }
+                container.appendChild(heart);
+            }
+        }
+
+        /* ==========================================================================
+           6. TIMER LOGIC
+           ========================================================================== */
+        function startTimer() {
+            clearInterval(gameState.timer);
+            const timerSecondsEl = document.getElementById('timer-seconds');
+            const timerBarEl = document.getElementById('hud-timer-bar');
+
+            if (gameState.timePerQuestion <= 0) {
+                // Unlimited time
+                document.getElementById('q-timer-text').textContent = 'Thời gian: Vô hạn';
+                timerBarEl.style.width = '100%';
+                return;
+            }
+
+            gameState.timeLeft = gameState.timePerQuestion;
+            timerSecondsEl.textContent = gameState.timeLeft;
+            timerBarEl.style.width = '100%';
+
+            gameState.timer = setInterval(() => {
+                gameState.timeLeft--;
+                timerSecondsEl.textContent = gameState.timeLeft;
+                
+                const pct = (gameState.timeLeft / gameState.timePerQuestion) * 100;
+                timerBarEl.style.width = `${pct}%`;
+
+                if (gameState.timeLeft <= 5) {
+                    sound.playBeep(300, 0.05, 'sine');
+                }
+
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timer);
+                    handleAnswer(-1); // Timeout -> Wrong
+                }
+            }, 1000);
+        }
+
+        /* ==========================================================================
+           7. ANSWER EVALUATION & FEEDBACK MODAL
+           ========================================================================== */
+        function handleAnswer(selectedIndex) {
+            clearInterval(gameState.timer);
+            const currentQ = gameState.activeQuestions[gameState.currentIndex];
+            const isCorrect = (selectedIndex === currentQ.correct);
+            const timeSpent = Math.max(1, Math.round((Date.now() - gameState.startTime) / 1000));
+
+            // Record user answer
+            gameState.userAnswers.push({
+                question: currentQ,
+                selectedIndex: selectedIndex,
+                isCorrect: isCorrect,
+                timeSpent: timeSpent
+            });
+
+            // Feedback Elements
+            const modal = document.getElementById('modal-feedback');
+            const card = document.getElementById('feedback-card');
+            const iconBg = document.getElementById('fb-icon-bg');
+            const icon = document.getElementById('fb-icon');
+            const title = document.getElementById('fb-title');
+            const subtitle = document.getElementById('fb-subtitle');
+            const explanation = document.getElementById('fb-explanation');
+
+            if (isCorrect) {
+                sound.playCorrect();
+                gameState.streak++;
+                if (gameState.streak > gameState.maxStreak) {
+                    gameState.maxStreak = gameState.streak;
+                }
+
+                // Calculate Score
+                let basePoints = 100;
+                if (currentQ.level === "Thông hiểu") basePoints = 150;
+                if (currentQ.level === "Vận dụng") basePoints = 200;
+                if (currentQ.level === "Vận dụng cao") basePoints = 300;
+
+                // Speed bonus
+                let speedBonus = 0;
+                if (gameState.timePerQuestion > 0) {
+                    speedBonus = Math.round((gameState.timeLeft / gameState.timePerQuestion) * 50);
+                }
+
+                // Streak Multiplier
+                let streakMult = 1.0;
+                if (gameState.streak >= 4) streakMult = 2.0;
+                else if (gameState.streak >= 2) streakMult = 1.5;
+
+                const addedPoints = Math.round((basePoints + speedBonus) * streakMult);
+                gameState.score += addedPoints;
+
+                // UI Styling - Correct
+                card.className = "bg-cyber-card border-2 border-cyber-neonCyan w-full max-w-lg rounded-xl p-6 shadow-2xl transition-all transform";
+                iconBg.className = "w-12 h-12 rounded-full bg-cyber-neonCyan/20 flex items-center justify-center text-2xl text-cyber-neonCyan";
+                icon.className = "fa-solid fa-check";
+                title.className = "text-xl font-black text-cyber-neonCyan";
+                title.textContent = "CHÍNH XÁC!";
+                subtitle.textContent = `+${addedPoints} Điểm (Thời gian: ${timeSpent}s | Combo x${streakMult.toFixed(1)})`;
+
+            } else {
+                sound.playWrong();
+                gameState.streak = 0; // Reset streak
+                gameState.hp--;
+                renderHP();
+
+                // UI Shake Animation
+                const gameplayCard = document.querySelector('#screen-gameplay > div:nth-child(2)');
+                if (gameplayCard) {
+                    gameplayCard.classList.add('animate-shake');
+                    setTimeout(() => gameplayCard.classList.remove('animate-shake'), 500);
+                }
+
+                // UI Styling - Wrong
+                card.className = "bg-cyber-card border-2 border-cyber-neonPink w-full max-w-lg rounded-xl p-6 shadow-2xl transition-all transform";
+                iconBg.className = "w-12 h-12 rounded-full bg-cyber-neonPink/20 flex items-center justify-center text-2xl text-cyber-neonPink";
+                icon.className = "fa-solid fa-xmark";
+                title.className = "text-xl font-black text-cyber-neonPink";
+                title.textContent = selectedIndex === -1 ? "HẾT GIỜ RỒI!" : "CHƯA CHÍNH XÁC!";
+                subtitle.textContent = `Mất 1 HP Core | Đáp án đúng: ${String.fromCharCode(65 + currentQ.correct)}`;
+            }
+
+            explanation.textContent = currentQ.explanation;
+            modal.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            sound.playClick();
+            document.getElementById('modal-feedback').classList.add('hidden');
+            gameState.currentIndex++;
+            loadQuestion();
+        }
+
+        /* ==========================================================================
+           8. END GAME & LEARNING ANALYSIS
+           ========================================================================== */
+        function endGame() {
+            clearInterval(gameState.timer);
+            showScreen('results');
+
+            const totalQ = gameState.userAnswers.length;
+            const correctCount = gameState.userAnswers.filter(a => a.isCorrect).length;
+            const accuracyPct = totalQ > 0 ? Math.round((correctCount / totalQ) * 100) : 0;
+
+            document.getElementById('res-score').textContent = gameState.score.toLocaleString();
+            document.getElementById('res-accuracy-count').textContent = `${correctCount}/${totalQ}`;
+            document.getElementById('res-accuracy-percent').textContent = `${accuracyPct}%`;
+            document.getElementById('res-max-streak').textContent = `x${gameState.maxStreak}`;
+
+            // Determine Title / Rank based on score & accuracy
+            const rankEl = document.getElementById('res-rank');
+            const iconEl = document.getElementById('res-icon');
+            const titleEl = document.getElementById('res-title');
+
+            if (gameState.hp <= 0) {
+                titleEl.textContent = "NHIỆM VỤ THẤT BẠI!";
+                titleEl.className = "text-3xl font-black text-cyber-neonPink tracking-tight";
+                rankEl.textContent = "Danh hiệu: Coder Tập sự (Cần Luyện Tập Thêm)";
+                rankEl.className = "text-sm font-bold text-cyber-neonPink mt-1";
+                iconEl.className = "fa-solid fa-triangle-exclamation text-cyber-neonPink";
+            } else {
+                sound.playVictory();
+                titleEl.textContent = "NHIỆM VỤ HOÀN THÀNH!";
+                titleEl.className = "text-3xl font-black text-white tracking-tight";
+                
+                if (accuracyPct >= 90) {
+                    rankEl.textContent = "Danh hiệu: Principal Python Architect (Xuất sắc)";
+                    rankEl.className = "text-sm font-bold text-cyber-neonCyan mt-1 text-glow-cyan";
+                    iconEl.className = "fa-solid fa-crown text-cyber-neonYellow";
+                } else if (accuracyPct >= 70) {
+                    rankEl.textContent = "Danh hiệu: Senior Python Developer (Khá)";
+                    rankEl.className = "text-sm font-bold text-cyber-neonPurple mt-1";
+                    iconEl.className = "fa-solid fa-medal text-cyber-neonCyan";
+                } else {
+                    rankEl.textContent = "Danh hiệu: Junior Python Programmer (Trung bình)";
+                    rankEl.className = "text-sm font-bold text-slate-300 mt-1";
+                    iconEl.className = "fa-solid fa-code text-slate-300";
+                }
+            }
+
+            // Generate Learning Analysis (Weak topics)
+            const analysisList = document.getElementById('res-analysis-list');
+            analysisList.innerHTML = '';
+
+            const wrongAnswers = gameState.userAnswers.filter(a => !a.isCorrect);
+            if (wrongAnswers.length === 0) {
+                analysisList.innerHTML = `
+                    <div class="p-2 rounded bg-cyber-neonGreen/10 border border-cyber-neonGreen/30 text-cyber-neonGreen flex items-center">
+                        <i class="fa-solid fa-circle-check mr-2"></i> Tuyệt vời! Bạn đã nắm vững toàn bộ các kiến thức Python 11 trong bài kiểm tra này.
+                    </div>
+                `;
+            } else {
+                const weakTopics = [...new Set(wrongAnswers.map(a => a.question.topic))];
+                weakTopics.forEach(topic => {
+                    const div = document.createElement('div');
+                    div.className = "p-2 rounded bg-cyber-neonPink/10 border border-cyber-neonPink/30 text-slate-200 flex items-center justify-between";
+                    div.innerHTML = `
+                        <span><i class="fa-solid fa-triangle-exclamation text-cyber-neonPink mr-2"></i> Chủ đề cần ôn lại: <strong>${topic}</strong></span>
+                        <span class="text-[10px] bg-cyber-neonPink/20 text-cyber-neonPink px-2 py-0.5 rounded font-bold">CẦN ĐỌC LẠI SGK</span>
+                    `;
+                    analysisList.appendChild(div);
+                });
+            }
+        }
+
+        /* ==========================================================================
+           9. TEACHER MODE & ANSWER REVIEW MODALS
+           ========================================================================== */
+        function openTeacherModal() {
+            sound.playClick();
+            renderTeacherQBank();
+            document.getElementById('modal-teacher').classList.remove('hidden');
+        }
+
+        function closeTeacherModal() {
+            sound.playClick();
+            document.getElementById('modal-teacher').classList.add('hidden');
+        }
+
+        function saveTeacherConfig() {
+            sound.playClick();
+            closeTeacherModal();
+            startGame(); // Restart with new settings
+        }
+
+        function renderTeacherQBank() {
+            const list = document.getElementById('teacher-qbank-list');
+            list.innerHTML = '';
+
+            QUESTION_BANK.forEach((q, idx) => {
+                const item = document.createElement('div');
+                item.className = "p-2.5 rounded bg-cyber-dark/80 border border-cyber-border/60 text-xs";
+                item.innerHTML = `
+                    <div class="flex items-center justify-between font-bold mb-1">
+                        <span class="text-cyber-neonCyan">Câu ${idx + 1}: ${q.topic}</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${q.level}</span>
+                    </div>
+                    <p class="text-slate-300 text-[11px] truncate mb-1">${q.question}</p>
+                    <div class="text-[10px] text-cyber-neonGreen">Đáp án chuẩn: ${String.fromCharCode(65 + q.correct)}. ${escapeHtml(q.options[q.correct])}</div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function toggleAnswerReviewModal() {
+            sound.playClick();
+            const modal = document.getElementById('modal-answer-review');
+            if (modal.classList.contains('hidden')) {
+                renderAnswerReviewList();
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function renderAnswerReviewList() {
+            const container = document.getElementById('review-list-container');
+            container.innerHTML = '';
+
+            gameState.userAnswers.forEach((ans, idx) => {
+                const q = ans.question;
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-lg border ${ans.isCorrect ? 'bg-cyber-neonCyan/5 border-cyber-neonCyan/40' : 'bg-cyber-neonPink/5 border-cyber-neonPink/40'}`;
+
+                const userOptLabel = ans.selectedIndex >= 0 ? String.fromCharCode(65 + ans.selectedIndex) : 'Hết giờ';
+                const correctOptLabel = String.fromCharCode(65 + q.correct);
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between font-bold mb-2">
+                        <span class="text-white">Câu ${idx + 1}: ${q.topic} (${q.level})</span>
+                        <span class="${ans.isCorrect ? 'text-cyber-neonGreen' : 'text-cyber-neonPink'} font-bold">
+                            ${ans.isCorrect ? '<i class="fa-solid fa-check"></i> Đúng' : '<i class="fa-solid fa-xmark"></i> Sai'}
+                        </span>
+                    </div>
+                    <p class="text-slate-200 mb-2 font-medium">${q.question}</p>
+                    ${q.code ? `<div class="code-container p-2 rounded mb-2 text-xs text-cyan-300 font-mono"><pre><code>${q.code}</code></pre></div>` : ''}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-2">
+                        <div class="p-2 rounded bg-cyber-dark/80">
+                            Lựa chọn của bạn: <strong class="${ans.isCorrect ? 'text-cyber-neonGreen' : 'text-cyber-neonPink'}">${userOptLabel}</strong>
+                        </div>
+                        <div class="p-2 rounded bg-cyber-dark/80">
+                            Đáp án chính xác: <strong class="text-cyber-neonGreen">${correctOptLabel}. ${escapeHtml(q.options[q.correct])}</strong>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 italic">💡 Lời giải: ${q.explanation}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        /* ==========================================================================
+           10. CANVAS PARTICLE BACKGROUND ANIMATION
+           ========================================================================== */
+        window.addEventListener('load', () => {
+            const canvas = document.getElementById('particle-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            class Particle {
+                constructor() {
+                    this.reset();
+                }
+
+                reset() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2 + 0.5;
+                    this.speedX = (Math.random() - 0.5) * 0.4;
+                    this.speedY = (Math.random() - 0.5) * 0.4;
+                    this.color = Math.random() > 0.5 ? '#00f0ff' : '#7000ff';
+                    this.alpha = Math.random() * 0.5 + 0.2;
+                }
+
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+
+                    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                        this.reset();
+                    }
+                }
+
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            for (let i = 0; i < 60; i++) {
+                particles.push(new Particle());
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bài 9: Sơ lược về các chất gây ô nhiễm môi trường – video 3D 45 giây</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#06030f;--ink:#f4efff;--o:#ff8a45;--g:#3fd18a;--p:#b985ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',system-ui,'Segoe UI',sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;max-height:100vh;overflow:hidden;background:#0a0620;container-type:inline-size}
+canvas{display:block;width:100%;height:100%}
+.lb{position:absolute;transform:translate(-50%,-100%);font-size:1.5cqw;font-weight:600;padding:.3cqw 1.1cqw;border-radius:99px;background:rgba(8,4,24,.8);border:1px solid currentColor;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .5s}
+#chip{position:absolute;left:3cqw;top:3cqw;font-size:1.6cqw;font-weight:600;padding:.6cqw 1.5cqw;border-radius:99px;background:rgba(8,4,24,.72);border:1px solid currentColor;opacity:0;transition:opacity .5s,color .5s;max-width:70%}
+#title{position:absolute;left:3cqw;top:3cqw;font-weight:700;font-size:3.4cqw;line-height:1.2;transition:opacity 1s;text-shadow:0 0 2cqw #000;max-width:80%}
+#title small{display:block;font-weight:400;font-size:1.6cqw;opacity:.85;margin-top:.5cqw}
+#sub{position:absolute;left:50%;bottom:5cqw;transform:translateX(-50%);width:86%;text-align:center;font-size:1.9cqw;line-height:1.45;font-weight:600;padding:.6cqw 1.5cqw;border-radius:1cqw;background:rgba(6,3,15,.8);opacity:0;transition:opacity .35s}
+#bar{position:absolute;left:0;bottom:0;height:.6cqw;width:0;background:linear-gradient(90deg,var(--o),var(--p),var(--g))}
+#ctl{position:absolute;right:2cqw;bottom:1.4cqw}
+button{font:inherit;color:var(--ink);background:rgba(10,4,24,.7);border:1px solid rgba(244,239,255,.4);border-radius:99px;padding:.4cqw 1.4cqw;font-size:1.4cqw;cursor:pointer}
+button:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqw;background:rgba(6,3,15,.55);text-align:center;padding:0 6cqw}
+#start h1{margin:0;font-size:3.6cqw}
+#start p{margin:0;font-size:1.8cqw;opacity:.85}
+#start button{font-size:2.2cqw;padding:1cqw 3cqw;background:var(--o);color:#2a1200;border:0;font-weight:700}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="title">Sơ lược về các chất gây ô nhiễm môi trường<small>Chuyên đề 3 · Bài 9 · Vật lí 10</small></div>
+  <div id="chip"></div>
+  <div id="sub"></div>
+  <div id="bar"></div>
+  <div id="ctl"><button id="mute" aria-label="Bật hoặc tắt nhạc">Tắt nhạc</button></div>
+  <div id="start">
+    <h1>Những chất nào gây ô nhiễm môi trường?</h1>
+    <p>Video 3D · 45 giây · có phụ đề tiếng Việt và nhạc nền</p>
+    <button id="play">Phát video</button>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const DUR=45,$=id=>document.getElementById(id),stage=$('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.insertBefore(renderer.domElement,stage.firstChild);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a0620);
+const cam=new THREE.PerspectiveCamera(42,16/9,.1,500);
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+scene.add(new THREE.AmbientLight(0xaaa0ff,.8));
+const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(10,20,15);scene.add(dl);
+const sp=new Float32Array(1500*3);
+for(let i=0;i<1500;i++){const r=70+Math.random()*50,a=Math.random()*6.28,e=Math.random()*3.14;sp[i*3]=60+r*Math.sin(e)*Math.cos(a);sp[i*3+1]=r*Math.cos(e);sp[i*3+2]=r*Math.sin(e)*Math.sin(a)}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xe8dcff,size:.5,transparent:true,opacity:.8})));
+
+const M=(c,e,o)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:e==null?.15:e,roughness:.7,transparent:o!=null,opacity:o==null?1:o});
+const bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d),cy=(r,h,s)=>new THREE.CylinderGeometry(r,r,h,s||16),sph=r=>new THREE.SphereGeometry(r,14,14);
+const Mesh=(g,c,x,y,z,e,o,par)=>{const m=new THREE.Mesh(g,M(c,e,o));m.position.set(x,y,z);(par||scene).add(m);return m};
+const LB=[];
+function lab(t,x,y,z,a,b,c){const e=document.createElement('div');e.className='lb';e.style.color=c;e.textContent=t;stage.appendChild(e);LB.push({e,p:new THREE.Vector3(x,y,z),a,b})}
+function mol(ty){const g=new THREE.Group();Mesh(sph(.3),ty==0?0x5a5f6e:ty==1?0xffd33e:0x4aa8ff,0,0,0,.5,null,g);
+ [-1,1].forEach(s=>Mesh(sph(.22),0xe0524a,s*(ty?.5:.6),ty?-.32:0,0,.4,null,g));scene.add(g);return g}
+
+// ===== I. Nhiên liệu hoá thạch (x = 0) =====
+Mesh(cy(9,.3,48),0x2a2250,0,-.2,0,.1,.9);
+[[-5.6,.3],[-4.9,.3],[-4.2,.3],[-5.3,.9],[-4.6,.9]].forEach(p=>Mesh(bx(.6,.6,.6),0x30303c,p[0],p[1],0,.1));
+const fire=[0,1,2].map(i=>Mesh(sph(.2),0xff7a2a,-5.3+i*.5,1.4,0,1));
+Mesh(cy(.6,1.3),0x3a3a48,0,.65,0,.2);Mesh(cy(.62,.2),0xe0524a,0,.7,0,.4);
+const spill=Mesh(cy(1,.04,24),0x050508,0,.03,1.8,0);
+Mesh(sph(.9),0xcfd6e6,5,.9,0,.2);const flame=Mesh(new THREE.ConeGeometry(.35,.9,10),0x4aa8ff,5,2.2,0,1);
+const ms1=[...Array(12)].map((_,i)=>mol(i%3));
+lab('Than → CO₂',-5,3.4,0,5.5,13,'#b4bad0');lab('Dầu thô → nguy cơ tràn dầu',0,3.4,0,6.5,13,'#ff7a6e');lab('Khí tự nhiên → ít CO₂ hơn',5,3.4,0,7.5,13,'#8ad6ff');
+lab('CO₂ (xám–đỏ) · SO₂ (vàng–đỏ) · NO₂ (xanh–đỏ)',0,8.8,0,8,13,'#f4efff');
+
+// ===== II. Mưa acid (x = 30) =====
+Mesh(bx(14,.5,9),0x2f9d5e,30,-.25,0,.1);Mesh(bx(2,1.5,1.6),0x8a8fa8,24,.75,0,.2);Mesh(bx(.4,2.6,.4),0x9a9fb5,24.5,2.2,0,.2);
+const cGr=new THREE.Color(0x1c8a4c),cBr=new THREE.Color(0x8b6b3a),cones=[];
+for(let i=0;i<10;i++){const x=27+(i%5)*1.8,z=-2.6+Math.floor(i/5)*3;Mesh(cy(.08,.5,6),0x6b4a2b,x,.25,z);cones.push(Mesh(new THREE.ConeGeometry(.45,1.4,8),0x1c8a4c,x,1.1,z,.2))}
+const cloud=[[-1.6,0],[-.6,.5],[.6,.4],[1.6,0],[0,-.3],[.9,-.2]].map(p=>Mesh(sph(1),0xaab0c0,30+p[0]*1.3,6.5+p[1],0,.15));
+const drops=[...Array(36)].map(()=>Mesh(sph(.07),0xb9ff4a,0,0,0,.9));
+const ms2=[...Array(6)].map((_,i)=>mol(1+i%2));
+for(let i=0;i<14;i++)Mesh(bx(.68,.3,.8),new THREE.Color().setHSL(i/14*.66,.8,.5).getHex(),24.35+i*.7,.15,4.5,.5);
+const mk=new THREE.Mesh(new THREE.ConeGeometry(.25,.6,8),M(0xffffff,.8));mk.rotation.x=Math.PI;mk.position.set(28,.9,4.5);scene.add(mk);
+lab('SO₂, NO₂ + hơi nước → H₂SO₄, H₂SO₃, HNO₃',30,8.4,0,14,21,'#b9ff4a');lab('pH dưới 5,6 → mưa acid',28,1.8,4.5,17,21,'#ffffff');
+
+// ===== III. Năng lượng hạt nhân (x = 60) =====
+Mesh(bx(16,.5,8),0x4a3f6a,61,-.25,0,.1);
+Mesh(new THREE.CylinderGeometry(.9,1.4,3,20),0x9a9fb5,55,1.5,0,.2);Mesh(sph(1.2),0xcfd6e6,58.5,.6,0,.2);
+const st3=[...Array(4)].map(()=>Mesh(sph(.35),0xffffff,55,3,0,.3,.6));
+Mesh(bx(3.6,1.6,2.8),0x4adcc0,62.8,.8,0,.3,.18);
+const brl=[[62,0],[63.2,.3],[62.5,-.9]].map(p=>Mesh(cy(.4,1,14),0xffd33e,p[0],.5,p[1],.5));
+const rad=brl.map(b=>{const w=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:0xffe14a,wireframe:true,transparent:true}));w.position.copy(b.position);scene.add(w);return w});
+const dmg=[[67,.5,.2,.5],[68,.4,-.3,-.4],[67.4,1.1,0,.3]].map(p=>{const m=Mesh(bx(1.2,.9,1.1),0x2a2a34,p[0],p[1],p[2],.1);m.rotation.z=p[3];return m});
+const fl3=Mesh(sph(.35),0xff3a2a,67.2,1.3,0,1);
+lab('Nhà máy hạt nhân: chất thải phóng xạ',55,4.2,0,21.5,29,'#ffd33e');lab('Phân rã mất hàng trăm nghìn năm',62.8,2.8,0,23,29,'#ffe14a');
+lab('Chernobyl (1986)',67.5,3,0,25,29,'#ff6a6a');lab('Sievert (Sv): đơn vị đo liều bức xạ',63,5,0,26,29,'#f4efff');
+
+// ===== IV. Tầng ozone (x = 90) =====
+Mesh(cy(7,.2,40),0x2f9d5e,90,-.1,0,.15);
+Mesh(cy(6,.15,40),0x4adcc0,90,5,0,.4,.35);
+const hole=Mesh(cy(1,.2,40),0x0a0620,90,5.03,0,0);hole.scale.set(.01,1,.01);
+const uv=[...Array(34)].map((_,i)=>{const a=i*2.4,r=5.4*Math.sqrt((i%17)/17+.03),m=Mesh(cy(.03,.7,6),0xb985ff,90,5,0,1);m.userData={x:90+Math.cos(a)*r,z:Math.sin(a)*r,d:r};return m});
+const o3=[[-.5,-.3],[0,0],[.5,-.3]].map(p=>Mesh(sph(.22),0xe0524a,97+p[0],3+p[1],3,.4));
+const cl=Mesh(sph(.3),0x3fd18a,100,4,3,.8);
+lab('Lớp ozone ngăn phần lớn tia cực tím có hại',90,6.6,0,29.5,37,'#4adcc0');lab('Tia cực tím',85,9,0,30,37,'#b985ff');lab('Lỗ thủng tầng ozone',90,5.6,0,33,37,'#ff8a45');
+lab('Cl (từ CFC) phá huỷ ozone O₃',97,4.7,3,31,37,'#3fd18a');lab('Ung thư da, bệnh về mắt',90,.9,0,34.5,37,'#ffd36e');
+
+// ===== V. Biến đổi khí hậu (x = 120) =====
+const tc=document.createElement('canvas');tc.width=512;tc.height=256;const tx=tc.getContext('2d');
+tx.fillStyle='#2a9cf0';tx.fillRect(0,0,512,256);let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+for(let i=0;i<30;i++){tx.fillStyle='#1fae6e';tx.beginPath();tx.ellipse(rn()*512,50+rn()*150,15+rn()*30,10+rn()*20,rn()*3,0,6.28);tx.fill()}
+tx.fillStyle='#f2f8ff';tx.fillRect(0,0,512,12);tx.fillRect(0,244,512,12);
+const globe=new THREE.Mesh(new THREE.SphereGeometry(1.6,40,40),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(tc)}));globe.position.set(120,2,0);scene.add(globe);
+const haze=Mesh(new THREE.SphereGeometry(2.05,32,32),0xff7a3d,120,2,0,.6,0);
+lab('Khí nhà kính tăng → Trái Đất nóng lên',120,6,0,37.5,45,'#ff8a45');lab('1992 · Công ước khung của Liên hợp quốc về biến đổi khí hậu',120,5.2,0,39.5,45,'#f4efff');
+lab('1997 · Nghị định thư Kyoto: cắt giảm CO₂ và khí nhà kính',120,4.4,0,41,45,'#f4efff');lab('Việt Nam kí năm 1998, phê chuẩn năm 2002',120,3.6,0,43,45,'#3fd18a');
+lab('Ô nhiễm không khí khiến 7 triệu người chết sớm mỗi năm (WHO)',120,-.2,0,41.5,45,'#ffd36e');
+
+const lerp=(a,b,t)=>a+(b-a)*t,sm3=x=>x*x*(3-2*x),cl01=x=>Math.min(1,Math.max(0,x));
+function interp(t,k){if(t<=k[0][0])return k[0][1];for(let i=0;i<k.length-1;i++)if(t<=k[i+1][0])return lerp(k[i][1],k[i+1][1],(t-k[i][0])/(k[i+1][0]-k[i][0]));return k[k.length-1][1]}
+const CK=[[0,-10,10,20,0,2,0],[5,0,8,15,0,2.5,0],[13,0,8,15,0,2.5,0],[15,30,8,15,30,1.5,0],[21,30,8,15,30,1.5,0],[23,61,7,15,61,1,0],[29,61,7,15,61,1,0],[31,92,7,17,92,3.5,0],[37,92,7,17,92,3.5,0],[39,120,3,10,120,2.4,0],[45,120,3.5,11,120,2.4,0]];
+function camAt(t){let i=0;while(i<CK.length-2&&t>CK[i+1][0])i++;const a=CK[i],b=CK[i+1],u=sm3(cl01((t-a[0])/(b[0]-a[0]))),v=j=>lerp(a[j],b[j],u);
+ cam.position.set(v(1),v(2),v(3));cam.lookAt(v(4),v(5),v(6));cam.updateMatrixWorld()}
+
+const CHIP=[[0,'I. Chất gây ô nhiễm trong nhiên liệu hoá thạch','#ff8a45'],[13,'II. Chất gây ô nhiễm trong mưa acid','#b9ff4a'],[21,'III. Năng lượng hạt nhân và nguy cơ gây ô nhiễm','#ffd33e'],[29,'IV. Suy giảm tầng ozone','#4adcc0'],[37,'V. Sự biến đổi khí hậu','#ff8a45']];
+const subs=[[0,5,'Hằng ngày, con người thải ra môi trường nhiều chất thải nguy hại. Những chất nào có thể gây ô nhiễm môi trường?'],
+[5,13,'Đốt nhiên liệu hoá thạch tạo ra CO₂ và nước, cùng các chất độc hại như benzen, formaldehyde, NO₂, SO₂, hợp chất hữu cơ dễ bay hơi và kim loại nặng.'],
+[13,21,'Mưa acid là mưa có pH dưới 5,6. SO₂ và NO₂ phản ứng với hơi nước trong khí quyển, tạo thành các acid như H₂SO₄, H₂SO₃, HNO₃.'],
+[21,29,'Chất thải phóng xạ rất nguy hiểm, phân rã mất hàng trăm nghìn năm nên phải được cách li khỏi môi trường. Sievert là đơn vị đo liều bức xạ.'],
+[29,37,'Dưới tác động của tia cực tím, khí CFC giải phóng nguyên tử Cl. Cl phá huỷ ozone, tạo lỗ thủng tầng ozone và làm tăng tia cực tím ở bề mặt Trái Đất.'],
+[37,45,'Khí nhà kính tăng gây biến đổi khí hậu. Công ước khung của Liên hợp quốc (1992) và Nghị định thư Kyoto (1997) nhằm cắt giảm khí thải; Việt Nam kí năm 1998, phê chuẩn năm 2002.']];
+const sub=$('sub'),chip=$('chip'),title=$('title'),bar=$('bar');
+
+function frame(t){
+ fire.forEach((f,i)=>f.scale.setScalar(.8+.4*Math.sin(t*9+i*2)));flame.scale.set(1,.8+.4*Math.sin(t*11),1);
+ const sp1=.1+1.4*sm3(cl01((t-6)/5));spill.scale.set(sp1,1,sp1);
+ ms1.forEach((m,i)=>{const u=(t*.3+i*.19)%1,x0=-5+(i%3)*5;m.position.set(x0+Math.sin(u*5+i)*.8,2+u*6,Math.sin(i)*1.2);m.rotation.set(t+i,t*.7,0);m.scale.setScalar(u>.85?(1-u)/.15:1)});
+ const A=interp(t,[[14,0],[20,1]]);
+ cones.forEach(c=>{c.material.color.copy(cGr).lerp(cBr,A);c.material.emissive.copy(c.material.color)});
+ cloud.forEach(c=>{c.material.color.setHex(0xaab0c0).lerp(new THREE.Color(0x5e6472),A);c.material.emissive.copy(c.material.color)});
+ drops.forEach((d,i)=>{const u=(t*.8+i*.137)%1;d.visible=t>14.5;d.position.set(26.5+(i*1.7)%7.5,6-u*5.7,-3+(i*.9)%6)});
+ ms2.forEach((m,i)=>{const u=(t*.25+i*.17)%1;m.position.set(lerp(24.5,30,u),lerp(3.5,6.3,u),Math.sin(i)*.6);m.rotation.y=t+i});
+ mk.position.x=24+interp(t,[[14,7],[17,5.6],[21,5.6]])*.7;
+ st3.forEach((s,i)=>{const u=(t*.4+i*.25)%1;s.position.set(55+Math.sin(i*2)*.3,3.2+u*1.8,0);s.scale.setScalar(.7+u);s.material.opacity=(1-u)*.5});
+ rad.forEach((w,i)=>{const u=(t*.7+i*.33)%1;w.scale.setScalar(.5+u*1.3);w.material.opacity=(1-u)*.7});
+ fl3.scale.setScalar(.8+.4*Math.sin(t*10));
+ const H=interp(t,[[29,.01],[31,.6],[35,2.4],[37,2.8]]);hole.scale.set(H,1,H);
+ uv.forEach((m,i)=>{const u=(t*.6+i*.29)%1,bot=m.userData.d<H?.3:5.3;m.visible=t>=29;m.position.set(m.userData.x,10-u*(10-bot),m.userData.z)});
+ const u1=sm3(cl01((t-31)/2.5)),u2=cl01((t-33.5)/2);
+ cl.position.set(lerp(100,97.6,u1),lerp(4,2.8,u1),3);o3[2].position.set(97.5+u2*2.2,2.7+u2*1.6,3);o3[2].material.opacity=1;
+ globe.rotation.y=t*.4;haze.material.opacity=.32*sm3(cl01((t-37.5)/3.5));
+ camAt(t);
+ LB.forEach(l=>{const q=l.p.clone().project(cam);l.e.style.left=(q.x*.5+.5)*100+'%';l.e.style.top=(-q.y*.5+.5)*100+'%';l.e.style.opacity=(t>=l.a&&t<l.b)?1:0});
+ let ci=0;CHIP.forEach((c,i)=>{if(t>=c[0])ci=i});
+ chip.textContent=CHIP[ci][1];chip.style.color=CHIP[ci][2];chip.style.opacity=t>=5?1:0;
+ title.style.opacity=t<5?1:0;
+ const s=subs.find(x=>t>=x[0]&&t<x[1]);
+ if(s){if(sub.textContent!==s[2])sub.textContent=s[2];sub.style.opacity=1}else sub.style.opacity=0;
+ bar.style.width=(t/DUR*100)+'%';
+ renderer.render(scene,cam);
+}
+
+let ac,master,muted=false;
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function music(){
+ ac=new (window.AudioContext||window.webkitAudioContext)();
+ master=ac.createGain();master.connect(ac.destination);
+ const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;lp.connect(master);
+ const dly=ac.createDelay();dly.delayTime.value=.375;const fb=ac.createGain();fb.gain.value=.4;dly.connect(fb);fb.connect(dly);dly.connect(lp);
+ const t0=ac.currentTime+.1,lv=muted?0:.5;
+ master.gain.setValueAtTime(0,t0);master.gain.linearRampToValueAtTime(lv,t0+3);
+ master.gain.setValueAtTime(lv,t0+DUR-3);master.gain.linearRampToValueAtTime(0,t0+DUR);
+ const ch=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],cl2=5.625;
+ function note(ty,f,st,d,v,dst){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;
+  g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(v,st+Math.min(.6,d*.3));g.gain.exponentialRampToValueAtTime(.0001,st+d);
+  o.connect(g);g.connect(dst);o.start(st);o.stop(st+d+.05)}
+ for(let i=0;i<8;i++){const c=ch[i%4],st=t0+i*cl2;
+  c.forEach(n=>{note('sawtooth',mtof(n),st,cl2+.8,.05,lp);note('sawtooth',mtof(n)*1.004,st,cl2+.8,.04,lp)});
+  note('sine',mtof(c[0]-24),st,cl2,.22,lp);
+  for(let j=0;j<12;j++){const n=c[j%3]+(j%6>=3?12:0)+12,s2=st+j*.46875;
+   if(s2<t0+DUR-1){note('triangle',mtof(n),s2,.4,.07,lp);note('triangle',mtof(n),s2,.4,.05,dly)}}}}
+
+let playing=false,t0ms=0;
+function loop(){if(!playing)return;const t=Math.min(DUR,(performance.now()-t0ms)/1000);frame(t);
+ if(t>=DUR){playing=false;$('play').textContent='Phát lại';$('start').style.display='flex';return}
+ requestAnimationFrame(loop)}
+$('play').onclick=()=>{if(ac){try{ac.close()}catch(e){}}try{music()}catch(e){}
+ $('start').style.display='none';playing=true;t0ms=performance.now();loop()};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Bật nhạc':'Tắt nhạc';
+ if(ac&&master){master.gain.cancelScheduledValues(ac.currentTime);master.gain.value=muted?0:.5}};
+frame(0);
+})();
+</script>
+</body>
+</html>

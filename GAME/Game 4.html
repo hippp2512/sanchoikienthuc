@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chắp cánh ước mơ – Ôn tập giữa kì Sinh học 10</title>
+<style>
+:root{--sky1:#5cc8ff;--sky2:#e6f8ff;--ink:#17324d;--card:#fff;--line:#cfe3f5;--acc:#ff7a1a;--ok:#22c55e;--bad:#ef4444;--wood:#a8621f;--wood2:#e0a050;--pri:#6d5df6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#17304f;--sky2:#0c1f36;--ink:#eaf4ff;--card:#1b2f4b;--line:#365375}}
+:root[data-theme="dark"]{--sky1:#17304f;--sky2:#0c1f36;--ink:#eaf4ff;--card:#1b2f4b;--line:#365375}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Baloo 2","Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(var(--sky1),var(--sky2));overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.cloud{position:fixed;font-size:44px;opacity:.85;animation:drift 40s linear infinite;z-index:0}
+@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(110vw)}}
+#app{position:relative;z-index:1;min-height:100%;max-width:880px;margin:0 auto;padding:14px 14px 22px;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column}.screen.on{display:flex;animation:pop .45s ease}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.btn{font:inherit;font-weight:800;font-size:clamp(18px,4.6vw,24px);border:0;border-radius:18px;padding:16px 28px;min-height:60px;cursor:pointer;color:#fff;background:var(--acc);box-shadow:0 6px 0 #b9500a;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b9500a}
+.btn.alt{background:var(--pri);box-shadow:0 6px 0 #3f34b8}
+.btn.alt:active{box-shadow:0 2px 0 #3f34b8}
+/* HOME */
+#home{justify-content:center;align-items:center;text-align:center;gap:14px}
+.sign{background:linear-gradient(var(--wood2),var(--wood));color:#fff;border:4px solid #7a4512;border-radius:22px;padding:18px 26px;box-shadow:0 8px 0 #5c3309;transform:rotate(-2deg)}
+.sign h1{margin:0;font-size:clamp(30px,8vw,56px);letter-spacing:1px;text-shadow:0 3px 0 #5c3309}
+.sign p{margin:4px 0 0;font-size:clamp(15px,3.6vw,20px);font-weight:700}
+.globe{font-size:72px;animation:spin 6s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotateY(360deg)}}
+.story{background:var(--card);border-radius:18px;padding:12px 18px;max-width:520px;font-weight:600;font-size:clamp(15px,3.6vw,18px);border:2px solid var(--line)}
+.icons{font-size:30px;letter-spacing:8px}
+/* GAME */
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;font-size:clamp(14px,3.6vw,18px)}
+.snd{font-size:22px;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:50%;width:44px;height:44px}
+.bridge{position:relative;margin:34px 6px 6px;height:34px}
+.bridge .deck{display:flex;gap:2px;height:16px;margin-top:12px}
+.bridge .deck i{flex:1;border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0 3px,var(--line) 3px 6px);opacity:.7;transition:.4s}
+.bridge .deck i.ok{background:linear-gradient(var(--wood2),var(--wood));opacity:1;transform:scaleY(1.25)}
+.bridge .deck i.no{background:var(--bad);opacity:.35}
+.walker{position:absolute;top:-8px;font-size:34px;transition:left .6s cubic-bezier(.3,1.4,.5,1);transform:translateX(-50%)}
+.ends{display:flex;justify-content:space-between;font-size:26px;margin:0 2px}
+.river{height:10px;border-radius:8px;background:repeating-linear-gradient(90deg,#38bdf8 0 18px,#7dd3fc 18px 36px);animation:flow 2s linear infinite;background-size:36px 10px}
+@keyframes flow{to{background-position:36px 0}}
+.qcard{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:18px 18px 14px;margin-top:12px;box-shadow:0 8px 0 var(--line)}
+.tag{display:inline-block;background:var(--pri);color:#fff;border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px}
+.q{font-size:clamp(19px,4.8vw,28px);font-weight:800;line-height:1.3;margin:10px 0 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media(max-width:620px){.opts{grid-template-columns:1fr}}
+.opt{font:inherit;font-weight:700;font-size:clamp(16px,4vw,21px);text-align:left;display:flex;gap:10px;align-items:center;min-height:68px;padding:10px 14px;border-radius:18px;border:3px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 5px 0 var(--line);transition:transform .1s}
+.opt b{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px}
+.opt:nth-child(1) b{background:#ef4444}.opt:nth-child(2) b{background:#3b82f6}.opt:nth-child(3) b{background:#f59e0b}.opt:nth-child(4) b{background:#10b981}
+.opt:active{transform:translateY(3px)}
+.opt.ok{background:var(--ok);border-color:#15803d;color:#fff;animation:bounce .5s}
+.opt.bad{background:var(--bad);border-color:#b91c1c;color:#fff;animation:shake .4s}
+.opt.dim{opacity:.55}
+@keyframes bounce{40%{transform:scale(1.05)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.next{margin-top:16px;align-self:center;display:none}
+.next.on{display:block;animation:pop .3s}
+.toast{text-align:center;font-weight:800;font-size:clamp(18px,4.6vw,24px);min-height:30px;margin-top:10px}
+/* END */
+#end{justify-content:center;align-items:center;text-align:center;gap:12px}
+.stars{font-size:clamp(46px,12vw,72px)}
+.score{font-size:clamp(34px,9vw,56px);font-weight:900}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.conf{position:fixed;top:-40px;font-size:28px;z-index:5;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style></head>
+<body>
+<svg id="bg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<circle cx="660" cy="90" r="44" fill="#ffd84d"/>
+<polygon points="0,430 130,250 240,380 340,220 470,400 0,400" fill="#8fb8d8" opacity=".75"/>
+<polygon points="300,430 470,210 620,400 760,260 800,300 800,430" fill="#6aa0c8" opacity=".85"/>
+<polygon points="0,470 90,360 190,470" fill="#4caf50"/><polygon points="560,470 680,340 800,470" fill="#3f9d44"/>
+<rect x="0" y="470" width="800" height="130" fill="#38bdf8"/>
+<path d="M0 500 Q50 485 100 500 T200 500 T300 500 T400 500 T500 500 T600 500 T700 500 T800 500 V600 H0Z" fill="#7dd3fc" opacity=".6"/>
+</svg>
+<div class="cloud" style="top:8%">☁️</div><div class="cloud" style="top:22%;animation-delay:-18s;font-size:34px">☁️</div>
+<div id="app">
+<section id="home" class="screen on">
+<div class="globe">🌍</div>
+<div class="sign"><h1>CHẮP CÁNH ƯỚC MƠ</h1><p>Ôn tập giữa kì · Sinh học 10</p></div>
+<div class="story">🌊 Lũ cuốn mất cây cầu! Trả lời đúng để bác thợ mộc xây cầu mới cho các bạn nhỏ đến trường.</div>
+<div class="icons">🔬🧬🌿💧🏔️</div>
+<button class="btn" id="play">▶ CHƠI NGAY</button>
+</section>
+<section id="game" class="screen">
+<div class="top"><span class="chip" id="cnt">Câu 1/28</span><span class="chip" id="sc">⭐ 0</span><span class="chip" id="st"></span><button class="snd" id="snd" aria-label="Âm thanh">🔊</button></div>
+<div class="bridge"><div class="walker" id="wk">🧒</div><div class="deck" id="deck"></div></div>
+<div class="ends"><span>🏕️</span><span>🏫</span></div><div class="river"></div>
+<div class="qcard"><span class="tag" id="tag"></span><p class="q" id="q"></p><div class="opts" id="opts"></div></div>
+<div class="toast" id="toast"></div>
+<button class="btn alt next" id="next">Tiếp tục ➜</button>
+</section>
+<section id="end" class="screen">
+<div class="stars" id="stars"></div><div class="score" id="fs"></div><p id="msg" style="font-weight:700;font-size:20px;margin:0"></p>
+<div class="row"><button class="btn" id="again">🔁 Chơi lại</button><button class="btn alt" id="redo">📝 Ôn câu sai</button></div>
+</section>
+</div>
+<script>
+const Q=[
+["Đối tượng của sinh học chính là",["cấu tạo và hoạt động của con người.","các sinh vật nhân tạo.","các vật sống và vật không sống.","các sinh vật cùng các cấp độ tổ chức của thế giới sống."],3],
+["Theo phân chia cấp THPT, ở lớp 10, các em sẽ được tìm hiểu lĩnh vực nào của sinh học?",["Sinh học tế bào và thế giới vi sinh vật.","Sinh học cơ thể.","Di truyền học.","Tiến hóa và sinh thái học."],0],
+["Lĩnh vực nghiên cứu cơ bản tập trung vào tìm hiểu những đặc điểm nào của thế giới sống?",["Cấu trúc, phân loại.","Cách thức vận hành.","Tiến hóa của thế giới sống.","Cả 3 lĩnh vực trên."],3],
+["Hoạt động nào sau đây không ảnh hưởng xấu đến sự phát triển bền vững?",["Sử dụng nguồn năng lượng không tái tạo như than đá, dầu mỏ.","Sử dụng nguồn năng lượng tái tạo như gió, năng lượng mặt trời.","Xả chất thải chưa qua xử lí vào môi trường.","Sử dụng các loài động, thực vật quý hiếm làm thực phẩm và dược phẩm."],1],
+["Đâu không phải là phương pháp thường được áp dụng trong nghiên cứu sinh học?",["Phương pháp cách thức hóa.","Phương pháp quan sát.","Phương pháp làm việc trong phòng thí nghiệm.","Phương pháp thực nghiệm khoa học."],0],
+["Để quan sát hình dạng và kích thước tế bào thực vật, chúng ta cần dùng dụng cụ nào sau đây?",["Kính lúp.","Kính hiển vi.","Kính thiên văn.","Kính cận."],1],
+["Nội dung nào sau đây không phải là phương pháp bảo đảm an toàn trong phòng thí nghiệm?",["Khi làm việc với hóa chất độc hại cần thực hiện ở nơi thoáng khí hoặc có tủ hút khí độc.","Tuân thủ quy tắc pha hóa chất.","Sử dụng thiết bị phòng thí nghiệm mà chưa nắm chính xác quy tắc vận hành.","Mặc áo, đeo găng tay và đồ bảo hộ khi thực hiện thí nghiệm."],2],
+["Cấp độ nhỏ nhất có đầy đủ các đặc điểm của sự sống là",["nguyên tử.","phân tử.","tế bào.","mô."],2],
+["Đặc điểm sau dưới đây không phải là đặc điểm chung của thế giới sống?",["Tổ chức theo nguyên tắc thứ bậc.","Hệ thống khép kín và tự điều chỉnh.","Hệ mở và tự điều chỉnh.","Liên tục tiến hóa."],1],
+["Dạ dày thuộc cấp độ tổ chức sống nào sau đây?",["Tế bào.","Mô.","Cơ quan.","Hệ cơ quan."],2],
+["Các nguyên tố đa lượng nào sau đây chiếm khoảng 96 % khối lượng vật chất sống ở hầu hết các cơ thể sinh vật?",["C, H, O, K.","C, H, O, N.","C, H, Ca, Mg.","H, O, S, Ca."],1],
+["Mỗi phân tử nước có một nguyên tử oxygen liên kết với hai nguyên tử hydrogen bằng",["hai liên kết cộng hóa trị.","hai liên kết hydrogen.","hai liên kết ion.","hai liên kết phosphodiester."],0],
+["Phát biểu nào sau đây đúng khi nói về các nguyên tố hóa học trong tế bào?",["Nguyên tố vi lượng chỉ chiếm một lượng nhỏ, nên thiếu chúng không ảnh hưởng tới hoạt động sống của tế bào.","Nguyên tố đa lượng là nguyên tố mà sinh vật chỉ cần một lượng nhỏ.","Các phân tử có cùng số lượng nguyên tử carbon nhưng có thể có đặc tính lí hóa khác nhau.","Có khoảng 70 – 80% các nguyên tố hóa học cần thiết cho sự tồn tại và phát triển của sinh vật."],2],
+["Phát biểu nào sau đây sai khi nói về nước và vai trò của nước đối với sự sống?",["Không có nước sẽ không có sự sống.","Nước tinh khiết chỉ bao gồm các phân tử H2O.","Nước là nguyên liệu của nhiều phản ứng sinh hóa trong tế bào.","Nước không phải là thành phần chính cấu tạo nên tế bào."],3],
+["Những phân tử hữu cơ được tổng hợp và tồn tại trong các tế bào sống được gọi là",["phân tử sinh học.","phân tử lí học.","tinh thể.","nguyên tử."],0],
+["Các phân tử sinh học chính bao gồm",["carbohydrate, glucose, acid béo.","carbohydrate, lipid, glycogen, acid béo.","carbohydrate, lipid, protein và các nucleic acid.","carbohydrate, lipid, chitin."],2],
+["Nguồn thực phẩm nào sau đây cung cấp nhiều tinh bột?",["Mật ong, sữa.","Củ cải đường, khoai tây, gạo.","Sữa, nước ngọt, cá.","Rau cải, cá, gạo."],1],
+["Loại đường cấu tạo nên vỏ tôm, cua là",["glucose.","sucrose.","cellulose.","chitin."],3],
+["Cà rốt là một loại củ có chứa nhóm sắc tố màu vàng cam là",["diệp lục.","steroid.","carotenoid.","chitin."],2],
+["Trong thí nghiệm nhận biết lipid bằng phép thử nhũ tương, tại sao lại cho dầu ăn vào trong ống nghiệm có cồn?",["Vì dầu ăn không có thành phần là lipid.","Vì dầu ăn là lipid không tan trong nước nhưng tan trong dung môi hữu cơ.","Vì dầu ăn là một loại lipid tan trong nước.","Vì dầu ăn không phải là lipid nên có thể tan trong cồn."],1],
+["Tế bào nhân sơ không có đặc điểm nào sau đây?",["Có kích thước nhỏ.","Chưa có màng nhân.","Không có các bào quan có màng bọc.","Có hệ thống nội màng chia tế bào chất thành nhiều khoang nhỏ."],3],
+["Thành phần cấu tạo chính của tế bào nhân sơ là",["thành tế bào, màng tế bào, tế bào chất, vùng nhân.","màng tế bào, tế bào chất, nhân.","thành tế bào, tế bào chất, nhân.","Lông, màng ngoài, tế bào chất, nhân."],0],
+["Thành phần nào dưới đây có thể có ở tế bào vi khuẩn?",["Nhân.","Ti thể.","Plasmid.","Lưới nội chất."],2],
+["Thuốc kháng sinh penicillin diệt vi khuẩn bằng cách",["phá vỡ lông và roi của vi khuẩn.","ngăn không cho vi khuẩn tạo được thành tế bào.","ngăn không cho vi khuẩn di chuyển.","phá vỡ cấu trúc nhân tế bào."],1],
+["Đặc điểm nào sau đây không có ở tế bào nhân thực?",["Có màng nhân ngăn cách nhân và tế bào chất.","Các bào quan có màng bao bọc.","Có hệ thống các bào quan.","Có thành tế bào bằng peptidoglycan."],3],
+["Lục lạp có chức năng nào sau đây?",["Bao gói các sản phẩm được tổng hợp trong tế bào.","Chuyển hóa năng lượng ánh sáng thành năng lượng hóa học.","Sản xuất enzyme tham gia vào quá trình tổng hợp lipid.","Chuyển hóa đường và phân hủy các chất độc hại đối với cơ thể."],1],
+["Phát biểu nào sau đây sai khi nói về cấu tạo tế bào nhân thực?",["Nhân là trung tâm điều khiển các hoạt động sống của tế bào.","Ribosome là nơi diễn ra quá trình tổng hợp protein.","Một số động vật nguyên sinh như trùng giày có chứa không bào co bóp.","Lục lạp chỉ có ở tế bào thực vật."],3],
+["Màng sinh chất có cấu trúc động là nhờ",["các phân tử phospholipid và protein thường xuyên dịch chuyển.","màng thường xuyên chuyển động xung quanh tế bào.","tế bào thường xuyên chuyển động nên màng có cấu trúc động.","các phân tử protein và cholesterol thường xuyên chuyển động."],0]];
+const $=id=>document.getElementById(id);
+let list,pos,score,streak,wrong,locked,snd=true,AC;
+function tone(f,d,t,delay){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+(delay||0);o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(.18,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const sOK=()=>{tone(660,.15,'triangle');tone(880,.25,'triangle',.12)},sBAD=()=>{tone(180,.35,'sawtooth')},sWIN=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',i*.15));
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function groupOf(i){return i<7?'🔬 Mở đầu':i<10?'🌍 Cấp độ tổ chức':i<14?'💧 Nguyên tố & nước':i<20?'🧬 Phân tử sinh học':'🦠 Tế bào'}
+function start(ids){list=ids;pos=0;score=0;streak=0;wrong=[];$('deck').innerHTML=ids.map(()=>'<i></i>').join('');show('game');ask()}
+function ask(){locked=false;const i=list[pos],q=Q[i];$('cnt').textContent='Câu '+(pos+1)+'/'+list.length;$('sc').textContent='⭐ '+score;$('st').textContent=streak>1?'🔥 x'+streak:'';
+$('tag').textContent=groupOf(i);$('q').textContent=q[0];$('toast').textContent='';$('next').classList.remove('on');
+$('wk').style.left=(pos/list.length*100)+'%';
+let ord=[0,1,2,3];if(!q[1].some(o=>/^Cả/.test(o)))ord.sort(()=>Math.random()-.5);
+$('opts').innerHTML='';ord.forEach((k,j)=>{const b=document.createElement('button');b.className='opt';b.innerHTML='<b>'+'ABCD'[j]+'</b><span></span>';b.lastChild.textContent=q[1][k];b.onclick=()=>pick(b,k===q[2]);b.dataset.c=k===q[2]?1:0;$('opts').appendChild(b)})}
+function pick(b,ok){if(locked)return;locked=true;const d=$('deck').children[pos];
+document.querySelectorAll('.opt').forEach(o=>{if(o.dataset.c==1)o.classList.add('ok');else if(o!==b)o.classList.add('dim')});
+if(ok){score+=10+Math.min(streak,5)*2;streak++;d.className='ok';$('toast').textContent=['Chính xác! 🎉','Tuyệt vời! 🌟','Giỏi quá! 💪'][pos%3];sOK()}
+else{b.classList.add('bad');streak=0;wrong.push(list[pos]);d.className='no';$('toast').textContent='Chưa đúng, thử lại ở câu sau nhé! 💧';sBAD()}
+$('sc').textContent='⭐ '+score;$('st').textContent=streak>1?'🔥 x'+streak:'';$('wk').style.left=((pos+1)/list.length*100)+'%';
+$('next').textContent=pos+1<list.length?'Tiếp tục ➜':'Xem kết quả 🏫';$('next').classList.add('on')}
+$('next').onclick=()=>{pos++;pos<list.length?ask():finish()};
+function finish(){const n=list.length,c=n-wrong.length,p=c/n,s=p>=.9?3:p>=.7?2:p>=.5?1:0;
+$('stars').textContent='⭐'.repeat(s)+'☆'.repeat(3-s);$('fs').textContent=c+'/'+n+' câu đúng · '+score+' điểm';
+$('msg').textContent=p>=.9?'Cây cầu hoàn thành! Các bạn nhỏ đã đến trường 🏫':p>=.5?'Gần xong rồi, ôn thêm vài câu nữa nhé! 🌉':'Cầu còn thiếu ván, cùng ôn lại nào! 💪';
+$('redo').style.display=wrong.length?'':'none';show('end');sWIN();
+for(let i=0;i<(s?32:8);i++){const e=document.createElement('span');e.className='conf';e.textContent=['🎉','✨','🌟','🍃'][i%4];e.style.left=Math.random()*100+'vw';e.style.animationDuration=(2+Math.random()*2.5)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),5000)}}
+$('play').onclick=()=>start(Q.map((_,i)=>i));
+$('again').onclick=()=>start(Q.map((_,i)=>i));
+$('redo').onclick=()=>start(wrong.slice());
+$('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'🔊':'🔇'};
+</script></body></html>

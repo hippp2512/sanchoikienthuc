@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ai Nhanh Hơn - Đường Đua Vượt Sông Địa Lí 10 (GDPT 2018)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Be Vietnam Pro, Lexend & Fredoka -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Fredoka:wght@600;700&family=Lexend:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                        heading: ['"Lexend"', 'sans-serif'],
+                        playful: ['"Fredoka"', '"Lexend"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 35%, #dcfce7 100%);
+            min-height: 100vh;
+            color: #1e293b;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Lexend', sans-serif;
+        }
+
+        /* Bảng gỗ mộc mạc lấy cảm hứng từ PPT */
+        .wood-board {
+            background: repeating-linear-gradient(
+                0deg,
+                #eab676 0px,
+                #e0a458 14px,
+                #d49242 15px,
+                #eab676 28px
+            );
+            border: 6px solid #854d0e;
+            box-shadow: 0 12px 0 #713f12, 0 20px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .wood-sign-inner {
+            background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+            border: 4px solid #b45309;
+        }
+
+        /* Nút mũi tên gỗ */
+        .wood-arrow-btn {
+            background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+            border: 4px solid #78350f;
+            box-shadow: 0 6px 0 #78350f, 0 12px 20px rgba(0,0,0,0.2);
+            transition: all 0.15s ease;
+        }
+        .wood-arrow-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+        .wood-arrow-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #78350f;
+        }
+
+        /* Dòng sông xanh chuyển động gợn sóng */
+        .river-water {
+            background: linear-gradient(180deg, #0284c7 0%, #0ea5e9 45%, #38bdf8 100%);
+            position: relative;
+        }
+
+        @keyframes waveMove {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(-25px); }
+            100% { transform: translateX(0); }
+        }
+        .river-ripple {
+            animation: waveMove 4.5s ease-in-out infinite;
+        }
+
+        @keyframes swayTree {
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(2.5deg); }
+        }
+        .sway-bamboo {
+            transform-origin: bottom center;
+            animation: swayTree 4s ease-in-out infinite;
+        }
+
+        @keyframes mascotHop {
+            0%, 100% { transform: translateY(0) scale(1); }
+            45% { transform: translateY(-18px) scale(1.08); }
+        }
+        .mascot-hopping {
+            animation: mascotHop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes idleBob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .mascot-idle {
+            animation: idleBob 2s ease-in-out infinite;
+        }
+
+        /* Thớt gỗ / bậc đá vàng trên sông */
+        .log-stone {
+            background: radial-gradient(circle at 35% 30%, #fef08a 0%, #facc15 55%, #ca8a04 100%);
+            border: 3px solid #854d0e;
+            box-shadow: 0 6px 0 #9a3412, 0 8px 12px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .log-stone-active {
+            box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.85), 0 6px 0 #9a3412, 0 0 20px #fef08a;
+            transform: scale(1.1);
+            cursor: pointer;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 99px;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen">
+
+    <!-- ==================== TOP HEADER BAR ==================== -->
+    <header class="bg-white/90 backdrop-blur-md border-b-2 border-emerald-200 px-3 sm:px-6 py-2.5 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Brand Title -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="game.goToStart()">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 via-teal-500 to-amber-500 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-earth-asia text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-heading font-black text-base sm:text-xl text-emerald-900 leading-tight">
+                        AI NHANH HƠN • ĐỊA LÍ 10
+                    </h1>
+                    <p class="text-[11px] sm:text-xs font-semibold text-emerald-700 hidden sm:block">
+                        Đường Đua Vượt Sông • Ôn Tập Giữa Học Kì I (GDPT 2018)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Controls & Tools -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
+                <!-- Game Mode Switcher (visible during race) -->
+                <div id="modeSwitchContainer" class="hidden sm:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
+                    <button id="modeTurnBtn" onclick="game.setPlayMode('turn')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white transition">
+                        Đua Từng Lượt
+                    </button>
+                    <button id="modeBuzzerBtn" onclick="game.setPlayMode('buzzer')" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                        Bấm Chuông Giành Quyền
+                    </button>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button onclick="soundFX.toggle()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                    <i id="soundIcon" class="fa-solid fa-volume-high text-amber-600"></i>
+                    <span class="hidden md:inline" id="soundText">Âm thanh</span>
+                </button>
+
+                <!-- Teacher Question Bank Button -->
+                <button onclick="game.openBankModal()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-book-open text-indigo-600"></i>
+                    <span class="hidden sm:inline">Ngân hàng câu hỏi (36)</span>
+                </button>
+
+                <!-- Restart Button -->
+                <button onclick="game.goToStart()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition" title="Về màn hình chính / Chơi lại">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span class="hidden md:inline">Chơi lại</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN APPLICATION AREA ==================== -->
+    <main class="flex-grow flex flex-col justify-center max-w-7xl w-full mx-auto px-3 sm:px-6 py-4">
+
+        <!-- ================================================================
+             MÀN HÌNH 1: KHỞI ĐỘNG (START SCREEN)
+        ================================================================ -->
+        <section id="screen-start" class="w-full max-w-5xl mx-auto">
+            <div class="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-emerald-600 bg-gradient-to-b from-sky-300 via-sky-100 to-emerald-200 p-5 sm:p-8">
+                
+                <!-- Decorative Sun & Clouds -->
+                <div class="absolute top-4 right-8 w-20 h-20 rounded-full bg-amber-300 blur-md opacity-80 pointer-events-none"></div>
+                <div class="absolute top-6 right-10 w-16 h-16 rounded-full bg-yellow-400 shadow-lg pointer-events-none"></div>
+
+                <!-- Hanging Rope & Rustic Wooden Signboard (Slide 1 PPT Style) -->
+                <div class="max-w-2xl mx-auto text-center relative z-10">
+                    <!-- Ropes -->
+                    <div class="flex justify-center gap-48 sm:gap-72 -mb-2">
+                        <div class="w-2 h-10 bg-amber-800 rounded-full"></div>
+                        <div class="w-2 h-10 bg-amber-800 rounded-full"></div>
+                    </div>
+
+                    <div class="wood-board rounded-3xl p-4 sm:p-6 transform -rotate-1">
+                        <div class="wood-sign-inner rounded-2xl p-4 sm:p-6">
+                            <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold uppercase tracking-wider mb-2 shadow">
+                                Ôn Tập Giữa Học Kì I • Địa Lí Lớp 10
+                            </span>
+                            <h1 class="font-playful text-3xl sm:text-5xl font-bold text-amber-900 tracking-wide drop-shadow-sm">
+                                AI NHANH HƠN
+                            </h1>
+                            <p class="font-heading font-extrabold text-base sm:text-xl text-emerald-800 mt-1">
+                                ĐƯỜNG ĐUA VƯỢT SÔNG KIẾN THỨC ĐỊA LÍ
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Two Cute Mascots & Setup Controls -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center mt-8 relative z-10">
+                    
+                    <!-- Team 1: Panda Mascot Card -->
+                    <div class="lg:col-span-3 bg-white/90 backdrop-blur-md rounded-3xl p-4 border-2 border-emerald-400 shadow-lg text-center flex flex-col items-center">
+                        <div class="w-28 h-28 mascot-idle" id="startPandaSvg"></div>
+                        <span class="px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mt-2">ĐỘI 1 (PHÍM A)</span>
+                        <input type="text" id="team1NameInput" value="Đội Gấu Trúc" maxlength="20"
+                            class="mt-2 w-full text-center font-heading font-bold text-base text-slate-800 bg-emerald-50/80 border-2 border-emerald-200 rounded-xl px-3 py-1.5 focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <!-- Center Configuration Panel -->
+                    <div class="lg:col-span-6 bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-6 border-2 border-amber-300 shadow-xl space-y-4">
+                        <h3 class="font-heading font-extrabold text-center text-slate-800 text-lg">
+                            <i class="fa-solid fa-sliders text-amber-500 mr-1.5"></i>Thiết Lập Đường Đua Lớp Học
+                        </h3>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                            <!-- Race Length -->
+                            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                                <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">
+                                    <i class="fa-solid fa-shoe-prints text-amber-500 mr-1"></i>Số bậc gỗ qua sông:
+                                </label>
+                                <select id="raceStepsSelect" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800 focus:outline-none focus:border-emerald-500">
+                                    <option value="6">6 Bậc (Đua nhanh 10 phút)</option>
+                                    <option value="10" selected>10 Bậc (Chuẩn tiết ôn tập)</option>
+                                    <option value="15">15 Bậc (Đường đua dài)</option>
+                                </select>
+                            </div>
+
+                            <!-- Question Pool -->
+                            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                                <label class="block text-xs font-extrabold text-slate-600 uppercase mb-1">
+                                    <i class="fa-solid fa-layer-group text-emerald-600 mr-1"></i>Bộ câu hỏi ôn tập:
+                                </label>
+                                <select id="questionSetSelect" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800 focus:outline-none focus:border-emerald-500">
+                                    <option value="ALL" selected>Tất cả 36 câu ôn tập</option>
+                                    <option value="SET1">Bộ đề 1 (12 câu có hình & bảng)</option>
+                                    <option value="SET2">Bộ đề 2 (24 câu trắc nghiệm)</option>
+                                </select>
+                            </div>
+
+                            <!-- Gameplay Mode -->
+                            <div class="sm:col-span-2 bg-amber-50/80 p-3 rounded-2xl border border-amber-200">
+                                <label class="block text-xs font-extrabold text-amber-900 uppercase mb-1">
+                                    <i class="fa-solid fa-bolt text-amber-500 mr-1"></i>Hình thức thi đấu 2 đội:
+                                </label>
+                                <select id="initialModeSelect" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 font-bold text-slate-800 focus:outline-none focus:border-amber-500">
+                                    <option value="turn" selected>Luân phiên từng lượt (Đội 1 ➔ Đội 2)</option>
+                                    <option value="buzzer">Bấm chuông giành quyền trả lời ("Ai Nhanh Hơn")</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Big Rustic Wooden Start Arrow Button -->
+                        <div class="pt-2 flex justify-center">
+                            <button onclick="game.startGame()" class="wood-arrow-btn px-10 py-4 rounded-2xl text-white font-playful text-2xl sm:text-3xl tracking-wider flex items-center gap-3 cursor-pointer">
+                                <span>BẮT ĐẦU</span>
+                                <i class="fa-solid fa-play text-xl"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Team 2: Gorilla Mascot Card -->
+                    <div class="lg:col-span-3 bg-white/90 backdrop-blur-md rounded-3xl p-4 border-2 border-amber-400 shadow-lg text-center flex flex-col items-center">
+                        <div class="w-28 h-28 mascot-idle" id="startGorillaSvg"></div>
+                        <span class="px-3 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold mt-2">ĐỘI 2 (PHÍM L)</span>
+                        <input type="text" id="team2NameInput" value="Đội Khỉ Đột" maxlength="20"
+                            class="mt-2 w-full text-center font-heading font-bold text-base text-slate-800 bg-amber-50/80 border-2 border-amber-200 rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-500">
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             MÀN HÌNH 2: ĐƯỜNG ĐUA VƯỢT SÔNG (MAIN RIVER RACE ARENA)
+        ================================================================ -->
+        <section id="screen-race" class="w-full hidden space-y-4">
+            
+            <!-- Top Scoreboard & Control Strip -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                <!-- Team 1 Score Card -->
+                <div id="team1Hud" class="md:col-span-4 bg-white rounded-2xl p-3.5 border-4 border-emerald-500 shadow-md flex items-center justify-between transition-all">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 shrink-0" id="hudPandaIcon"></div>
+                        <div>
+                            <div class="text-[11px] font-extrabold text-emerald-700 uppercase">Đội 1</div>
+                            <h3 id="hudTeam1Name" class="font-heading font-extrabold text-base sm:text-lg text-slate-800">Đội Gấu Trúc</h3>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs font-bold text-slate-400 block">Bậc gỗ</span>
+                        <span id="hudTeam1Step" class="font-heading font-black text-2xl text-emerald-600">0/10</span>
+                    </div>
+                </div>
+
+                <!-- Center Action / Turn Indicator -->
+                <div class="md:col-span-4 bg-white/95 rounded-2xl p-3.5 border-2 border-amber-300 shadow-md text-center flex flex-col items-center justify-center space-y-2">
+                    <div id="turnBannerText" class="text-xs sm:text-sm font-extrabold text-amber-900 bg-amber-100 px-3 py-1 rounded-full">
+                        Lượt của: Đội Gấu Trúc
+                    </div>
+                    <button onclick="game.triggerNextChallenge()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-white font-heading font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/30 flex items-center justify-center gap-2 transition transform active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span id="mainActionBtnLabel">MỞ THỬ THÁCH TIẾP THEO</span>
+                    </button>
+                </div>
+
+                <!-- Team 2 Score Card -->
+                <div id="team2Hud" class="md:col-span-4 bg-white rounded-2xl p-3.5 border-2 border-slate-200 shadow-md flex items-center justify-between transition-all">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 shrink-0" id="hudGorillaIcon"></div>
+                        <div>
+                            <div class="text-[11px] font-extrabold text-amber-700 uppercase">Đội 2</div>
+                            <h3 id="hudTeam2Name" class="font-heading font-extrabold text-base sm:text-lg text-slate-800">Đội Khỉ Đột</h3>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs font-bold text-slate-400 block">Bậc gỗ</span>
+                        <span id="hudTeam2Step" class="font-heading font-black text-2xl text-amber-600">0/10</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive River Race Map Board -->
+            <div class="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-emerald-700 bg-emerald-400">
+                
+                <!-- Top Grassy Bank & Tropical Trees -->
+                <div class="bg-gradient-to-b from-lime-400 to-emerald-500 px-4 py-3 flex items-center justify-between border-b-4 border-amber-700/40 relative">
+                    <div class="flex items-center gap-2 text-emerald-950 font-extrabold text-xs sm:text-sm">
+                        <i class="fa-solid fa-tree text-emerald-800 text-lg"></i>
+                        <span>BỜ XUẤT PHÁT</span>
+                    </div>
+                    <div class="hidden sm:flex items-center gap-2 text-xs font-bold text-emerald-950 bg-white/40 px-3 py-1 rounded-full">
+                        <i class="fa-solid fa-circle-info text-emerald-900"></i>
+                        <span>Trả lời đúng mỗi câu giúp linh vật nhảy tiến lên 1 bậc gỗ vàng!</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-amber-950 font-extrabold text-xs sm:text-sm">
+                        <span>ĐÍCH VỀ BỜ</span>
+                        <i class="fa-solid fa-trophy text-amber-600 text-lg"></i>
+                    </div>
+                </div>
+
+                <!-- Wide Blue River Canvas with Dual Tracks -->
+                <div class="river-water py-6 sm:py-10 px-3 sm:px-6 overflow-x-auto">
+                    <!-- Decorative Water Ripples -->
+                    <svg class="w-full h-6 text-sky-200/40 river-ripple mb-2" viewBox="0 0 1200 30" preserveAspectRatio="none">
+                        <path d="M0 15 Q 50 0, 100 15 T 200 15 T 300 15 T 400 15 T 500 15 T 600 15 T 700 15 T 800 15 T 900 15 T 1000 15 T 1100 15 T 1200 15" fill="none" stroke="currentColor" stroke-width="4"/>
+                    </svg>
+
+                    <div class="min-w-[740px] max-w-6xl mx-auto space-y-8 sm:space-y-10">
+                        
+                        <!-- LANE 1: ĐỘI GẤU TRÚC (PANDA) -->
+                        <div class="relative flex items-center justify-between gap-2 bg-sky-900/15 p-3 rounded-3xl border border-white/25">
+                            <!-- Start Bank Spot (Step 0) -->
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-emerald-500 border-4 border-emerald-700 flex flex-col items-center justify-center relative shrink-0 shadow-md">
+                                <span class="text-[10px] font-black text-white uppercase">Xuất phát</span>
+                                <div id="panda-slot-0" class="w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center"></div>
+                            </div>
+
+                            <!-- Stepping Stones Track 1..N -->
+                            <div id="lane1LogsContainer" class="flex-1 flex items-center justify-around gap-1.5">
+                                <!-- Dynamic Golden Stepping Logs 1..N -->
+                            </div>
+
+                            <!-- Finish Island Trophy Spot -->
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-b from-lime-300 to-emerald-500 border-4 border-amber-500 flex flex-col items-center justify-center relative shrink-0 shadow-xl">
+                                <i class="fa-solid fa-trophy text-amber-500 text-2xl drop-shadow"></i>
+                                <span class="text-[10px] font-black text-emerald-950 uppercase">ĐÍCH 1</span>
+                                <div id="panda-slot-finish" class="absolute inset-0 flex items-center justify-center"></div>
+                            </div>
+                        </div>
+
+                        <!-- Decorative Mid-River Ripples -->
+                        <svg class="w-full h-5 text-white/30 river-ripple" viewBox="0 0 1200 30" preserveAspectRatio="none">
+                            <path d="M0 15 Q 60 28, 120 15 T 240 15 T 360 15 T 480 15 T 600 15 T 720 15 T 840 15 T 960 15 T 1080 15 T 1200 15" fill="none" stroke="currentColor" stroke-width="3"/>
+                        </svg>
+
+                        <!-- LANE 2: ĐỘI KHỈ ĐỘT (GORILLA) -->
+                        <div class="relative flex items-center justify-between gap-2 bg-sky-900/15 p-3 rounded-3xl border border-white/25">
+                            <!-- Start Bank Spot (Step 0) -->
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-emerald-500 border-4 border-emerald-700 flex flex-col items-center justify-center relative shrink-0 shadow-md">
+                                <span class="text-[10px] font-black text-white uppercase">Xuất phát</span>
+                                <div id="gorilla-slot-0" class="w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center"></div>
+                            </div>
+
+                            <!-- Stepping Stones Track 1..N -->
+                            <div id="lane2LogsContainer" class="flex-1 flex items-center justify-around gap-1.5">
+                                <!-- Dynamic Golden Stepping Logs 1..N -->
+                            </div>
+
+                            <!-- Finish Island Trophy Spot -->
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-b from-lime-300 to-emerald-500 border-4 border-amber-500 flex flex-col items-center justify-center relative shrink-0 shadow-xl">
+                                <i class="fa-solid fa-trophy text-amber-500 text-2xl drop-shadow"></i>
+                                <span class="text-[10px] font-black text-emerald-950 uppercase">ĐÍCH 2</span>
+                                <div id="gorilla-slot-finish" class="absolute inset-0 flex items-center justify-center"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Bottom Grassy Bank -->
+                <div class="bg-gradient-to-t from-emerald-600 to-lime-400 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-t-4 border-amber-800/30 text-xs font-bold text-emerald-950">
+                    <div>
+                        <i class="fa-solid fa-keyboard mr-1"></i> Mẹo lớp học: Ở chế độ Bấm Chuông, nhấn phím <kbd class="px-1.5 py-0.5 bg-white rounded border">A</kbd> cho Đội 1 hoặc phím <kbd class="px-1.5 py-0.5 bg-white rounded border">L</kbd> cho Đội 2!
+                    </div>
+                    <div id="remainingQuestionsTag" class="bg-white/70 px-3 py-1 rounded-full">
+                        Câu hỏi còn lại: 36 câu
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             MÀN HÌNH 3: BẢNG GỖ THỬ THÁCH (QUESTION MODAL OVERLAY)
+        ================================================================ -->
+        <div id="questionModal" class="fixed inset-0 bg-emerald-950/75 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+            <div class="relative w-full max-w-4xl my-auto">
+                
+                <!-- Top Hanging Rope Bar -->
+                <div class="flex justify-center gap-56 sm:gap-96 -mb-3 relative z-0">
+                    <div class="w-2.5 h-8 bg-amber-700 rounded-full"></div>
+                    <div class="w-2.5 h-8 bg-amber-700 rounded-full"></div>
+                </div>
+
+                <!-- Main Rustic Wooden Board Card -->
+                <div class="wood-board rounded-3xl p-3 sm:p-5 relative z-10">
+                    <div class="bg-[#fffbeb] rounded-2xl p-4 sm:p-7 border-4 border-amber-700 space-y-5">
+                        
+                        <!-- Header: Question Meta, Buzzer Status & Timer -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-amber-200">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="qModalBadge" class="px-3.5 py-1 rounded-xl bg-emerald-600 text-white font-heading font-extrabold text-xs sm:text-sm shadow">
+                                    Câu 1 • Địa lí 10
+                                </span>
+                                <span id="qModalAnsweringTeam" class="px-3.5 py-1 rounded-xl bg-amber-200 text-amber-950 font-extrabold text-xs sm:text-sm border border-amber-400">
+                                    Đang trả lời: Đội Gấu Trúc
+                                </span>
+                            </div>
+
+                            <!-- Countdown Timer & Controls -->
+                            <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-2xl border-2 border-amber-300 shadow-sm">
+                                <i class="fa-regular fa-clock text-rose-500 font-bold"></i>
+                                <span id="qTimerText" class="font-heading font-black text-lg text-slate-800">30s</span>
+                                <button onclick="game.toggleModalTimer()" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs" title="Tạm dừng / Chạy tiếp">
+                                    <i id="qTimerToggleIcon" class="fa-solid fa-pause"></i>
+                                </button>
+                                <button onclick="game.resetModalTimer()" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs" title="Đặt lại 30s">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- BUZZER BAR (Only visible when Buzzer Mode is active & no team has buzzed yet) -->
+                        <div id="buzzerControlPanel" class="hidden bg-gradient-to-r from-emerald-100 via-amber-100 to-orange-100 p-4 rounded-2xl border-2 border-amber-400 text-center space-y-3">
+                            <p class="font-heading font-extrabold text-sm sm:text-base text-amber-950">
+                                <i class="fa-solid fa-bell text-amber-600 animate-bounce mr-1"></i>
+                                AI NHANH HƠN? Hãy bấm chuông giành quyền trả lời!
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <button onclick="game.buzzTeam(1)" class="py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-extrabold text-base shadow-lg border-b-4 border-emerald-900 flex items-center justify-center gap-2 cursor-pointer transition transform active:scale-95">
+                                    <span class="px-2 py-0.5 bg-white text-emerald-800 rounded text-xs font-black">Phím A</span>
+                                    <span id="buzzerTeam1Label">Đội Gấu Trúc Giành Quyền</span>
+                                </button>
+                                <button onclick="game.buzzTeam(2)" class="py-3.5 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-heading font-extrabold text-base shadow-lg border-b-4 border-amber-800 flex items-center justify-center gap-2 cursor-pointer transition transform active:scale-95">
+                                    <span class="px-2 py-0.5 bg-white text-amber-800 rounded text-xs font-black">Phím L</span>
+                                    <span id="buzzerTeam2Label">Đội Khỉ Đột Giành Quyền</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Question Content & Peeking Mascot -->
+                        <div class="flex flex-col md:flex-row items-center gap-4 bg-white p-4 sm:p-5 rounded-2xl border-2 border-amber-200 shadow-inner">
+                            <div id="qPeekingMascot" class="w-20 h-20 shrink-0 hidden md:block"></div>
+                            <div class="flex-1 space-y-3">
+                                <h2 id="qModalText" class="font-heading font-extrabold text-lg sm:text-xl md:text-2xl text-slate-900 leading-snug">
+                                    Nội dung câu hỏi sẽ xuất hiện tại đây...
+                                </h2>
+                                <!-- Special Visual Container (Geological SVG for Q6 or Temperature Table for Q9) -->
+                                <div id="qVisualAttachment" class="hidden pt-2"></div>
+                            </div>
+                        </div>
+
+                        <!-- 4 Answer Cards (A, B, C, D) -->
+                        <div id="qModalOptionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <!-- 4 Option buttons rendered here -->
+                        </div>
+
+                        <!-- Explanation Box (Revealed after answering) -->
+                        <div id="qModalExplanationBox" class="hidden p-4 rounded-2xl border-2 space-y-1.5">
+                            <div class="flex items-center gap-2 font-heading font-extrabold text-base" id="qModalResultHeading">
+                                <i id="qModalResultIcon" class="fa-solid fa-circle-check"></i>
+                                <span id="qModalResultTitle">Chính xác!</span>
+                            </div>
+                            <p id="qModalExplanationText" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">
+                                Giải thích kiến thức trọng tâm...
+                            </p>
+                        </div>
+
+                        <!-- Footer Actions inside Question Board -->
+                        <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                            <button id="qRevealBtn" onclick="game.revealAnswerQuick()" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer">
+                                <i class="fa-solid fa-eye"></i>
+                                <span>Hiện Đáp Án</span>
+                            </button>
+
+                            <button id="qContinueBtn" onclick="game.closeQuestionAndAdvance()" class="hidden ml-auto wood-arrow-btn px-7 py-3 rounded-2xl text-white font-heading font-extrabold text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+                                <span>TIẾP TỤC ĐUA</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================
+             MÀN HÌNH 4: CHÚC MỪNG CHIẾN THẮNG (VICTORY CELEBRATION - SLIDE 2 PPT)
+        ================================================================ -->
+        <section id="screen-victory" class="w-full max-w-3xl mx-auto hidden">
+            <div class="wood-board rounded-3xl p-4 sm:p-6 text-center relative overflow-hidden">
+                <div class="wood-sign-inner rounded-2xl p-6 sm:p-10 space-y-6">
+                    
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500 text-white font-extrabold text-xs uppercase tracking-wider shadow">
+                        <i class="fa-solid fa-crown"></i> Về Đích Xuất Sắc
+                    </div>
+
+                    <h2 class="font-playful text-4xl sm:text-5xl font-bold text-rose-600 tracking-wide drop-shadow-sm">
+                        CHÚC MỪNG CHIẾN THẮNG!
+                    </h2>
+
+                    <!-- Winner Mascot Showcase -->
+                    <div class="flex flex-col items-center justify-center">
+                        <div id="winnerMascotShowcase" class="w-36 h-36 mascot-idle"></div>
+                        <h3 id="winnerTeamTitle" class="font-heading font-black text-2xl sm:text-3xl text-emerald-800 mt-2">
+                            ĐỘI GẤU TRÚC VÔ ĐỊCH!
+                        </h3>
+                        <p id="winnerSummarySubtitle" class="text-sm sm:text-base font-semibold text-slate-600 mt-1">
+                            Đã vượt qua dòng sông tri thức nhanh nhất và giành cúp vàng Địa lí 10!
+                        </p>
+                    </div>
+
+                    <!-- Match Score Comparison -->
+                    <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+                        <div class="bg-white p-4 rounded-2xl border-2 border-emerald-400 shadow-sm">
+                            <div id="vicTeam1Name" class="text-xs font-extrabold text-emerald-700 uppercase">Đội Gấu Trúc</div>
+                            <div id="vicTeam1Score" class="font-heading font-black text-2xl text-slate-800 mt-1">10 bậc</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border-2 border-amber-400 shadow-sm">
+                            <div id="vicTeam2Name" class="text-xs font-extrabold text-amber-700 uppercase">Đội Khỉ Đột</div>
+                            <div id="vicTeam2Score" class="font-heading font-black text-2xl text-slate-800 mt-1">8 bậc</div>
+                        </div>
+                    </div>
+
+                    <!-- Play Again Button -->
+                    <div class="pt-2">
+                        <button onclick="game.goToStart()" class="wood-arrow-btn px-8 py-4 rounded-2xl text-white font-playful text-xl sm:text-2xl inline-flex items-center gap-3 cursor-pointer">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>CHƠI LẠI VÁN MỚI</span>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white/80 border-t border-emerald-200 py-2.5 px-4 text-center text-xs text-slate-600 font-medium">
+        Trò chơi học tập tương tác <strong>Ai Nhanh Hơn – Đường Đua Vượt Sông</strong> • Ôn tập Giữa Học Kì I Địa Lí 10 (GDPT 2018)
+    </footer>
+
+    <!-- ================================================================
+         MODAL QUẢN LÝ NGÂN HÀNG CÂU HỎI (DÀNH CHO GIÁO VIÊN)
+    ================================================================ -->
+    <div id="bankModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border-2 border-emerald-200">
+            <!-- Header -->
+            <div class="px-6 py-4 bg-gradient-to-r from-emerald-700 to-teal-700 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-book-bookmark text-amber-300 text-xl"></i>
+                    <div>
+                        <h3 class="font-heading font-bold text-lg">Ngân Hàng 36 Câu Hỏi Ôn Tập Địa Lí 10</h3>
+                        <p class="text-xs text-emerald-100">Giáo viên có thể xem đáp án, thêm câu hỏi mới hoặc khôi phục bộ gốc</p>
+                    </div>
+                </div>
+                <button onclick="game.closeBankModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-5 overflow-y-auto flex-grow space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                    <div class="flex items-center gap-2">
+                        <select id="bankFilterSelect" onchange="game.renderBankList()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-700">
+                            <option value="ALL">Tất cả (36 câu)</option>
+                            <option value="SET1">Bộ đề 1 (Câu 1 - 12)</option>
+                            <option value="SET2">Bộ đề 2 (Câu 13 - 36)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="game.toggleAddQuestionForm()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-plus"></i> Thêm câu hỏi
+                        </button>
+                        <button onclick="game.resetDefaultQuestions()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
+                            Khôi phục mặc định
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add Question Form -->
+                <div id="addQForm" class="hidden bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200 space-y-3 text-xs">
+                    <h4 class="font-bold text-emerald-900 text-sm">Thêm Câu Hỏi Trắc Nghiệm Mới</h4>
+                    <input type="text" id="newQText" placeholder="Nội dung câu hỏi..." class="w-full p-2.5 rounded-xl border border-slate-300 bg-white">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" id="newOptA" placeholder="Đáp án A" class="p-2 rounded-xl border border-slate-300 bg-white">
+                        <input type="text" id="newOptB" placeholder="Đáp án B" class="p-2 rounded-xl border border-slate-300 bg-white">
+                        <input type="text" id="newOptC" placeholder="Đáp án C" class="p-2 rounded-xl border border-slate-300 bg-white">
+                        <input type="text" id="newOptD" placeholder="Đáp án D" class="p-2 rounded-xl border border-slate-300 bg-white">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <select id="newCorrect" class="p-2 rounded-xl border border-slate-300 bg-white font-bold">
+                            <option value="0">Đáp án đúng: A</option>
+                            <option value="1">Đáp án đúng: B</option>
+                            <option value="2">Đáp án đúng: C</option>
+                            <option value="3">Đáp án đúng: D</option>
+                        </select>
+                        <input type="text" id="newExp" placeholder="Giải thích ngắn gọn..." class="p-2 rounded-xl border border-slate-300 bg-white">
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="game.toggleAddQuestionForm()" class="px-4 py-1.5 rounded-xl bg-slate-200 font-bold">Hủy</button>
+                        <button onclick="game.saveNewQuestion()" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">Lưu câu hỏi</button>
+                    </div>
+                </div>
+
+                <!-- List Container -->
+                <div id="bankListContainer" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Footer -->
+            <div class="px-6 py-3 bg-slate-50 border-t flex justify-end">
+                <button onclick="game.closeBankModal()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT GAME LOGIC ==================== -->
+    <script>
+        /* ==========================================================================
+           1. CUTE VECTOR SVG MASCOTS (PANDA & GORILLA MATCHING PPT THEME)
+           ========================================================================== */
+        const MASCOT_SVGS = {
+            panda: `
+                <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                    <!-- Ears -->
+                    <circle cx="30" cy="30" r="14" fill="#1e293b"/>
+                    <circle cx="90" cy="30" r="14" fill="#1e293b"/>
+                    <!-- Head -->
+                    <ellipse cx="60" cy="64" rx="42" ry="38" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+                    <!-- Eye Patches -->
+                    <ellipse cx="43" cy="58" rx="12" ry="15" transform="rotate(-15 43 58)" fill="#1e293b"/>
+                    <ellipse cx="77" cy="58" rx="12" ry="15" transform="rotate(15 77 58)" fill="#1e293b"/>
+                    <!-- Eyes -->
+                    <circle cx="45" cy="56" r="5" fill="#ffffff"/>
+                    <circle cx="75" cy="56" r="5" fill="#ffffff"/>
+                    <circle cx="46" cy="56" r="2.5" fill="#2563eb"/>
+                    <circle cx="74" cy="56" r="2.5" fill="#2563eb"/>
+                    <!-- Nose & Happy Smile -->
+                    <ellipse cx="60" cy="72" rx="7" ry="4.5" fill="#1e293b"/>
+                    <path d="M 48 80 Q 60 91 72 80" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <!-- Rosy Cheeks -->
+                    <circle cx="33" cy="73" r="5" fill="#fda4af" opacity="0.7"/>
+                    <circle cx="87" cy="73" r="5" fill="#fda4af" opacity="0.7"/>
+                    <!-- Green Explorer Scarf -->
+                    <path d="M 32 95 Q 60 105 88 95 L 82 108 Q 60 115 38 108 Z" fill="#10b981" stroke="#065f46" stroke-width="2"/>
+                </svg>
+            `,
+            gorilla: `
+                <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                    <!-- Ears -->
+                    <circle cx="24" cy="58" r="11" fill="#d97706" stroke="#1e293b" stroke-width="3"/>
+                    <circle cx="96" cy="58" r="11" fill="#d97706" stroke="#1e293b" stroke-width="3"/>
+                    <!-- Head Fur -->
+                    <path d="M 28 55 Q 28 20 60 20 Q 92 20 92 55 Q 98 92 60 98 Q 22 92 28 55 Z" fill="#334155" stroke="#0f172a" stroke-width="3.5"/>
+                    <!-- Face Mask Tan -->
+                    <ellipse cx="60" cy="68" rx="30" ry="25" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+                    <ellipse cx="46" cy="52" rx="11" ry="10" fill="#fde68a"/>
+                    <ellipse cx="74" cy="52" rx="11" ry="10" fill="#fde68a"/>
+                    <!-- Eyes -->
+                    <circle cx="46" cy="52" r="5" fill="#ffffff"/>
+                    <circle cx="74" cy="52" r="5" fill="#ffffff"/>
+                    <circle cx="47" cy="52" r="2.5" fill="#1e293b"/>
+                    <circle cx="73" cy="52" r="2.5" fill="#1e293b"/>
+                    <!-- Nostrils & Big Grin -->
+                    <circle cx="55" cy="66" r="2" fill="#78350f"/>
+                    <circle cx="65" cy="66" r="2" fill="#78350f"/>
+                    <path d="M 44 75 Q 60 90 76 75 Z" fill="#e11d48" stroke="#78350f" stroke-width="2"/>
+                    <!-- Amber Bandana -->
+                    <path d="M 34 96 Q 60 106 86 96 L 80 109 Q 60 116 40 109 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+                </svg>
+            `
+        };
+
+        /* ==========================================================================
+           2. WEB AUDIO API SOUND EFFECTS SYNTHESIZER
+           ========================================================================== */
+        class SoundEffects {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                const icon = document.getElementById('soundIcon');
+                const text = document.getElementById('soundText');
+                if (this.enabled) {
+                    icon.className = 'fa-solid fa-volume-high text-amber-600';
+                    if (text) text.innerText = 'Âm thanh';
+                    this.playClick();
+                } else {
+                    icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+                    if (text) text.innerText = 'Đã tắt';
+                }
+            }
+
+            playClick() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(580, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.08);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.08);
+                } catch (e) {}
+            }
+
+            playBuzz() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(660, now);
+                    osc.frequency.setValueAtTime(880, now + 0.08);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } catch (e) {}
+            }
+
+            playHop() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.exponentialRampToValueAtTime(740, now + 0.22);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                } catch (e) {}
+            }
+
+            playCorrect() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                        gain.gain.setValueAtTime(0.18, now + i * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.3);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + i * 0.08);
+                        osc.stop(now + i * 0.08 + 0.3);
+                    });
+                } catch (e) {}
+            }
+
+            playWrong() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(200, now);
+                    osc.frequency.linearRampToValueAtTime(135, now + 0.35);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } catch (e) {}
+            }
+        }
+
+        const soundFX = new SoundEffects();
+
+        /* ==========================================================================
+           3. COMPLETE 36-QUESTION GEOGRAPHY GRADE 10 BANK (EXACT USER QUESTIONS)
+           ========================================================================== */
+        const DEFAULT_GEO10_QUESTIONS = [
+            // --- BỘ ĐỀ 1 (12 CÂU) ---
+            {
+                id: 1,
+                set: "SET1",
+                question: "Câu 1. Môn Địa lí được học ở",
+                options: [
+                    "tất cả các cấp học phổ thông.",
+                    "cấp trung học, chuyên nghiệp.",
+                    "cấp tiểu học, trung học cơ sở.",
+                    "tất cả các môn học ở tiểu học."
+                ],
+                correct: 0,
+                explanation: "Trong Chương trình GDPT 2018, môn Địa lí được giảng dạy xuyên suốt ở tất cả các cấp học phổ thông (từ Tiểu học, THCS đến THPT)."
+            },
+            {
+                id: 2,
+                set: "SET1",
+                question: "Câu 2. Địa lý có những đóng góp giá trị cho",
+                options: [
+                    "mọi lĩnh vực kinh tế, văn hóa, xã hội và an ninh quốc phòng.",
+                    "tất cả mọi lĩnh vực công nghiệp, văn hóa và khám phá vũ trụ.",
+                    "hoạt động dịch vụ, du lịch, giáo dục học và hội nhập quốc tế.",
+                    "các hoạt động nông, lâm, ngư nghiệp và an ninh quốc phòng."
+                ],
+                correct: 0,
+                explanation: "Tri thức địa lí có đóng góp toàn diện cho mọi lĩnh vực kinh tế, văn hóa, xã hội, bảo vệ môi trường và an ninh quốc phòng."
+            },
+            {
+                id: 3,
+                set: "SET1",
+                question: "Câu 3. Kiến thức địa lí kinh tế - xã hội định hướng nhóm ngành nghề nào sau đây?",
+                options: [
+                    "Dịch vụ, khí hậu học.",
+                    "Du lịch, địa chất học.",
+                    "Thương mại, tài chính.",
+                    "Kĩ sư trắc địa, bản đồ."
+                ],
+                correct: 2,
+                explanation: "Kiến thức địa lí kinh tế - xã hội định hướng các ngành thương mại, tài chính, dịch vụ, du lịch, quản lí đô thị..."
+            },
+            {
+                id: 4,
+                set: "SET1",
+                question: "Câu 4. Phương pháp chấm điểm dùng để thể hiện các đối tượng",
+                options: [
+                    "phân bố theo điểm cụ thể.",
+                    "di chuyển theo hướng bất kì.",
+                    "phân bố phân tán, lẻ tẻ.",
+                    "tập trung thành các vùng."
+                ],
+                correct: 2,
+                explanation: "Phương pháp chấm điểm dùng các điểm chấm (mỗi điểm ứng với một giá trị nhất định) để thể hiện các đối tượng phân bố phân tán, lẻ tẻ như điểm dân cư nông thôn, chăn nuôi."
+            },
+            {
+                id: 5,
+                set: "SET1",
+                question: "Câu 5. Các giả thuyết về nguồn gốc của Trái Đất liên quan chặt chẽ với sự hình thành",
+                options: [
+                    "hệ Mặt Trời.",
+                    "các Thiên hà.",
+                    "dải ngân hà.",
+                    "các đám mây."
+                ],
+                correct: 0,
+                explanation: "Trái Đất là một hành tinh trong hệ Mặt Trời nên các giả thuyết về nguồn gốc Trái Đất luôn gắn liền với sự hình thành của hệ Mặt Trời."
+            },
+            {
+                id: 6,
+                set: "SET1",
+                visual: "folding_faulting",
+                question: "Câu 6. Căn cứ vào hình ảnh trên, cho biết ảnh (a) và (b) thể hiện tác động nào sau đây của nội lực lên bề mặt Trái Đất?",
+                options: [
+                    "Uốn nếp, địa lũy và địa hào.",
+                    "Đứt gãy, nâng lên và hạ xuống.",
+                    "Địa lũy, uốn nếp và đứt gãy.",
+                    "Địa hào, đứt gãy và uốn nếp."
+                ],
+                correct: 0,
+                explanation: "Hình (a) minh họa hiện tượng uốn nếp các lớp đá dẻo; hình (b) minh họa hiện tượng đứt gãy tạo thành khối nâng lên (địa lũy) và khối sụt xuống (địa hào)."
+            },
+            {
+                id: 7,
+                set: "SET1",
+                question: "Câu 7. Vật liệu cấu tạo nên vỏ Trái Đất là",
+                options: [
+                    "khoáng vật và đá trầm tích.",
+                    "đá mac-ma và biến chất.",
+                    "đất và khoáng vật.",
+                    "khoáng vật và đá."
+                ],
+                correct: 3,
+                explanation: "Vỏ Trái Đất được cấu tạo bởi các khoáng vật và 3 nhóm đá chính (đá mac-ma, đá trầm tích và đá biến chất)."
+            },
+            {
+                id: 8,
+                set: "SET1",
+                question: "Câu 8. Thạch quyển",
+                options: [
+                    "là nơi tích tụ nguồn năng lượng bên trong.",
+                    "là nơi hình thành các địa hình khác nhau.",
+                    "di chuyển trên quyển mềm của bao Man-ti.",
+                    "đứng yên trên quyển mềm của bao Man-ti."
+                ],
+                correct: 2,
+                explanation: "Thạch quyển gồm vỏ Trái Đất và phần trên cùng của lớp Man-ti, bị chia cắt thành các mảng kiến tạo di chuyển chậm trên lớp quyển mềm của bao Man-ti."
+            },
+            {
+                id: 9,
+                set: "SET1",
+                visual: "temp_table",
+                question: "Câu 9. Căn cứ vào bảng số liệu, cho biết nhận xét nào sau đây không đúng về nhiệt độ của Hà Nội và TP. Hồ Chí Minh?",
+                options: [
+                    "Biên độ nhiệt độ trung bình năm ở Hà Nội nhỏ hơn TP. Hồ Chí Minh.",
+                    "Số tháng có nhiệt độ trên 20°C ở TP. Hồ Chí Minh nhiều hơn Hà Nội.",
+                    "Nhiệt độ trung bình tháng I ở Hà Nội thấp hơn TP. Hồ Chí Minh.",
+                    "Nhiệt độ trung bình tháng VII ở Hà Nội cao hơn TP. Hồ Chí Minh."
+                ],
+                correct: 0,
+                explanation: "Biên độ nhiệt năm ở Hà Nội = 28,9°C - 16,4°C = 12,5°C, lớn hơn rất nhiều so với TP. Hồ Chí Minh (chỉ khoảng 3,2°C). Do đó nhận xét A là không đúng."
+            },
+            {
+                id: 10,
+                set: "SET1",
+                question: "Câu 10. Gió nào sau đây thay đổi hướng theo ngày đêm?",
+                options: [
+                    "Gió Tây ôn đới.",
+                    "Gió Mậu dịch.",
+                    "Gió đất, gió biển.",
+                    "Gió fơn."
+                ],
+                correct: 2,
+                explanation: "Gió đất và gió biển hình thành ở vùng ven biển, thay đổi hướng theo chu kì ngày và đêm (ban ngày gió thổi từ biển vào đất liền, ban đêm thổi từ đất liền ra biển)."
+            },
+            {
+                id: 11,
+                set: "SET1",
+                question: "Câu 11. Phát biểu nào sau đây không đúng với phân bố lượng mưa trên Trái Đất?",
+                options: [
+                    "Mưa nhiều nhất ở vùng xích đạo.",
+                    "Mưa tương đối ít ở vùng chí tuyến.",
+                    "Mưa nhiều ở vùng vĩ độ trung bình.",
+                    "Mưa tương đối nhiều ở hai vùng cực."
+                ],
+                correct: 3,
+                explanation: "Ở hai vùng cực không khí rất lạnh, hơi nước không bốc lên được nên lượng mưa rất ít (khô hạn lạnh), không phải mưa tương đối nhiều."
+            },
+            {
+                id: 12,
+                set: "SET1",
+                question: "Câu 12. Phát biểu nào sau đây đúng với sự thay đổi của khí áp?",
+                options: [
+                    "Không khí càng loãng, khí áp giảm.",
+                    "Độ ẩm tuyệt đối lên cao, khí áp tăng.",
+                    "Tỉ trọng không khí giảm, khí áp tăng.",
+                    "Không khí càng khô, khí áp giảm."
+                ],
+                correct: 0,
+                explanation: "Càng lên cao không khí càng loãng, sức nén của không khí giảm nên khí áp giảm."
+            },
+
+            // --- BỘ ĐỀ 2 (24 CÂU) ---
+            {
+                id: 13,
+                set: "SET2",
+                question: "Câu 13. Kiến thức về địa lí tự nhiên định hướng ngành nghề nào sau đây?",
+                options: [
+                    "Quản lí đô thị.",
+                    "Quản lí đất đai.",
+                    "Kĩ sư trắc địa.",
+                    "Quản lí xã hội."
+                ],
+                correct: 2,
+                explanation: "Kiến thức địa lí tự nhiên và bản đồ học định hướng các ngành nghề kĩ thuật như kĩ sư trắc địa, địa chất, khí tượng thủy văn..."
+            },
+            {
+                id: 14,
+                set: "SET2",
+                question: "Câu 14. Phương pháp nào sau đây thường được sử dụng để biểu hiện diện tích và sản lượng lúa của các tỉnh nước ta trong cùng một thời gian?",
+                options: [
+                    "Kí hiệu.",
+                    "Kí hiệu theo đường.",
+                    "Chấm điểm.",
+                    "Bản đồ - biểu đồ."
+                ],
+                correct: 3,
+                explanation: "Phương pháp bản đồ - biểu đồ đặt các biểu đồ (cột, tròn...) vào từng đơn vị lãnh thổ (tỉnh) để thể hiện giá trị tổng cộng của đối tượng như diện tích và sản lượng lúa."
+            },
+            {
+                id: 15,
+                set: "SET2",
+                question: "Câu 15. Để thể hiện vùng trồng thuốc lá của nước ta, có thể sử dụng phương pháp",
+                options: [
+                    "khoanh vùng.",
+                    "kí hiệu.",
+                    "bản đồ - biểu đồ.",
+                    "đường đẳng trị."
+                ],
+                correct: 0,
+                explanation: "Phương pháp khoanh vùng dùng để thể hiện các đối tượng phân bố theo vùng không đều khắp trên lãnh thổ như vùng trồng cây công nghiệp, vùng phân bố dân tộc."
+            },
+            {
+                id: 16,
+                set: "SET2",
+                question: "Câu 16. Đối với bản đồ số, việc xác định vị trí phải dựa vào",
+                options: [
+                    "bản đồ.",
+                    "hướng bắc.",
+                    "GPS.",
+                    "tọa độ."
+                ],
+                correct: 3,
+                explanation: "Hệ thống tọa độ địa lí (kinh độ, vĩ độ) là cơ sở toán học cốt lõi để xác định chính xác vị trí của mọi điểm trên bản đồ số."
+            },
+            {
+                id: 17,
+                set: "SET2",
+                question: "Câu 17. Ứng dụng nổi bật nhất của GPS là",
+                options: [
+                    "định tính.",
+                    "định vị.",
+                    "định lượng.",
+                    "định luật."
+                ],
+                correct: 1,
+                explanation: "GPS (Global Positioning System) là Hệ thống định vị toàn cầu, ứng dụng nổi bật nhất là xác định vị trí và dẫn đường chính xác."
+            },
+            {
+                id: 18,
+                set: "SET2",
+                question: "Câu 18. Nhân Trái Đất còn có tên gọi khác là",
+                options: [
+                    "SiAl.",
+                    "Nife.",
+                    "Magiê.",
+                    "Sima."
+                ],
+                correct: 1,
+                explanation: "Nhân Trái Đất cấu tạo chủ yếu bởi hai nguyên tố kim loại nặng là Niken (Ni) và Sắt (Fe) nên còn được gọi là quyển Nife."
+            },
+            {
+                id: 19,
+                set: "SET2",
+                question: "Câu 19. Vỏ Trái Đất ở đại dương có độ dày là",
+                options: [
+                    "5km.",
+                    "50km.",
+                    "30km.",
+                    "15km."
+                ],
+                correct: 0,
+                explanation: "Vỏ Trái Đất ở đại dương rất mỏng, độ dày trung bình chỉ khoảng 5 km (dao động từ 5 - 10 km) và không có tầng đá granit."
+            },
+            {
+                id: 20,
+                set: "SET2",
+                question: "Câu 20. Các múi giờ trên Trái Đất được đánh số thứ tự theo hướng tây đông từ múi số",
+                options: [
+                    "0 đến 23.",
+                    "1 đến 24.",
+                    "24 đến 1.",
+                    "23 đến 0."
+                ],
+                correct: 0,
+                explanation: "Bề mặt Trái Đất được chia thành 24 múi giờ, đánh số thứ tự từ múi số 0 (kinh tuyến gốc đi qua đài thiên văn Greenwich) đến múi số 23 theo chiều từ Tây sang Đông."
+            },
+            {
+                id: 21,
+                set: "SET2",
+                question: "Câu 21. Để tính giờ địa phương, cần căn cứ vào",
+                options: [
+                    "ánh nắng nhiều hay ít tại địa phương đó.",
+                    "độ cao và độ to nhỏ của Mặt Trời ở nơi đó.",
+                    "độ cao của mặt Trời tại địa phương đó.",
+                    "độ to nhỏ của Mặt Trời tại địa phương đó."
+                ],
+                correct: 2,
+                explanation: "Giờ địa phương (giờ Mặt Trời) được xác định dựa vào độ cao của Mặt Trời trên bầu trời tại từng kinh tuyến cụ thể (12 giờ trưa là lúc Mặt Trời lên cao nhất)."
+            },
+            {
+                id: 22,
+                set: "SET2",
+                question: "Câu 22. Theo thuyết kiến tạo mảng, mảng kiến tạo nào sau đây là mảng kiến tạo nhỏ?",
+                options: [
+                    "Bắc Mĩ.",
+                    "Phi-lip-pin.",
+                    "Âu-Á.",
+                    "Nam Cực."
+                ],
+                correct: 1,
+                explanation: "Mảng Phi-lip-pin là một mảng kiến tạo nhỏ nằm ở phía tây Thái Bình Dương; trong khi Bắc Mĩ, Âu-Á và Nam Cực là các mảng kiến tạo lớn."
+            },
+            {
+                id: 23,
+                set: "SET2",
+                question: "Câu 23. Tác động nào sau đây làm cho biển tiến và biển thoái?",
+                options: [
+                    "Lục địa nâng lên, hạ xuống.",
+                    "Các lớp đá mềm bị uốn nếp.",
+                    "Các lớp đá cứng bị đứt gãy.",
+                    "Động đất, núi lửa hoạt động."
+                ],
+                correct: 0,
+                explanation: "Vận động kiến tạo theo phương thẳng đứng làm cho một bộ phận lục địa được nâng lên (biển thoái) hoặc hạ xuống (biển tiến)."
+            },
+            {
+                id: 24,
+                set: "SET2",
+                question: "Câu 24. Phong hoá sinh học là",
+                options: [
+                    "sự phá huỷ đá thành các khối vụn; làm biến đổi màu sắc, thành phần hoá học.",
+                    "việc giữ nguyên đá, nhưng làm biến đổi màu sắc, thành phần, tính chất hoá học.",
+                    "việc giữ nguyên đá và không làm biến đổi thành phần khoáng vật và hoá học.",
+                    "sự phá huỷ đá thành các khối vụn mà không làm biến đổi thành phần hoá học."
+                ],
+                correct: 0,
+                explanation: "Phong hóa sinh học là sự phá hủy đá và khoáng vật dưới tác động của sinh vật (rễ cây, vi khuẩn, nấm...), vừa phá hủy cơ giới (thành khối vụn) vừa làm biến đổi thành phần hóa học."
+            },
+            {
+                id: 25,
+                set: "SET2",
+                question: "Câu 25. Địa hình nào sau đây không phải do gió tạo nên?",
+                options: [
+                    "Hố trũng thổi mòn.",
+                    "Bề mặt đá rỗ tổ ong.",
+                    "Ngọn đá sót hình nấm.",
+                    "Cao nguyên băng hà."
+                ],
+                correct: 3,
+                explanation: "Cao nguyên băng hà là dạng địa hình do tác động của băng hà; còn hố trũng thổi mòn, đá rỗ tổ ong, nấm đá đều là địa hình do gió tạo nên ở vùng khô hạn."
+            },
+            {
+                id: 26,
+                set: "SET2",
+                question: "Câu 26. Nhóm nghề nghiệp liên quan đến tự nhiên tổng hợp là",
+                options: [
+                    "nông nghiệp, du lịch.",
+                    "khí hậu học, địa chất.",
+                    "môi trường, tài nguyên.",
+                    "dân đô học, đô thị học."
+                ],
+                correct: 2,
+                explanation: "Quản lí môi trường và tài nguyên thiên nhiên là nhóm ngành nghề tiêu biểu gắn với lĩnh vực địa lí tự nhiên tổng hợp."
+            },
+            {
+                id: 27,
+                set: "SET2",
+                question: "Câu 27. Trong phương pháp kí hiệu, sự khác biệt về quy mô của các đối tượng được thể hiện bằng",
+                options: [
+                    "các kí hiệu có kích thước khác nhau.",
+                    "màu sắc khác nhau của các kí hiệu.",
+                    "các kí hiệu có hình dạng khác nhau.",
+                    "các kí hiệu tượng hình khác nhau."
+                ],
+                correct: 0,
+                explanation: "Trong phương pháp kí hiệu, kích thước lớn hay nhỏ của kí hiệu biểu hiện quy mô, số lượng của đối tượng địa lí."
+            },
+            {
+                id: 28,
+                set: "SET2",
+                question: "Câu 28. Việc tính toán khoảng cách các địa điểm nhằm mục đích nào sau đây?",
+                options: [
+                    "Tính toán thời gian, lựa chọn phương tiện, chủ động lên kế hoạch cho việc đi lại.",
+                    "Tính toán thời gian, lựa chọn phương tiện, chủ động đi lại và cung đường cần đi.",
+                    "Tính toán thời gian, lựa chọn hướng di chuyển, chủ động kế hoạch cho việc đi lại.",
+                    "Tính toán thời gian, lựa chọn bản đồ, chủ động kế hoạch và sắp xếp phương tiện."
+                ],
+                correct: 0,
+                explanation: "Dựa vào tỉ lệ bản đồ để tính khoảng cách thực tế giúp chúng ta ước tính thời gian di chuyển, lựa chọn phương tiện phù hợp và chủ động lên kế hoạch đi lại."
+            },
+            {
+                id: 29,
+                set: "SET2",
+                question: "Câu 29. Cấu trúc của Trái Đất theo thứ tự từ trong ra ngoài gồm có các lớp",
+                options: [
+                    "nhân, lớp Manti, vỏ lục địa, vỏ đại Dương.",
+                    "nhân, vỏ đại Dương, vỏ lục địa, lớp manti.",
+                    "nhân, lớp Manti, vỏ đại Dương, vỏ lục địa.",
+                    "nhân, vỏ lục địa, lớp Manti, vỏ đại Dương."
+                ],
+                correct: 2,
+                explanation: "Tính từ tâm Trái Đất ra ngoài lần lượt là: Nhân Trái Đất -> Lớp Manti -> Vỏ đại dương (nằm dưới đáy biển) -> Vỏ lục địa (nhô cao thành lục địa)."
+            },
+            {
+                id: 30,
+                set: "SET2",
+                question: "Câu 30. Nơi chỉ xuất hiện hiện tượng Mặt Trời lên thiên đỉnh một lần duy nhất trong năm là",
+                options: [
+                    "chí tuyến.",
+                    "cực Bắc.",
+                    "vòng cực.",
+                    "xích đạo."
+                ],
+                correct: 0,
+                explanation: "Trong khu vực nội chí tuyến, mọi địa điểm đều có Mặt Trời lên thiên đỉnh 2 lần/năm, riêng tại hai đường Chí tuyến Bắc (23°27'B) và Chí tuyến Nam (23°27'N) chỉ có 1 lần duy nhất trong năm."
+            },
+            {
+                id: 31,
+                set: "SET2",
+                question: "Câu 31. Nhận định nào dưới đây đúng với đặc điểm của tầng đá trầm tích?",
+                options: [
+                    "Do các vật liệu vụn, nhỏ bị nén chặt tạo thành.",
+                    "Là tầng nằm dưới cùng trong lớp vỏ Trái Đất.",
+                    "Phân bố thành một lớp liên tục từ tây sang đông.",
+                    "Có độ dày rất lớn, có nơi độ dày đạt tới 50km."
+                ],
+                correct: 0,
+                explanation: "Tầng đá trầm tích nằm ở trên cùng của lớp vỏ Trái Đất, phân bố không liên tục, được hình thành do các vật liệu vụn nhỏ (sét, cát, sỏi...) lắng đọng và nén chặt."
+            },
+            {
+                id: 32,
+                set: "SET2",
+                question: "Câu 32. Biểu hiện rõ rệt nhất của vận động theo phương thẳng đứng là",
+                options: [
+                    "các thiên tai ở vùng biển xảy ra thường xuyên hơn.",
+                    "sự nâng cao địa hình ở các vùng núi được uốn nếp.",
+                    "sự mở rộng của các đồng bằng hạ lưu các sông lớn.",
+                    "sự thay đổi mực nước biển, đại dương ở nhiều nơi."
+                ],
+                correct: 3,
+                explanation: "Vận động nâng lên, hạ xuống diễn ra rất chậm trên diện tích rộng, biểu hiện rõ nhất qua sự thay đổi đường bờ biển và mực nước biển (biển tiến, biển thoái)."
+            },
+            {
+                id: 33,
+                set: "SET2",
+                question: "Câu 33. Phát biểu nào sau đây đúng với quá trình phong hoá?",
+                options: [
+                    "Chuyển dời các vật liệu khỏi vị trí của nó.",
+                    "Di chuyển vật liệu từ nơi này đến nơi khác.",
+                    "Tích tụ (tích luỹ) các vật liệu đã bị phá huỷ.",
+                    "Phá huỷ và làm biến đổi tính chất vật liệu."
+                ],
+                correct: 3,
+                explanation: "Phong hóa là quá trình phá hủy và làm biến đổi các loại đá và khoáng vật tại chỗ dưới tác động của nhiệt độ, nước, không khí và sinh vật."
+            },
+            {
+                id: 34,
+                set: "SET2",
+                question: "Câu 34. Trên thực tế, ranh giới múi giờ thường được quy định theo",
+                options: [
+                    "kinh tuyến giữa.",
+                    "điểm cực đông.",
+                    "biên giới quốc gia.",
+                    "vị trí của thủ đô."
+                ],
+                correct: 2,
+                explanation: "Để thuận tiện cho sinh hoạt và quản lí hành chính của mỗi nước, ranh giới múi giờ trên thực tế thường được điều chỉnh theo biên giới quốc gia."
+            },
+            {
+                id: 35,
+                set: "SET2",
+                question: "Câu 35. Trên bản đồ kinh tế - xã hội, các đối tượng địa lí thường được thể hiện bằng phương pháp đường chuyển động là",
+                options: [
+                    "nhà máy, đường giao thông.",
+                    "các luồng di dân, hướng vận tải.",
+                    "đường biên giới, điểm khai thác khoáng.",
+                    "trạm biến áp, đường dây tải điện."
+                ],
+                correct: 1,
+                explanation: "Phương pháp kí hiệu đường chuyển động thể hiện hướng di chuyển, khối lượng và tốc độ của các luồng di dân, hướng vận tải hàng hóa và hành khách."
+            },
+            {
+                id: 36,
+                set: "SET2",
+                question: "Câu 36. Sự hình thành của dãy núi trẻ Rôc-ki ở Bắc Mĩ do tác động của hai mảng kiến tạo nào sau đây?",
+                options: [
+                    "Mảng Bắc Mĩ và mảng Âu-Á.",
+                    "Mảng Bắc Mĩ và mảng Nam Mĩ.",
+                    "Mảng Bắc Mĩ và mảng Phi.",
+                    "Mảng Bắc Mĩ và mảng Na-xca."
+                ],
+                correct: 3,
+                explanation: "Dãy núi trẻ Rôc-ki và hệ thống Coóc-đi-e ở rìa phía tây Bắc Mĩ hình thành do sự xô húc giữa mảng Bắc Mĩ với mảng đại dương (mảng Thái Bình Dương / mảng Na-xca)."
+            }
+        ];
+
+        /* ==========================================================================
+           4. RIVER RACE GAME CONTROLLER
+           ========================================================================== */
+        class RiverRaceGame {
+            constructor() {
+                this.questionsBank = [];
+                this.activePool = [];
+                this.currentQuestion = null;
+
+                // Teams state
+                this.team1Name = "Đội Gấu Trúc";
+                this.team2Name = "Đội Khỉ Đột";
+                this.team1Step = 0;
+                this.team2Step = 0;
+                this.targetSteps = 10;
+
+                // Turn & Mode
+                this.playMode = "turn"; // 'turn' | 'buzzer'
+                this.currentTurn = 1; // 1 or 2
+                this.answeringTeam = null; // 1 or 2
+                this.questionAnswered = false;
+
+                // Timer
+                this.timerDuration = 30;
+                this.timeLeft = 30;
+                this.timerInterval = null;
+                this.isTimerPaused = false;
+            }
+
+            init() {
+                this.loadQuestionBank();
+                // Render Mascots on Start Screen
+                document.getElementById('startPandaSvg').innerHTML = MASCOT_SVGS.panda;
+                document.getElementById('startGorillaSvg').innerHTML = MASCOT_SVGS.gorilla;
+                document.getElementById('hudPandaIcon').innerHTML = MASCOT_SVGS.panda;
+                document.getElementById('hudGorillaIcon').innerHTML = MASCOT_SVGS.gorilla;
+
+                // Keyboard Buzzer Listener (Key A for Team 1, Key L for Team 2)
+                window.addEventListener('keydown', (e) => {
+                    const modal = document.getElementById('questionModal');
+                    if (modal.classList.contains('hidden')) return;
+                    if (this.playMode === 'buzzer' && this.answeringTeam === null && !this.questionAnswered) {
+                        if (e.key.toLowerCase() === 'a') {
+                            this.buzzTeam(1);
+                        } else if (e.key.toLowerCase() === 'l') {
+                            this.buzzTeam(2);
+                        }
+                    }
+                });
+            }
+
+            loadQuestionBank() {
+                const saved = localStorage.getItem('ainhanhhon_geo10_bank');
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            this.questionsBank = parsed;
+                            return;
+                        }
+                    } catch (e) {}
+                }
+                this.questionsBank = JSON.parse(JSON.stringify(DEFAULT_GEO10_QUESTIONS));
+            }
+
+            saveQuestionBank() {
+                localStorage.setItem('ainhanhhon_geo10_bank', JSON.stringify(this.questionsBank));
+            }
+
+            goToStart() {
+                this.stopModalTimer();
+                document.getElementById('questionModal').classList.add('hidden');
+                document.getElementById('screen-race').classList.add('hidden');
+                document.getElementById('screen-victory').classList.add('hidden');
+                document.getElementById('modeSwitchContainer').classList.add('hidden');
+                document.getElementById('screen-start').classList.remove('hidden');
+            }
+
+            startGame() {
+                soundFX.playClick();
+
+                // Read Config
+                const t1Input = document.getElementById('team1NameInput').value.trim();
+                const t2Input = document.getElementById('team2NameInput').value.trim();
+                this.team1Name = t1Input || "Đội Gấu Trúc";
+                this.team2Name = t2Input || "Đội Khỉ Đột";
+                this.targetSteps = parseInt(document.getElementById('raceStepsSelect').value) || 10;
+                const selectedSet = document.getElementById('questionSetSelect').value;
+                this.playMode = document.getElementById('initialModeSelect').value;
+
+                // Filter & Shuffle Question Pool
+                let pool = [...this.questionsBank];
+                if (selectedSet === 'SET1') {
+                    pool = pool.filter(q => q.set === 'SET1');
+                } else if (selectedSet === 'SET2') {
+                    pool = pool.filter(q => q.set === 'SET2');
+                }
+                if (pool.length === 0) pool = [...this.questionsBank];
+                this.activePool = this.shuffleArray(pool);
+
+                // Reset Race Progress
+                this.team1Step = 0;
+                this.team2Step = 0;
+                this.currentTurn = 1;
+
+                // Switch Screen
+                document.getElementById('screen-start').classList.add('hidden');
+                document.getElementById('screen-victory').classList.add('hidden');
+                document.getElementById('screen-race').classList.remove('hidden');
+                document.getElementById('modeSwitchContainer').classList.remove('hidden');
+
+                this.setPlayMode(this.playMode);
+                this.renderRiverTracks();
+                this.updateRaceHUD();
+            }
+
+            setPlayMode(mode) {
+                this.playMode = mode;
+                const turnBtn = document.getElementById('modeTurnBtn');
+                const buzzerBtn = document.getElementById('modeBuzzerBtn');
+                if (mode === 'turn') {
+                    turnBtn.className = "px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white transition";
+                    buzzerBtn.className = "px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
+                } else {
+                    buzzerBtn.className = "px-2.5 py-1.5 rounded-lg bg-amber-500 text-white transition";
+                    turnBtn.className = "px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
+                }
+                this.updateRaceHUD();
+            }
+
+            renderRiverTracks() {
+                const lane1 = document.getElementById('lane1LogsContainer');
+                const lane2 = document.getElementById('lane2LogsContainer');
+
+                let html1 = '';
+                let html2 = '';
+
+                for (let step = 1; step <= this.targetSteps; step++) {
+                    const isNext1 = (this.playMode === 'turn' && this.currentTurn === 1 && step === this.team1Step + 1);
+                    const isNext2 = (this.playMode === 'turn' && this.currentTurn === 2 && step === this.team2Step + 1);
+
+                    html1 += `
+                        <div onclick="${isNext1 ? 'game.triggerNextChallenge()' : ''}" class="log-stone ${isNext1 ? 'log-stone-active' : ''} w-11 h-11 sm:w-14 sm:h-14 rounded-full flex items-center justify-center relative shrink-0">
+                            <span class="font-heading font-black text-amber-950 text-sm sm:text-base">${step}</span>
+                            <div id="panda-slot-${step}" class="absolute -top-3 inset-x-0 flex justify-center pointer-events-none"></div>
+                        </div>
+                    `;
+
+                    html2 += `
+                        <div onclick="${isNext2 ? 'game.triggerNextChallenge()' : ''}" class="log-stone ${isNext2 ? 'log-stone-active' : ''} w-11 h-11 sm:w-14 sm:h-14 rounded-full flex items-center justify-center relative shrink-0">
+                            <span class="font-heading font-black text-amber-950 text-sm sm:text-base">${step}</span>
+                            <div id="gorilla-slot-${step}" class="absolute -top-3 inset-x-0 flex justify-center pointer-events-none"></div>
+                        </div>
+                    `;
+                }
+
+                lane1.innerHTML = html1;
+                lane2.innerHTML = html2;
+                this.placeMascotsOnRiver();
+            }
+
+            placeMascotsOnRiver(animateTeam = 0) {
+                // Clear all slots
+                document.getElementById('panda-slot-0').innerHTML = '';
+                document.getElementById('panda-slot-finish').innerHTML = '';
+                document.getElementById('gorilla-slot-0').innerHTML = '';
+                document.getElementById('gorilla-slot-finish').innerHTML = '';
+
+                for (let s = 1; s <= this.targetSteps; s++) {
+                    const pSlot = document.getElementById(`panda-slot-${s}`);
+                    const gSlot = document.getElementById(`gorilla-slot-${s}`);
+                    if (pSlot) pSlot.innerHTML = '';
+                    if (gSlot) gSlot.innerHTML = '';
+                }
+
+                // Place Panda
+                const pandaTargetId = this.team1Step === 0 ? 'panda-slot-0' : (this.team1Step >= this.targetSteps ? 'panda-slot-finish' : `panda-slot-${this.team1Step}`);
+                const pandaEl = document.getElementById(pandaTargetId);
+                if (pandaEl) {
+                    pandaEl.innerHTML = `<div class="w-12 h-12 sm:w-14 sm:h-14 ${animateTeam === 1 ? 'mascot-hopping' : 'mascot-idle'}">${MASCOT_SVGS.panda}</div>`;
+                }
+
+                // Place Gorilla
+                const gorillaTargetId = this.team2Step === 0 ? 'gorilla-slot-0' : (this.team2Step >= this.targetSteps ? 'gorilla-slot-finish' : `gorilla-slot-${this.team2Step}`);
+                const gorillaEl = document.getElementById(gorillaTargetId);
+                if (gorillaEl) {
+                    gorillaEl.innerHTML = `<div class="w-12 h-12 sm:w-14 sm:h-14 ${animateTeam === 2 ? 'mascot-hopping' : 'mascot-idle'}">${MASCOT_SVGS.gorilla}</div>`;
+                }
+            }
+
+            updateRaceHUD() {
+                document.getElementById('hudTeam1Name').innerText = this.team1Name;
+                document.getElementById('hudTeam2Name').innerText = this.team2Name;
+                document.getElementById('hudTeam1Step').innerText = `${this.team1Step}/${this.targetSteps}`;
+                document.getElementById('hudTeam2Step').innerText = `${this.team2Step}/${this.targetSteps}`;
+                document.getElementById('remainingQuestionsTag').innerText = `Câu hỏi còn lại: ${this.activePool.length} câu`;
+
+                const t1Hud = document.getElementById('team1Hud');
+                const t2Hud = document.getElementById('team2Hud');
+                const turnBanner = document.getElementById('turnBannerText');
+                const actionLabel = document.getElementById('mainActionBtnLabel');
+
+                if (this.playMode === 'turn') {
+                    if (this.currentTurn === 1) {
+                        t1Hud.className = "md:col-span-4 bg-white rounded-2xl p-3.5 border-4 border-emerald-500 shadow-lg flex items-center justify-between transition-all scale-[1.02]";
+                        t2Hud.className = "md:col-span-4 bg-white/80 rounded-2xl p-3.5 border-2 border-slate-200 shadow-sm flex items-center justify-between transition-all opacity-80";
+                        turnBanner.innerText = `Lượt của: ${this.team1Name}`;
+                        turnBanner.className = "text-xs sm:text-sm font-extrabold text-emerald-900 bg-emerald-100 px-3 py-1 rounded-full";
+                    } else {
+                        t2Hud.className = "md:col-span-4 bg-white rounded-2xl p-3.5 border-4 border-amber-500 shadow-lg flex items-center justify-between transition-all scale-[1.02]";
+                        t1Hud.className = "md:col-span-4 bg-white/80 rounded-2xl p-3.5 border-2 border-slate-200 shadow-sm flex items-center justify-between transition-all opacity-80";
+                        turnBanner.innerText = `Lượt của: ${this.team2Name}`;
+                        turnBanner.className = "text-xs sm:text-sm font-extrabold text-amber-900 bg-amber-100 px-3 py-1 rounded-full";
+                    }
+                    actionLabel.innerText = "MỞ CÂU HỎI TIẾP THEO";
+                } else {
+                    t1Hud.className = "md:col-span-4 bg-white rounded-2xl p-3.5 border-2 border-emerald-400 shadow-md flex items-center justify-between";
+                    t2Hud.className = "md:col-span-4 bg-white rounded-2xl p-3.5 border-2 border-amber-400 shadow-md flex items-center justify-between";
+                    turnBanner.innerText = "Chế độ: Bấm Chuông Giành Quyền";
+                    turnBanner.className = "text-xs sm:text-sm font-extrabold text-rose-800 bg-rose-100 px-3 py-1 rounded-full";
+                    actionLabel.innerText = "PHÁT CÂU HỎI ĐUA TỐC ĐỘ";
+                }
+            }
+
+            /* ==========================================================================
+               5. QUESTION MODAL & INTERACTIVE CHALLENGE LOGIC
+               ========================================================================== */
+            triggerNextChallenge() {
+                soundFX.playClick();
+
+                // Refill pool if exhausted
+                if (this.activePool.length === 0) {
+                    this.activePool = this.shuffleArray([...this.questionsBank]);
+                }
+
+                this.currentQuestion = this.activePool.pop();
+                this.questionAnswered = false;
+
+                // Setup Answering Team based on mode
+                const buzzerPanel = document.getElementById('buzzerControlPanel');
+                const teamBadge = document.getElementById('qModalAnsweringTeam');
+                const peekingMascot = document.getElementById('qPeekingMascot');
+
+                if (this.playMode === 'turn') {
+                    this.answeringTeam = this.currentTurn;
+                    buzzerPanel.classList.add('hidden');
+                    const tName = this.currentTurn === 1 ? this.team1Name : this.team2Name;
+                    teamBadge.innerText = `Đang trả lời: ${tName}`;
+                    teamBadge.className = this.currentTurn === 1
+                        ? "px-3.5 py-1 rounded-xl bg-emerald-100 text-emerald-900 font-extrabold text-xs sm:text-sm border border-emerald-400"
+                        : "px-3.5 py-1 rounded-xl bg-amber-100 text-amber-900 font-extrabold text-xs sm:text-sm border border-amber-400";
+                    peekingMascot.innerHTML = this.currentTurn === 1 ? MASCOT_SVGS.panda : MASCOT_SVGS.gorilla;
+                } else {
+                    this.answeringTeam = null;
+                    buzzerPanel.classList.remove('hidden');
+                    document.getElementById('buzzerTeam1Label').innerText = `${this.team1Name} Giành Quyền`;
+                    document.getElementById('buzzerTeam2Label').innerText = `${this.team2Name} Giành Quyền`;
+                    teamBadge.innerText = "Chờ đội bấm chuông...";
+                    teamBadge.className = "px-3.5 py-1 rounded-xl bg-rose-100 text-rose-800 font-extrabold text-xs sm:text-sm border border-rose-300";
+                    peekingMascot.innerHTML = MASCOT_SVGS.panda;
+                }
+
+                // Populate Question Text & Visuals
+                document.getElementById('qModalBadge').innerText = `Thử thách Địa lí 10`;
+                document.getElementById('qModalText').innerText = this.currentQuestion.question;
+
+                this.renderVisualAttachment(this.currentQuestion.visual);
+
+                // Render 4 Option Buttons
+                const grid = document.getElementById('qModalOptionsGrid');
+                const letters = ['A', 'B', 'C', 'D'];
+                const optionColors = [
+                    'bg-emerald-100 text-emerald-900 border-emerald-300',
+                    'bg-amber-100 text-amber-900 border-amber-300',
+                    'bg-sky-100 text-sky-900 border-sky-300',
+                    'bg-rose-100 text-rose-900 border-rose-300'
+                ];
+
+                let optsHtml = '';
+                this.currentQuestion.options.forEach((optText, idx) => {
+                    optsHtml += `
+                        <button id="q-opt-${idx}" onclick="game.handleOptionSelect(${idx})" class="q-option-btn group w-full text-left p-3.5 sm:p-4 rounded-2xl bg-white hover:bg-amber-50 border-2 border-amber-200 hover:border-amber-500 shadow-sm transition-all flex items-start gap-3 cursor-pointer">
+                            <span class="w-9 h-9 rounded-xl ${optionColors[idx]} border font-heading font-black text-base flex items-center justify-center shrink-0">
+                                ${letters[idx]}
+                            </span>
+                            <span class="text-sm sm:text-base font-bold text-slate-800 leading-snug pt-1">
+                                ${optText}
+                            </span>
+                        </button>
+                    `;
+                });
+                grid.innerHTML = optsHtml;
+
+                // Reset Explanation & Footer buttons
+                document.getElementById('qModalExplanationBox').classList.add('hidden');
+                document.getElementById('qContinueBtn').classList.add('hidden');
+                const revealBtn = document.getElementById('qRevealBtn');
+                revealBtn.disabled = false;
+                revealBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+                // Show Modal & Start Timer
+                document.getElementById('questionModal').classList.remove('hidden');
+                this.resetModalTimer();
+            }
+
+            buzzTeam(teamNum) {
+                if (this.playMode !== 'buzzer' || this.answeringTeam !== null || this.questionAnswered) return;
+                soundFX.playBuzz();
+                this.answeringTeam = teamNum;
+
+                document.getElementById('buzzerControlPanel').classList.add('hidden');
+                const teamBadge = document.getElementById('qModalAnsweringTeam');
+                const peekingMascot = document.getElementById('qPeekingMascot');
+
+                if (teamNum === 1) {
+                    teamBadge.innerText = `🔔 ${this.team1Name} giành quyền trả lời!`;
+                    teamBadge.className = "px-3.5 py-1 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm shadow";
+                    peekingMascot.innerHTML = MASCOT_SVGS.panda;
+                } else {
+                    teamBadge.innerText = `🔔 ${this.team2Name} giành quyền trả lời!`;
+                    teamBadge.className = "px-3.5 py-1 rounded-xl bg-amber-500 text-white font-extrabold text-xs sm:text-sm shadow";
+                    peekingMascot.innerHTML = MASCOT_SVGS.gorilla;
+                }
+            }
+
+            renderVisualAttachment(visualType) {
+                const container = document.getElementById('qVisualAttachment');
+                if (!visualType) {
+                    container.classList.add('hidden');
+                    container.innerHTML = '';
+                    return;
+                }
+
+                container.classList.remove('hidden');
+
+                if (visualType === 'folding_faulting') {
+                    // Custom SVG Diagram for Question 6: (a) Uốn nếp & (b) Đứt gãy - Địa lũy, Địa hào
+                    container.innerHTML = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                            <div class="text-center">
+                                <svg viewBox="0 0 260 120" class="w-full h-28 bg-sky-50 rounded-xl border border-sky-200">
+                                    <!-- Folded rock strata (a) -->
+                                    <path d="M 10 85 Q 65 25, 130 75 T 250 55 L 250 110 L 10 110 Z" fill="#d97706"/>
+                                    <path d="M 10 70 Q 65 10, 130 60 T 250 40 L 250 55 Q 190 95, 130 75 Q 65 25, 10 85 Z" fill="#f59e0b"/>
+                                    <path d="M 10 55 Q 65 -5, 130 45 T 250 25 L 250 40 Q 190 80, 130 60 Q 65 10, 10 70 Z" fill="#fde68a"/>
+                                    <!-- Compression arrows -->
+                                    <path d="M 5 45 L 28 45" stroke="#dc2626" stroke-width="3"/>
+                                    <polygon points="28,45 20,40 20,50" fill="#dc2626"/>
+                                    <path d="M 255 45 L 232 45" stroke="#dc2626" stroke-width="3"/>
+                                    <polygon points="232,45 240,40 240,50" fill="#dc2626"/>
+                                </svg>
+                                <span class="text-xs font-extrabold text-slate-700 mt-1 block">Ảnh (a): Các lớp đá bị nén ép uốn cong</span>
+                            </div>
+                            <div class="text-center">
+                                <svg viewBox="0 0 260 120" class="w-full h-28 bg-sky-50 rounded-xl border border-sky-200">
+                                    <!-- Left block -->
+                                    <rect x="10" y="55" width="70" height="55" fill="#b45309"/>
+                                    <rect x="10" y="45" width="70" height="10" fill="#16a34a"/>
+                                    <!-- Horst (Địa lũy - lifted center) -->
+                                    <rect x="85" y="25" width="65" height="85" fill="#d97706"/>
+                                    <rect x="85" y="15" width="65" height="10" fill="#15803d"/>
+                                    <text x="117" y="45" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">Nâng lên</text>
+                                    <!-- Graben (Địa hào - sunken right) -->
+                                    <rect x="155" y="75" width="95" height="35" fill="#92400e"/>
+                                    <rect x="155" y="65" width="95" height="10" fill="#0284c7"/>
+                                    <text x="202" y="95" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">Sụt xuống</text>
+                                    <!-- Fault lines -->
+                                    <line x1="82" y1="10" x2="82" y2="115" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="4 2"/>
+                                    <line x1="152" y1="10" x2="152" y2="115" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="4 2"/>
+                                </svg>
+                                <span class="text-xs font-extrabold text-slate-700 mt-1 block">Ảnh (b): Đứt gãy tạo khối nâng & khối sụt</span>
+                            </div>
+                        </div>
+                    `;
+                } else if (visualType === 'temp_table') {
+                    // Clean HTML Data Table for Question 9
+                    container.innerHTML = `
+                        <div class="overflow-x-auto bg-white rounded-xl border border-slate-300 shadow-sm">
+                            <div class="bg-emerald-700 text-white text-xs font-extrabold px-3 py-1.5 text-center uppercase">
+                                Bảng Nhiệt Độ Trung Bình Của Hà Nội Và TP. Hồ Chí Minh (Đơn vị: °C)
+                            </div>
+                            <table class="w-full text-xs sm:text-sm text-center border-collapse">
+                                <thead>
+                                    <tr class="bg-emerald-50 text-emerald-950 font-extrabold border-b border-slate-300">
+                                        <th class="py-2 px-3 border-r border-slate-300 text-left">Địa điểm</th>
+                                        <th class="py-2 px-3 border-r border-slate-300">Nhiệt độ TB Tháng I</th>
+                                        <th class="py-2 px-3 border-r border-slate-300">Nhiệt độ TB Tháng VII</th>
+                                        <th class="py-2 px-3">Nhiệt độ TB Năm</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="font-semibold text-slate-800">
+                                    <tr class="border-b border-slate-200">
+                                        <td class="py-2 px-3 border-r border-slate-300 text-left font-bold text-emerald-800">Hà Nội</td>
+                                        <td class="py-2 px-3 border-r border-slate-300">16,4</td>
+                                        <td class="py-2 px-3 border-r border-slate-300">28,9</td>
+                                        <td class="py-2 px-3">23,5</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 px-3 border-r border-slate-300 text-left font-bold text-amber-700">TP. Hồ Chí Minh</td>
+                                        <td class="py-2 px-3 border-r border-slate-300">25,8</td>
+                                        <td class="py-2 px-3 border-r border-slate-300">27,1</td>
+                                        <td class="py-2 px-3">27,1</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                }
+            }
+
+            handleOptionSelect(chosenIdx) {
+                if (this.questionAnswered) return;
+
+                // In buzzer mode, if no team buzzed yet, default to Team 1 or prompt buzz
+                if (this.playMode === 'buzzer' && this.answeringTeam === null) {
+                    this.buzzTeam(1);
+                }
+
+                this.questionAnswered = true;
+                this.stopModalTimer();
+
+                const q = this.currentQuestion;
+                const isCorrect = (chosenIdx === q.correct);
+                const teamName = this.answeringTeam === 1 ? this.team1Name : this.team2Name;
+
+                // Disable all option buttons
+                document.querySelectorAll('.q-option-btn').forEach(btn => {
+                    btn.disabled = true;
+                    btn.classList.remove('cursor-pointer', 'hover:bg-amber-50', 'hover:border-amber-500');
+                });
+
+                const chosenBtn = document.getElementById(`q-opt-${chosenIdx}`);
+                const correctBtn = document.getElementById(`q-opt-${q.correct}`);
+
+                if (isCorrect) {
+                    soundFX.playCorrect();
+                    chosenBtn.className = "q-option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-600 shadow-md flex items-start gap-3";
+                    chosenBtn.querySelector('span:first-child').className = "w-9 h-9 rounded-xl bg-emerald-600 text-white font-heading font-black text-base flex items-center justify-center shrink-0";
+
+                    // Advance winning team by 1 step
+                    if (this.answeringTeam === 1) {
+                        this.team1Step = Math.min(this.targetSteps, this.team1Step + 1);
+                    } else {
+                        this.team2Step = Math.min(this.targetSteps, this.team2Step + 1);
+                    }
+
+                    this.showModalFeedback(true, `Chính xác! ${teamName} được tiến thêm 1 bậc gỗ!`, q.explanation);
+                    if (window.confetti) {
+                        confetti({ particleCount: 50, spread: 55, origin: { y: 0.7 } });
+                    }
+                } else {
+                    soundFX.playWrong();
+                    chosenBtn.className = "q-option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl bg-rose-100 border-2 border-rose-500 shadow-md flex items-start gap-3 animate-shake";
+                    chosenBtn.querySelector('span:first-child').className = "w-9 h-9 rounded-xl bg-rose-600 text-white font-heading font-black text-base flex items-center justify-center shrink-0";
+
+                    if (correctBtn) {
+                        correctBtn.className = "q-option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-600 shadow-md flex items-start gap-3";
+                        correctBtn.querySelector('span:first-child').className = "w-9 h-9 rounded-xl bg-emerald-600 text-white font-heading font-black text-base flex items-center justify-center shrink-0";
+                    }
+
+                    const letters = ['A', 'B', 'C', 'D'];
+                    this.showModalFeedback(false, `Chưa chính xác! Đáp án đúng là ${letters[q.correct]}.`, q.explanation);
+                }
+
+                // Disable Reveal button & Show Continue button
+                const revealBtn = document.getElementById('qRevealBtn');
+                revealBtn.disabled = true;
+                revealBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                document.getElementById('qContinueBtn').classList.remove('hidden');
+            }
+
+            revealAnswerQuick() {
+                if (this.questionAnswered) return;
+                this.questionAnswered = true;
+                this.stopModalTimer();
+                soundFX.playCorrect();
+
+                const q = this.currentQuestion;
+                document.querySelectorAll('.q-option-btn').forEach(btn => {
+                    btn.disabled = true;
+                    btn.classList.remove('cursor-pointer', 'hover:bg-amber-50', 'hover:border-amber-500');
+                });
+
+                const correctBtn = document.getElementById(`q-opt-${q.correct}`);
+                if (correctBtn) {
+                    correctBtn.className = "q-option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-600 shadow-md flex items-start gap-3";
+                    correctBtn.querySelector('span:first-child').className = "w-9 h-9 rounded-xl bg-emerald-600 text-white font-heading font-black text-base flex items-center justify-center shrink-0";
+                }
+
+                const letters = ['A', 'B', 'C', 'D'];
+                this.showModalFeedback(true, `Đáp án đúng: ${letters[q.correct]}`, q.explanation);
+
+                const revealBtn = document.getElementById('qRevealBtn');
+                revealBtn.disabled = true;
+                revealBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                document.getElementById('qContinueBtn').classList.remove('hidden');
+            }
+
+            showModalFeedback(isPositive, title, explanation) {
+                const box = document.getElementById('qModalExplanationBox');
+                const heading = document.getElementById('qModalResultHeading');
+                const icon = document.getElementById('qModalResultIcon');
+                const titleEl = document.getElementById('qModalResultTitle');
+                const expEl = document.getElementById('qModalExplanationText');
+
+                box.classList.remove('hidden');
+                if (isPositive) {
+                    box.className = "p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-400 space-y-1.5";
+                    heading.className = "flex items-center gap-2 font-heading font-extrabold text-base text-emerald-800";
+                    icon.className = "fa-solid fa-circle-check text-emerald-600 text-xl";
+                } else {
+                    box.className = "p-4 rounded-2xl border-2 bg-rose-50 border-rose-300 space-y-1.5";
+                    heading.className = "flex items-center gap-2 font-heading font-extrabold text-base text-rose-800";
+                    icon.className = "fa-solid fa-circle-xmark text-rose-600 text-xl";
+                }
+
+                titleEl.innerText = title;
+                expEl.innerText = explanation;
+            }
+
+            closeQuestionAndAdvance() {
+                document.getElementById('questionModal').classList.add('hidden');
+                soundFX.playHop();
+
+                // Switch turn in Turn-based mode
+                const teamMoved = this.answeringTeam;
+                if (this.playMode === 'turn') {
+                    this.currentTurn = this.currentTurn === 1 ? 2 : 1;
+                }
+
+                this.renderRiverTracks();
+                this.placeMascotsOnRiver(teamMoved);
+                this.updateRaceHUD();
+
+                // Check Victory Condition
+                if (this.team1Step >= this.targetSteps || this.team2Step >= this.targetSteps) {
+                    setTimeout(() => {
+                        this.showVictoryScreen();
+                    }, 650);
+                }
+            }
+
+            showVictoryScreen() {
+                document.getElementById('screen-race').classList.add('hidden');
+                document.getElementById('modeSwitchContainer').classList.add('hidden');
+                document.getElementById('screen-victory').classList.remove('hidden');
+
+                const winnerIs1 = this.team1Step >= this.team2Step;
+                const winnerName = winnerIs1 ? this.team1Name : this.team2Name;
+                const winnerSvg = winnerIs1 ? MASCOT_SVGS.panda : MASCOT_SVGS.gorilla;
+
+                document.getElementById('winnerMascotShowcase').innerHTML = winnerSvg;
+                document.getElementById('winnerTeamTitle').innerText = `🏆 ${winnerName.toUpperCase()} VÔ ĐỊCH!`;
+                document.getElementById('vicTeam1Name').innerText = this.team1Name;
+                document.getElementById('vicTeam1Score').innerText = `${this.team1Step}/${this.targetSteps} bậc`;
+                document.getElementById('vicTeam2Name').innerText = this.team2Name;
+                document.getElementById('vicTeam2Score').innerText = `${this.team2Step}/${this.targetSteps} bậc`;
+
+                soundFX.playCorrect();
+                if (window.confetti) {
+                    confetti({ particleCount: 160, spread: 90, origin: { y: 0.6 } });
+                }
+            }
+
+            /* ==========================================================================
+               6. MODAL TIMER CONTROLS
+               ========================================================================== */
+            resetModalTimer() {
+                this.stopModalTimer();
+                this.timeLeft = this.timerDuration;
+                this.isTimerPaused = false;
+                document.getElementById('qTimerToggleIcon').className = 'fa-solid fa-pause';
+                document.getElementById('qTimerText').innerText = `${this.timeLeft}s`;
+                document.getElementById('qTimerText').classList.remove('text-rose-600');
+
+                this.timerInterval = setInterval(() => {
+                    if (this.timeLeft > 0) {
+                        this.timeLeft--;
+                        document.getElementById('qTimerText').innerText = `${this.timeLeft}s`;
+                        if (this.timeLeft <= 7) {
+                            document.getElementById('qTimerText').classList.add('text-rose-600');
+                        }
+                    } else {
+                        this.stopModalTimer();
+                        soundFX.playWrong();
+                    }
+                }, 1000);
+            }
+
+            stopModalTimer() {
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+            }
+
+            toggleModalTimer() {
+                soundFX.playClick();
+                if (this.isTimerPaused) {
+                    this.isTimerPaused = false;
+                    document.getElementById('qTimerToggleIcon').className = 'fa-solid fa-pause';
+                    this.timerInterval = setInterval(() => {
+                        if (this.timeLeft > 0) {
+                            this.timeLeft--;
+                            document.getElementById('qTimerText').innerText = `${this.timeLeft}s`;
+                        } else {
+                            this.stopModalTimer();
+                        }
+                    }, 1000);
+                } else {
+                    this.stopModalTimer();
+                    this.isTimerPaused = true;
+                    document.getElementById('qTimerToggleIcon').className = 'fa-solid fa-play';
+                }
+            }
+
+            /* ==========================================================================
+               7. TEACHER QUESTION BANK MANAGER
+               ========================================================================== */
+            openBankModal() {
+                soundFX.playClick();
+                this.renderBankList();
+                document.getElementById('bankModal').classList.remove('hidden');
+            }
+
+            closeBankModal() {
+                soundFX.playClick();
+                document.getElementById('bankModal').classList.add('hidden');
+            }
+
+            renderBankList() {
+                const filter = document.getElementById('bankFilterSelect').value;
+                const container = document.getElementById('bankListContainer');
+                let list = [...this.questionsBank];
+                if (filter !== 'ALL') {
+                    list = list.filter(q => q.set === filter);
+                }
+
+                const letters = ['A', 'B', 'C', 'D'];
+                let html = '';
+                list.forEach((q, idx) => {
+                    html += `
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
+                            <div class="space-y-1">
+                                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">${q.set === 'SET1' ? 'Bộ đề 1' : 'Bộ đề 2'}</span>
+                                <p class="font-bold text-xs sm:text-sm text-slate-900">${q.question}</p>
+                                <p class="text-xs font-bold text-emerald-700">Đáp án đúng: ${letters[q.correct]}. ${q.options[q.correct]}</p>
+                            </div>
+                            <button onclick="game.deleteBankQuestion(${q.id})" class="text-rose-500 hover:text-rose-700 p-1.5 text-xs" title="Xóa câu hỏi">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            }
+
+            toggleAddQuestionForm() {
+                document.getElementById('addQForm').classList.toggle('hidden');
+            }
+
+            saveNewQuestion() {
+                const text = document.getElementById('newQText').value.trim();
+                const optA = document.getElementById('newOptA').value.trim();
+                const optB = document.getElementById('newOptB').value.trim();
+                const optC = document.getElementById('newOptC').value.trim();
+                const optD = document.getElementById('newOptD').value.trim();
+                const correct = parseInt(document.getElementById('newCorrect').value);
+                const exp = document.getElementById('newExp').value.trim() || "Đáp án chính xác theo chương trình Địa lí 10.";
+
+                if (!text || !optA || !optB || !optC || !optD) return;
+
+                this.questionsBank.push({
+                    id: Date.now(),
+                    set: "SET2",
+                    question: text,
+                    options: [optA, optB, optC, optD],
+                    correct,
+                    explanation: exp
+                });
+                this.saveQuestionBank();
+                this.toggleAddQuestionForm();
+                this.renderBankList();
+            }
+
+            deleteBankQuestion(id) {
+                if (this.questionsBank.length <= 5) return;
+                this.questionsBank = this.questionsBank.filter(q => q.id !== id);
+                this.saveQuestionBank();
+                this.renderBankList();
+            }
+
+            resetDefaultQuestions() {
+                this.questionsBank = JSON.parse(JSON.stringify(DEFAULT_GEO10_QUESTIONS));
+                this.saveQuestionBank();
+                this.renderBankList();
+            }
+
+            shuffleArray(arr) {
+                const a = [...arr];
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+        }
+
+        // Launch Game on Window Load
+        let game;
+        window.onload = function () {
+            game = new RiverRaceGame();
+            game.init();
+        };
+    </script>
+</body>
+</html>

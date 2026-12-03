@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biệt đội Hóa học – Ôn tập phản ứng cháy và nổ</title>
+<style>
+:root{--bg1:#e6fbf7;--bg2:#e9efff;--ink:#12304a;--card:#fff;--line:#b9dcdf;--teal:#0d9488;--blue:#2563eb;--pur:#7c3aed;--org:#f97316;--go:#f59e0b;--ok:#16a34a;--bad:#e11d48;--glow:rgba(13,148,136,.25);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#06232b;--bg2:#17123a;--ink:#e6fbff;--card:#0e2f3c;--line:#1f5b66;--teal:#2dd4bf;--blue:#60a5fa;--pur:#a78bfa;--org:#fb923c;--go:#fbbf24;--ok:#4ade80;--bad:#fb7185;--glow:rgba(45,212,191,.3)}}
+:root[data-theme="dark"]{--bg1:#06232b;--bg2:#17123a;--ink:#e6fbff;--card:#0e2f3c;--line:#1f5b66;--teal:#2dd4bf;--blue:#60a5fa;--pur:#a78bfa;--org:#fb923c;--go:#fbbf24;--ok:#4ade80;--bad:#fb7185;--glow:rgba(45,212,191,.3)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+.fl{position:fixed;bottom:-50px;z-index:0;font:700 clamp(16px,3vw,24px) "Segoe UI",sans-serif;color:var(--teal);opacity:.22;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-115vh) rotate(20deg)}}
+#app{position:relative;z-index:1;min-height:100%;max-width:900px;margin:0 auto;padding:12px 14px 24px;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column}.screen.on{display:flex;animation:pop .45s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.btn{font:inherit;font-weight:800;font-size:clamp(17px,4.4vw,23px);border:0;border-radius:16px;padding:14px 26px;min-height:58px;cursor:pointer;color:#fff;background:linear-gradient(90deg,#0d9488,#2563eb);box-shadow:0 0 20px var(--glow),0 6px 0 #0b4f6c;transition:transform .12s,filter .2s}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:translateY(4px);box-shadow:0 0 10px var(--glow),0 2px 0 #0b4f6c}
+.btn.o{background:linear-gradient(90deg,#f59e0b,#f97316);box-shadow:0 0 20px rgba(249,115,22,.35),0 6px 0 #9a3412}
+.btn.p{background:linear-gradient(90deg,#7c3aed,#2563eb);box-shadow:0 0 20px rgba(124,58,237,.35),0 6px 0 #4c1d95}
+#home{justify-content:center;align-items:center;text-align:center;gap:12px}
+.tri{width:min(52vw,200px);filter:drop-shadow(0 0 12px var(--org))}
+.tri text{font:800 11px "Segoe UI",sans-serif;fill:var(--ink)}
+.tri .gl{animation:gw 2s ease-in-out infinite alternate}
+@keyframes gw{to{opacity:.55}}
+h1{margin:0;font-size:clamp(30px,8.6vw,56px);font-weight:900;background:linear-gradient(90deg,var(--org),var(--pur),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-weight:800;font-size:clamp(16px,4vw,22px);margin:0;color:var(--pur)}
+.story{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 18px;max-width:560px;font-weight:600;font-size:clamp(15px,3.6vw,18px)}
+.icons{font-size:30px;letter-spacing:8px}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;font-size:clamp(14px,3.6vw,18px)}
+.snd{font-size:22px;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:50%;width:44px;height:44px}
+.lane{margin-top:10px;background:var(--card);border:3px solid var(--c);border-radius:18px;padding:6px 10px 8px;transition:box-shadow .3s}
+.lane.on{box-shadow:0 0 22px var(--c)}
+#lA{--c:#0d9488}#lB{--c:#7c3aed}
+.who{font-weight:900;font-size:clamp(14px,3.6vw,17px);color:var(--c);display:flex;justify-content:space-between}
+.trk{position:relative;display:grid;grid-template-columns:repeat(8,1fr);align-items:center;height:56px}
+.trk::before{content:"";position:absolute;left:6%;right:6%;top:50%;height:4px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px)}
+.st{justify-self:center;width:30px;height:30px;border-radius:50%;background:var(--card);border:3px solid var(--c);display:grid;place-items:center;font-weight:900;font-size:14px;position:relative;z-index:1;transition:.4s}
+.st.d{background:var(--go);border-color:var(--go);color:#fff;box-shadow:0 0 12px var(--go)}
+.vil{justify-self:center;font-size:34px;position:relative;z-index:1}
+.vil.cap{animation:gl .5s infinite;filter:grayscale(1);opacity:.6}
+@keyframes gl{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.hero{position:absolute;top:2px;font-size:36px;transition:left .7s cubic-bezier(.3,1.3,.5,1);transform:translateX(-50%);z-index:2}
+.hero.hop{animation:hp .6s}
+@keyframes hp{40%{transform:translate(-50%,-14px)}}
+.turn{text-align:center;font-weight:900;font-size:clamp(17px,4.4vw,22px);margin-top:10px;color:var(--pur)}
+.qcard{background:var(--card);border:2px solid var(--teal);border-radius:20px;padding:14px 18px;margin-top:10px;box-shadow:0 0 20px var(--glow)}
+.tag{display:inline-block;background:linear-gradient(90deg,#0d9488,#7c3aed);color:#fff;border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px}
+.q{font-size:clamp(18px,4.5vw,24px);font-weight:800;line-height:1.4;margin:8px 0 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:620px){.opts{grid-template-columns:1fr}}
+.opt{font:inherit;font-weight:700;font-size:clamp(15px,3.9vw,19px);text-align:left;display:flex;gap:10px;align-items:center;min-height:64px;padding:8px 12px;border-radius:16px;border:3px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 0 12px var(--c);transition:transform .1s,filter .2s}
+.opt b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:17px}
+.opt:nth-child(1){--c:#0d9488}.opt:nth-child(2){--c:#7c3aed}.opt:nth-child(3){--c:#f97316}.opt:nth-child(4){--c:#2563eb}
+.opt:hover{filter:brightness(1.1)}.opt:active{transform:scale(.97)}
+.opt.ok{background:rgba(34,197,94,.25);border-color:var(--ok);box-shadow:0 0 26px var(--ok)}
+.opt.bad{background:rgba(225,29,72,.18);border-color:var(--bad);animation:gl2 .4s}
+.opt.dim{opacity:.5}.off{pointer-events:none}
+@keyframes gl2{25%{transform:translateX(-8px)}60%{transform:translateX(8px)}}
+.toast{text-align:center;font-weight:800;font-size:clamp(17px,4.4vw,22px);min-height:28px;margin-top:8px}
+.acts{display:none;justify-content:center;margin-top:10px}.acts.on{display:flex;animation:pop .3s}
+#end{justify-content:center;align-items:center;text-align:center;gap:12px}
+.medal{font-size:clamp(80px,22vw,130px);animation:fl2 2s ease-in-out infinite}
+@keyframes fl2{50%{transform:translateY(-12px)}}
+.score{font-size:clamp(26px,7vw,42px);font-weight:900}
+.conf{position:fixed;top:-40px;font-size:26px;z-index:5;animation:cf linear forwards;pointer-events:none}
+@keyframes cf{to{transform:translateY(110vh) rotate(360deg)}}
+</style></head>
+<body>
+<script>["O₂","CO₂","H₂O","C + O₂ → CO₂","2H₂ + O₂ → 2H₂O","🔥","🧯","N₂"].forEach((t,i)=>{const s=document.createElement('span');s.className='fl';s.textContent=t;s.style.left=(3+i*12)+'%';s.style.animationDuration=(13+Math.random()*10)+'s';s.style.animationDelay=(-Math.random()*14)+'s';document.body.appendChild(s)})</script>
+<div id="app">
+<section id="home" class="screen on">
+<svg class="tri" viewBox="0 0 200 180" aria-hidden="true"><polygon points="100,14 186,160 14,160" fill="none" stroke="var(--org)" stroke-width="5" stroke-linejoin="round"/><polygon class="gl" points="100,14 186,160 14,160" fill="rgba(249,115,22,.12)"/><text x="100" y="8" text-anchor="middle">Chất cháy</text><text x="22" y="176" text-anchor="middle">Chất oxi hoá</text><text x="178" y="176" text-anchor="middle">Nguồn nhiệt</text><text x="100" y="132" text-anchor="middle" font-size="40" style="font-size:40px">🔥</text></svg>
+<h1>BIỆT ĐỘI HÓA HỌC</h1>
+<p class="sub">Ôn tập phản ứng cháy và nổ</p>
+<div class="story">🧑‍🚒 Hai biệt đội chạy đua qua 6 trạm để bắt “tên cướp” cháy nổ. Trả lời đúng để tiến một trạm, về đích trước là thắng!</div>
+<div class="icons">🧪⚗️🔥🧯💥🔬</div>
+<div class="row"><button class="btn o" id="m2">👥 Hai biệt đội</button><button class="btn p" id="m1">🤖 Đấu với Robot</button></div>
+</section>
+<section id="game" class="screen">
+<div class="top"><span class="chip" id="cnt"></span><span class="chip" id="md"></span><button class="snd" id="snd" aria-label="Âm thanh">🔊</button></div>
+<div class="lane" id="lA"><div class="who"><span id="nA"></span><span id="pA"></span></div><div class="trk" id="tA"></div></div>
+<div class="lane" id="lB"><div class="who"><span id="nB"></span><span id="pB"></span></div><div class="trk" id="tB"></div></div>
+<div class="turn" id="turn"></div>
+<div class="qcard"><span class="tag" id="tag"></span><p class="q" id="q"></p><div class="opts" id="opts"></div></div>
+<div class="toast" id="toast"></div>
+<div class="acts" id="nx"><button class="btn" id="next">Tiếp tục ➜</button></div>
+</section>
+<section id="end" class="screen">
+<div class="medal" id="medal"></div><div class="score" id="fs"></div><p id="msg" style="font-weight:700;font-size:20px;margin:0"></p>
+<div class="row"><button class="btn o" id="again">🔁 Chơi lại</button><button class="btn p" id="home2">🏠 Về đầu</button></div>
+</section>
+</div>
+<script>
+const Q=[
+["Phản ứng cháy là phản ứng oxi hoá – khử có đặc điểm nào sau đây?",["Hấp thụ nhiệt và không phát sáng","Toả nhiều nhiệt và phát ra ánh sáng","Chỉ xảy ra trong dung dịch nước","Không cần chất oxi hoá"],1,0],
+["Trong phản ứng cháy, chất oxi hoá thường là:",["Nitrogen trong không khí","Carbon dioxide","Oxygen trong không khí","Hydrogen"],2,0],
+["Phản ứng cháy chỉ xảy ra khi có đủ mấy điều kiện?",["1","2","3","4"],2,0],
+["Ba điều kiện để xảy ra phản ứng cháy gồm:",["Chất cháy, chất oxi hoá, nguồn nhiệt khơi mào","Chất cháy, nước, ánh sáng","Chất oxi hoá, chất xúc tác, áp suất cao","Chất cháy, khí nitrogen, nguồn điện"],0,0],
+["Nếu thiếu một trong ba điều kiện của phản ứng cháy thì:",["Phản ứng cháy vẫn xảy ra bình thường","Phản ứng cháy không xảy ra","Đám cháy sẽ cháy mạnh hơn","Phản ứng cháy chuyển thành nổ vật lí"],1,0],
+["Điều nào sau đây không phải là điều kiện để xảy ra phản ứng cháy?",["Chất cháy","Chất oxi hoá","Nguồn nhiệt khơi mào","Nước làm môi trường phản ứng"],3,0],
+["Điểm chớp cháy của một chất là:",["Nhiệt độ cao nhất tạo ra bởi phản ứng cháy","Nhiệt độ thấp nhất ở áp suất khí quyển mà hơi của chất đó bốc cháy trong không khí khi tiếp xúc với nguồn lửa","Nhiệt độ thấp nhất mà chất tự cháy khi không cần nguồn lửa","Nhiệt độ mà chất đó bắt đầu sôi"],1,1],
+["Nhiệt độ tự bốc cháy là:",["Nhiệt độ thấp nhất mà chất cháy tự cháy trong không khí dù không cần tiếp xúc với nguồn lửa","Nhiệt độ thấp nhất mà hơi chất cháy bốc cháy khi có nguồn lửa","Nhiệt độ cao nhất tạo ra bởi phản ứng cháy","Nhiệt độ làm chất cháy nóng chảy"],0,1],
+["Nhiệt độ ngọn lửa là:",["Nhiệt độ thấp nhất để chất cháy tự bốc cháy","Nhiệt độ thấp nhất để hơi chất cháy bốc cháy khi có nguồn lửa","Nhiệt độ cao nhất có thể tạo ra bởi phản ứng cháy của chất cháy trong không khí ở áp suất khí quyển","Nhiệt độ của nguồn lửa khơi mào"],2,1],
+["Đại lượng nào cho biết nhiệt độ thấp nhất mà chất cháy tự cháy trong không khí dù không tiếp xúc với nguồn lửa?",["Điểm chớp cháy","Nhiệt độ tự bốc cháy","Nhiệt độ ngọn lửa","Nhiệt độ sôi"],1,1],
+["Đại lượng nào là nhiệt độ cao nhất có thể tạo ra bởi phản ứng cháy của chất cháy trong không khí?",["Điểm chớp cháy","Nhiệt độ tự bốc cháy","Nhiệt độ ngọn lửa","Nhiệt độ nóng chảy"],2,1],
+["Điểm khác nhau chính giữa điểm chớp cháy và nhiệt độ tự bốc cháy là:",["Điểm chớp cháy cần tiếp xúc với nguồn lửa, còn tự bốc cháy thì không cần","Điểm chớp cháy không cần nguồn lửa, còn tự bốc cháy thì cần","Cả hai đều cần nguồn lửa","Cả hai đều là nhiệt độ cao nhất của ngọn lửa"],0,1],
+["Một chất lỏng có điểm chớp cháy càng thấp thì:",["Càng khó bắt cháy khi gặp nguồn lửa","Càng dễ bắt cháy khi gặp nguồn lửa","Không liên quan đến khả năng bắt cháy","Luôn gây nổ hoá học"],1,1],
+["Ở nhiệt độ thấp hơn điểm chớp cháy, khi hơi của chất cháy tiếp xúc với nguồn lửa thì:",["Hơi chất cháy không bốc cháy","Hơi chất cháy luôn bốc cháy","Chất cháy tự bốc cháy","Xảy ra nổ hoá học"],0,1],
+["Nổ vật lí là quá trình nổ gây ra bởi:",["Phản ứng hoá học diễn ra rất nhanh","Sự giãn nở rất nhanh về thể tích mà không kèm theo phản ứng hoá học","Các hạt bụi rắn có kích thước nhỏ tác dụng với oxygen","Phản ứng cháy trong không khí"],1,2],
+["Nổ hoá học là quá trình nổ gây ra bởi:",["Sự giãn nở rất nhanh về thể tích mà không có phản ứng hoá học","Phản ứng hoá học diễn ra với tốc độ rất nhanh, toả nhiều nhiệt nên gây ra sự tăng thể tích đột ngột","Sự thay đổi trạng thái chậm của chất","Sự hoà tan chất rắn vào nước"],1,2],
+["Điểm khác nhau cơ bản giữa nổ vật lí và nổ hoá học là:",["Nổ hoá học có kèm theo phản ứng hoá học, nổ vật lí thì không","Nổ vật lí có kèm theo phản ứng hoá học, nổ hoá học thì không","Cả hai đều có phản ứng hoá học","Cả hai đều không có sự tăng thể tích"],0,2],
+["Nổ bụi là vụ nổ gây ra bởi:",["Các hạt bụi rắn có kích thước nhỏ, có khả năng tác dụng với oxygen và toả nhiệt mạnh trong không khí","Sự giãn nở của khí trong bình kín không có phản ứng hoá học","Các hạt bụi lớn nằm yên trên mặt đất","Hơi nước ngưng tụ"],0,2],
+["Loại bụi nào sau đây có thể gây nổ bụi?",["Bột nhựa","Bột đường","Bột kim loại","Cả ba loại bột trên"],3,2],
+["Kho chứa bột ngũ cốc bị tích tụ nhiều bụi mịn trong không khí có nguy cơ gây ra:",["Nổ bụi","Nổ vật lí do nồi hơi","Mưa axit","Hiện tượng nhiễm điện"],0,2],
+["Nồi hơi nổ do áp suất hơi nước tăng quá cao (không có phản ứng hoá học) thuộc loại:",["Nổ hoá học","Nổ vật lí","Nổ bụi","Phản ứng cháy"],1,2],
+["Vụ nổ kho thuốc pháo do phản ứng hoá học xảy ra rất nhanh và toả nhiều nhiệt thuộc loại:",["Nổ vật lí","Nổ hoá học","Nổ do giãn nở hơi nước","Hiện tượng ngưng tụ"],1,2],
+["Dùng chăn ướt trùm kín đám cháy nhỏ nhằm mục đích chính là:",["Cung cấp thêm oxygen","Cách li chất cháy với oxygen","Tăng nguồn nhiệt khơi mào","Thêm chất cháy"],1,0],
+["Khoá van bình gas khi bếp bị cháy là loại bỏ điều kiện nào của phản ứng cháy?",["Chất cháy","Chất oxi hoá","Nguồn nhiệt khơi mào","Chất xúc tác"],0,0],
+["Phun nước vào đám cháy chủ yếu giúp:",["Tăng nhiệt độ của chất cháy","Hạ nhiệt độ chất cháy xuống dưới mức duy trì phản ứng cháy","Cung cấp thêm chất oxi hoá","Làm tăng nhiệt độ ngọn lửa"],1,0]];
+const TG=['🔥 Phản ứng cháy','🌡️ Nhiệt độ đặc trưng','💥 Cháy nổ'];
+const $=id=>document.getElementById(id);
+let mode,pool,qi,turn,pos,locked,names,snd=true,AC,over;
+function tone(f,d,t,delay){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+(delay||0);o.type=t||'sine';o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(.16,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const sOK=()=>{tone(660,.1,'triangle');tone(990,.1,'triangle',.09);tone(1320,.2,'triangle',.18)},sBAD=()=>tone(190,.35,'sawtooth'),sWIN=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',i*.14));
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function track(i){const t=$(i?'tB':'tA');t.innerHTML='<i class="hero" id="h'+i+'">'+(i?'🧑‍🔬':'🧑‍🚒')+'</i>'+'<span></span>'+[1,2,3,4,5,6].map(n=>'<b class="st" id="s'+i+n+'">'+n+'</b>').join('')+'<i class="vil" id="v'+i+'">'+(i?'💥':'🔥')+'</i>'}
+function mv(i,hop){const k=pos[i],h=$('h'+i);h.style.left=((k+.5)/8*100)+'%';if(hop){h.classList.add('hop');setTimeout(()=>h.classList.remove('hop'),650)}for(let n=1;n<=6;n++)$('s'+i+n).classList.toggle('d',n<=k);$(i?'pB':'pA').textContent='⭐ '+k+'/6'}
+function start(m){mode=m;names=m==1?['🧑‍🚒 Bạn','🧑‍🔬 Robot']:['🧑‍🚒 Đội A','🧑‍🔬 Đội B'];pool=Q.map((_,i)=>i).sort(()=>Math.random()-.5);qi=0;turn=0;pos=[0,0];over=false;
+$('nA').textContent=names[0]+' → bắt 🔥';$('nB').textContent=names[1]+' → bắt 💥';$('md').textContent=m==1?'🤖 Đấu Robot':'👥 Hai đội';track(0);track(1);show('game');setTimeout(()=>{mv(0);mv(1)},30);ask()}
+function ask(){locked=false;const d=Q[pool[qi]];$('cnt').textContent='Câu '+(qi+1)+'/'+Q.length;
+$('lA').classList.toggle('on',turn==0);$('lB').classList.toggle('on',turn==1);$('turn').textContent='🎯 Lượt của '+names[turn];
+$('tag').textContent=TG[d[3]];$('q').textContent=d[0];$('toast').textContent='';$('nx').classList.remove('on');
+const g=$('opts');g.innerHTML='';const ord=[0,1,2,3];if(!d[1].some(o=>/^Cả/.test(o)))ord.sort(()=>Math.random()-.5);
+ord.forEach((k,j)=>{const b=document.createElement('button');b.className='opt';b.innerHTML='<b>'+'ABCD'[j]+'</b><span></span>';b.lastChild.textContent=d[1][k];b.dataset.c=k===d[2]?1:0;b.onclick=()=>pick(b,k===d[2]);g.appendChild(b)});
+if(mode==1&&turn==1){g.classList.add('off');$('toast').textContent='🤖 Robot đang suy nghĩ…';setTimeout(()=>{g.classList.remove('off');const ok=Math.random()<.65,bs=[...g.children],c=bs.find(x=>x.dataset.c==1),w=bs.filter(x=>x.dataset.c==0);pick(ok?c:w[Math.floor(Math.random()*w.length)],ok)},1600)}}
+function pick(b,ok){if(locked)return;locked=true;document.querySelectorAll('.opt').forEach(o=>{o.classList.add('off');if(o.dataset.c==1)o.classList.add('ok');else if(o!==b)o.classList.add('dim')});if(!ok)b.classList.add('bad');
+if(ok){pos[turn]++;mv(turn,true);sOK();$('toast').textContent='Chính xác! '+names[turn].slice(3)+' tiến lên trạm '+pos[turn]+' 🎉'}else{sBAD();$('toast').textContent='Chưa đúng, '+names[turn].slice(3)+' đứng yên 💨'}
+if(pos[turn]>=6){over=true;$('v'+turn).classList.add('cap');setTimeout(()=>finish(turn),1400);return}
+$('next').textContent=qi+1<Q.length?'Tiếp tục ➜':'Xem kết quả 🏆';$('nx').classList.add('on')}
+$('next').onclick=()=>{qi++;if(qi>=Q.length)return finish(pos[0]>pos[1]?0:pos[1]>pos[0]?1:-1);turn^=1;ask()};
+function finish(w){const n=names;$('medal').textContent=w<0?'🤝':(mode==1&&w==1)?'🤖':'🏆';
+$('fs').textContent=w<0?'Hòa nhau! '+pos[0]+' – '+pos[1]:n[w].slice(3)+' chiến thắng!';
+$('msg').textContent=w<0?'Hai biệt đội ngang tài ngang sức 🤝':(pos[w]>=6?'Đã bắt được '+(w?'“tên cướp” nổ 💥':'“tên cướp” lửa 🔥')+'!':'Dẫn đầu về số trạm '+pos[w]+'/6')+' · '+n[0].slice(3)+' '+pos[0]+' – '+pos[1]+' '+n[1].slice(3);
+show('end');sWIN();for(let i=0;i<30;i++){const e=document.createElement('span');e.className='conf';e.textContent=['🧪','✨','🧯','⭐'][i%4];e.style.left=Math.random()*100+'vw';e.style.animationDuration=(2+Math.random()*2.5)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),5000)}}
+$('m1').onclick=()=>start(1);$('m2').onclick=()=>start(2);
+$('again').onclick=()=>start(mode);$('home2').onclick=()=>show('home');
+$('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'🔊':'🔇'};
+</script></body></html>

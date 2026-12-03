@@ -1,0 +1,2125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER ARENA: Giải Mã Mạng Tri Thức - Tin Học 10 (GDPT 2018)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Space Grotesk, JetBrains Mono & Be Vietnam Pro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                        display: ['"Space Grotesk"', '"Be Vietnam Pro"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#f0f7ff',
+                            cyan: '#06b6d4',
+                            blue: '#0284c7',
+                            violet: '#7c3aed',
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            rose: '#f43f5e'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: linear-gradient(135deg, #f0f7ff 0%, #e0f2fe 50%, #ede9fe 100%);
+            min-height: 100vh;
+            color: #0f172a;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-display {
+            font-family: 'Space Grotesk', 'Be Vietnam Pro', sans-serif;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Glassmorphism HUD Panels */
+        .cyber-glass {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 12px 32px -4px rgba(2, 132, 199, 0.12), 0 0 0 1px rgba(6, 182, 212, 0.12);
+        }
+
+        .cyber-card-glow {
+            box-shadow: 0 0 24px rgba(6, 182, 212, 0.18), 0 12px 28px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Neon cyber button effects */
+        .cyber-btn-primary {
+            background: linear-gradient(135deg, #0284c7 0%, #06b6d4 50%, #7c3aed 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 4s ease infinite;
+            box-shadow: 0 8px 20px -3px rgba(6, 182, 212, 0.45);
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+        .cyber-btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 26px -2px rgba(124, 58, 237, 0.45);
+        }
+        .cyber-btn-primary:active:not(:disabled) {
+            transform: translateY(2px) scale(0.98);
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Option buttons */
+        .cyber-option {
+            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .cyber-option:hover:not(:disabled) {
+            transform: translateY(-3px);
+            border-color: #06b6d4;
+            box-shadow: 0 8px 20px rgba(6, 182, 212, 0.2);
+            background-color: #f0f9ff;
+        }
+        .cyber-option:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        /* Animations */
+        @keyframes robotFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .robot-float {
+            animation: robotFloat 3.2s ease-in-out infinite;
+        }
+
+        @keyframes scanLine {
+            0% { transform: translateY(-100%); opacity: 0; }
+            50% { opacity: 0.7; }
+            100% { transform: translateY(200%); opacity: 0; }
+        }
+        .scan-bar {
+            animation: scanLine 2.5s linear infinite;
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+        .animate-shake {
+            animation: shakeError 0.42s ease-in-out;
+        }
+
+        @keyframes popScale {
+            0% { transform: scale(0.94); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popScale 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 99px;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen relative">
+
+    <!-- Interactive Cyber Circuit & Floating Binary Canvas -->
+    <canvas id="cyberBgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- ==================== TOP CYBER HUD HEADER ==================== -->
+    <header class="cyber-glass sticky top-0 z-40 px-3 sm:px-6 py-2.5 border-b border-cyan-200/70">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Brand & Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="game.goToScreen('start')">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-600 via-cyan-500 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-cyan-500/30 relative">
+                    <i class="fa-solid fa-microchip text-xl"></i>
+                    <span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white"></span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-bold text-base sm:text-xl tracking-tight bg-gradient-to-r from-sky-700 via-cyan-600 to-violet-700 bg-clip-text text-transparent">
+                            CYBER ARENA: TIN HỌC 10
+                        </h1>
+                        <span class="hidden md:inline-block px-2 py-0.5 rounded-md bg-cyan-100 text-cyan-800 font-mono-code text-[10px] font-bold border border-cyan-300">
+                            GDPT 2018
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-500 font-medium hidden sm:block">
+                        Giải Mã Mạng Tri Thức • Ôn Tập Giữa Học Kì I
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+                <!-- Network Map Shortcut -->
+                <button id="headerMapBtn" onclick="game.openNetworkMap()" class="hidden px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs sm:text-sm font-bold items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-diagram-project text-cyan-600"></i>
+                    <span class="hidden md:inline">Bản đồ mạng</span>
+                </button>
+
+                <!-- Sound Toggle -->
+                <button onclick="soundFX.toggle()" class="px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer" title="Bật/Tắt âm thanh">
+                    <i id="soundIcon" class="fa-solid fa-volume-high text-violet-600"></i>
+                    <span class="hidden md:inline" id="soundLabel">Âm thanh</span>
+                </button>
+
+                <!-- Teacher Question Manager -->
+                <button onclick="game.openManagerModal()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer" title="Quản lý 28 câu hỏi">
+                    <i class="fa-solid fa-database text-amber-600"></i>
+                    <span class="hidden sm:inline">Ngân hàng (28)</span>
+                </button>
+
+                <!-- Home / Reset -->
+                <button onclick="game.goToScreen('start')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer" title="Về màn hình khởi động">
+                    <i class="fa-solid fa-house text-sky-600"></i>
+                    <span class="hidden lg:inline">Trang chủ</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN APPLICATION VIEWPORT ==================== -->
+    <main class="flex-grow flex flex-col justify-center max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 relative z-10">
+
+        <!-- ================================================================
+             SCREEN 1: CYBER BOOT / START SCREEN
+        ================================================================ -->
+        <section id="screen-start" class="w-full max-w-5xl mx-auto animate-pop">
+            <div class="cyber-glass rounded-3xl p-5 sm:p-8 lg:p-10 cyber-card-glow relative overflow-hidden">
+                
+                <!-- Decorative Corner Circuit Lines -->
+                <div class="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-cyan-400/20 to-transparent rounded-bl-full pointer-events-none"></div>
+                <div class="absolute bottom-0 left-0 w-40 h-40 bg-gradient-to-tr from-violet-400/20 to-transparent rounded-tr-full pointer-events-none"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    
+                    <!-- Left Column (7/12): Title, Description & Setup Controls -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-cyan-500/15 to-violet-500/15 border border-cyan-300 text-sky-800 font-mono-code text-xs font-bold">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                            <span>SYSTEM READY // ÔN TẬP GIỮA KÌ 1 - TIN HỌC 10</span>
+                        </div>
+
+                        <div>
+                            <h1 class="font-display text-3xl sm:text-5xl font-bold text-slate-900 leading-tight">
+                                CYBER ARENA: <br>
+                                <span class="bg-gradient-to-r from-sky-600 via-cyan-500 to-violet-600 bg-clip-text text-transparent">
+                                    Giải Mã Mạng Tri Thức
+                                </span>
+                            </h1>
+                            <p class="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
+                                Nhập vai Kỹ sư Dữ liệu trẻ, vượt qua <strong>4 Trạm Mạng</strong> với <strong>28 Cổng Thử Thách</strong> về Dữ liệu số, Hệ nhị phân, Lôgic, Số hóa Âm thanh – Hình ảnh, Cloud & IoT!
+                            </p>
+                        </div>
+
+                        <!-- Hardware & Tech Feature Pills -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                            <div class="bg-white/90 p-2.5 rounded-2xl border border-sky-100 shadow-sm">
+                                <i class="fa-solid fa-binary text-cyan-600 text-lg mb-1"></i>
+                                <div class="font-mono-code text-[11px] font-bold text-slate-700">0101 Bit/Byte</div>
+                            </div>
+                            <div class="bg-white/90 p-2.5 rounded-2xl border border-violet-100 shadow-sm">
+                                <i class="fa-solid fa-code-branch text-violet-600 text-lg mb-1"></i>
+                                <div class="font-mono-code text-[11px] font-bold text-slate-700">Mệnh đề Lôgic</div>
+                            </div>
+                            <div class="bg-white/90 p-2.5 rounded-2xl border border-emerald-100 shadow-sm">
+                                <i class="fa-solid fa-wave-square text-emerald-600 text-lg mb-1"></i>
+                                <div class="font-mono-code text-[11px] font-bold text-slate-700">Số hóa Đa PT</div>
+                            </div>
+                            <div class="bg-white/90 p-2.5 rounded-2xl border border-amber-100 shadow-sm">
+                                <i class="fa-solid fa-cloud text-amber-500 text-lg mb-1"></i>
+                                <div class="font-mono-code text-[11px] font-bold text-slate-700">Cloud & IoT</div>
+                            </div>
+                        </div>
+
+                        <!-- Player Setup Form -->
+                        <div class="bg-white/90 p-4 sm:p-5 rounded-2xl border border-cyan-200 shadow-sm space-y-3.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="playerNameInput" class="block text-xs font-extrabold text-slate-700 uppercase mb-1">
+                                        <i class="fa-solid fa-user-astronaut text-cyan-600 mr-1"></i> Tên chiến binh số / Lớp:
+                                    </label>
+                                    <input type="text" id="playerNameInput" value="Coder 10A1" maxlength="26" placeholder="Nhập tên của bạn..."
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500 font-bold text-slate-800 text-sm">
+                                </div>
+
+                                <div>
+                                    <label for="gameModeSelect" class="block text-xs font-extrabold text-slate-700 uppercase mb-1">
+                                        <i class="fa-solid fa-gamepad text-violet-600 mr-1"></i> Chế độ thử thách:
+                                    </label>
+                                    <select id="gameModeSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500 font-bold text-slate-800 text-sm">
+                                        <option value="ALL" selected>Chiến dịch 28 Cổng Dữ Liệu (Đủ 28 câu)</option>
+                                        <option value="SPEED15">Thử thách Tốc độ (15 câu ngẫu nhiên)</option>
+                                        <option value="ZONE">Luyện tập theo từng Trạm chuyên đề</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                                <label class="inline-flex items-center gap-2 cursor-pointer text-xs sm:text-sm font-semibold text-slate-600">
+                                    <input type="checkbox" id="shuffleQuestionsCheck" class="w-4 h-4 accent-cyan-600 rounded">
+                                    <span>Xáo trộn ngẫu nhiên thứ tự câu hỏi</span>
+                                </label>
+
+                                <button onclick="game.startSession()" class="cyber-btn-primary w-full sm:w-auto px-8 py-3.5 rounded-2xl text-white font-display font-bold text-base sm:text-lg tracking-wide flex items-center justify-center gap-2.5 cursor-pointer">
+                                    <i class="fa-solid fa-rocket"></i>
+                                    <span>KHỞI CHẠY HỆ THỐNG</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column (5/12): Animated AI Robot Mascot & Holographic Tech Rings -->
+                    <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                        <div class="relative w-64 h-64 sm:w-80 sm:h-80 flex items-center justify-center">
+                            <!-- Glowing Tech Aura -->
+                            <div class="absolute inset-4 rounded-full bg-gradient-to-tr from-cyan-400/30 via-sky-300/20 to-violet-500/30 blur-2xl animate-pulse"></div>
+                            <!-- Rotating Dashed Cyber Ring -->
+                            <svg class="absolute inset-0 w-full h-full text-cyan-500/40 animate-spin" style="animation-duration: 24s;" viewBox="0 0 200 200" fill="none">
+                                <circle cx="100" cy="100" r="92" stroke="currentColor" stroke-width="1.5" stroke-dasharray="10 6 2 6"/>
+                                <circle cx="100" cy="100" r="78" stroke="#7c3aed" stroke-width="1" stroke-dasharray="4 8"/>
+                            </svg>
+
+                            <!-- Dynamic AI Robot SVG -->
+                            <div id="startRobotContainer" class="w-48 h-48 sm:w-56 sm:h-56 robot-float relative z-10"></div>
+
+                            <!-- Floating Tech Badges -->
+                            <div class="absolute top-6 left-2 bg-white/95 px-3 py-1.5 rounded-xl border border-cyan-200 shadow-md flex items-center gap-1.5 text-xs font-mono-code font-bold text-cyan-700">
+                                <i class="fa-solid fa-wifi text-emerald-500"></i> IoT Online
+                            </div>
+                            <div class="absolute bottom-8 right-0 bg-white/95 px-3 py-1.5 rounded-xl border border-violet-200 shadow-md flex items-center gap-1.5 text-xs font-mono-code font-bold text-violet-700">
+                                <i class="fa-solid fa-shield-halved text-violet-500"></i> AI Mentor
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             SCREEN 2: CYBER NETWORK MAP / 4 DIGITAL ZONES
+        ================================================================ -->
+        <section id="screen-map" class="w-full max-w-6xl mx-auto hidden animate-pop space-y-5">
+            <div class="cyber-glass rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div>
+                    <span class="font-mono-code text-xs font-bold text-cyan-700 bg-cyan-100 px-3 py-1 rounded-full">
+                        NETWORK TOPOLOGY // BẢN ĐỒ MẠNG TRI THỨC
+                    </span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1.5">
+                        4 Trạm Dữ Liệu Tin Học 10
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600">
+                        Chọn một Trạm chuyên đề bên dưới để luyện tập hoặc mở khóa toàn bộ 28 cổng dữ liệu!
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3 bg-white px-4 py-3 rounded-2xl border border-sky-200 shadow-sm">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white flex items-center justify-center text-lg shadow">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-bold text-slate-400 uppercase">Tổng XP tích lũy</div>
+                        <div id="mapTotalXp" class="font-mono-code font-extrabold text-xl text-sky-700">0 XP</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Digital Zones Grid -->
+            <div id="zonesGridContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                <!-- Rendered via JS -->
+            </div>
+
+            <div class="flex justify-center pt-2">
+                <button onclick="game.startAllFromMap()" class="cyber-btn-primary px-8 py-3.5 rounded-2xl text-white font-display font-bold text-base sm:text-lg flex items-center gap-2.5 cursor-pointer">
+                    <i class="fa-solid fa-play"></i>
+                    <span>CHINH PHỤC TOÀN BỘ 28 CÂU</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             SCREEN 3: ACTIVE TERMINAL CHALLENGE HUD
+        ================================================================ -->
+        <section id="screen-play" class="w-full max-w-5xl mx-auto hidden space-y-4">
+            
+            <!-- Top Telemetry HUD Bar -->
+            <div class="cyber-glass rounded-2xl p-3 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <!-- Player & Node Progress -->
+                <div class="flex items-center gap-3">
+                    <div class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 text-white font-mono-code font-bold text-xs sm:text-sm shadow">
+                        NODE <span id="hudNodeIndex">01</span>/<span id="hudNodeTotal">28</span>
+                    </div>
+                    <div>
+                        <div id="hudZoneLabel" class="text-[11px] font-bold text-cyan-700 uppercase">Trạm 1: Dữ liệu & Thiết bị số</div>
+                        <div id="hudPlayerName" class="font-display font-bold text-sm text-slate-800">Coder 10A1</div>
+                    </div>
+                </div>
+
+                <!-- XP, Combo Streak & Timer -->
+                <div class="flex items-center gap-2 sm:gap-3.5">
+                    <!-- XP Counter -->
+                    <div class="bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-xl flex items-center gap-2">
+                        <i class="fa-solid fa-gem text-cyan-500"></i>
+                        <span id="hudScoreXp" class="font-mono-code font-extrabold text-sm sm:text-base text-sky-800">0 XP</span>
+                    </div>
+
+                    <!-- Combo Multiplier -->
+                    <div id="hudStreakBox" class="hidden sm:flex bg-violet-50 border border-violet-200 px-3 py-1.5 rounded-xl items-center gap-1.5">
+                        <i class="fa-solid fa-fire-flame-curved text-violet-600"></i>
+                        <span id="hudStreakText" class="font-mono-code font-bold text-xs text-violet-800">x1</span>
+                    </div>
+
+                    <!-- Countdown Timer (30s) -->
+                    <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-2.5 py-1.5 rounded-xl">
+                        <div id="hudTimerBadge" class="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-mono-code font-extrabold text-sm">
+                            <i class="fa-regular fa-clock"></i>
+                            <span id="hudTimerText">30s</span>
+                        </div>
+                        <button onclick="game.toggleTimer()" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs border border-slate-200 cursor-pointer" title="Tạm dừng / Chạy tiếp">
+                            <i id="hudTimerIcon" class="fa-solid fa-pause"></i>
+                        </button>
+                        <button onclick="game.resetTimer()" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs border border-slate-200 cursor-pointer" title="Đặt lại 30s">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cyber Progress Bar -->
+            <div class="w-full h-2.5 bg-white/80 rounded-full overflow-hidden border border-cyan-200 p-0.5 shadow-inner">
+                <div id="hudProgressBar" class="h-full bg-gradient-to-r from-cyan-500 via-sky-500 to-violet-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <!-- Main Arena Grid: AI Mentor Sidebar + Question Terminal -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+                
+                <!-- Left AI Mentor & Power-ups Panel (Col 4/12) -->
+                <div class="lg:col-span-4 space-y-3 order-2 lg:order-1">
+                    <!-- AI Robot Mentor Card -->
+                    <div class="cyber-glass rounded-3xl p-4 flex flex-row lg:flex-col items-center gap-3 text-left lg:text-center">
+                        <div id="playRobotContainer" class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 robot-float"></div>
+                        <div class="flex-1 space-y-1.5">
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800 font-mono-code text-[10px] font-bold">
+                                <i class="fa-solid fa-robot"></i> AI MENTOR v10.0
+                            </div>
+                            <p id="aiMentorMessage" class="text-xs sm:text-sm font-semibold text-slate-700 leading-snug bg-slate-50/90 p-2.5 rounded-2xl border border-slate-200">
+                                Đang quét gói dữ liệu... Hãy chọn đáp án chính xác nhất (phím A, B, C, D)!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 3 Cyber Power-ups -->
+                    <div class="cyber-glass rounded-3xl p-4 space-y-2.5">
+                        <div class="text-xs font-mono-code font-bold text-slate-500 uppercase flex items-center justify-between">
+                            <span><i class="fa-solid fa-microchip text-cyan-600 mr-1"></i> Công cụ hỗ trợ</span>
+                            <span class="text-[10px] text-cyan-700">1 lần / trận</span>
+                        </div>
+                        <div class="grid grid-cols-3 lg:grid-cols-1 gap-2">
+                            <button id="powerup-5050" onclick="game.usePowerup5050()" class="p-2.5 rounded-2xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-cyan-900 font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                                <span class="w-7 h-7 rounded-xl bg-cyan-600 text-white font-mono-code font-extrabold flex items-center justify-center shrink-0">50:50</span>
+                                <span class="hidden sm:inline">Lọc nhiễu 2 đáp án</span>
+                            </button>
+
+                            <button id="powerup-hint" onclick="game.usePowerupHint()" class="p-2.5 rounded-2xl bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-900 font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                                <span class="w-7 h-7 rounded-xl bg-violet-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-lightbulb"></i></span>
+                                <span class="hidden sm:inline">Gợi ý từ AI Mentor</span>
+                            </button>
+
+                            <button id="powerup-shield" onclick="game.usePowerupShield()" class="p-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                                <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-shield-halved"></i></span>
+                                <span class="hidden sm:inline">Khiên bảo vệ chuỗi</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Question Terminal & Answer Matrix (Col 8/12) -->
+                <div class="lg:col-span-8 space-y-4 order-1 lg:order-2">
+                    <div class="cyber-glass rounded-3xl p-5 sm:p-7 cyber-card-glow relative overflow-hidden">
+                        <!-- Subtle Top Accent Bar -->
+                        <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-cyan-500 via-sky-500 to-violet-600"></div>
+
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span id="qTopicChip" class="px-3 py-1 rounded-xl bg-sky-100 text-sky-800 font-mono-code text-xs font-bold">
+                                Chủ đề: Dữ liệu & Thiết bị số
+                            </span>
+                            <span id="shieldActiveTag" class="hidden px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold animate-pulse">
+                                <i class="fa-solid fa-shield-halved mr-1"></i>Đang bật Khiên bảo vệ
+                            </span>
+                        </div>
+
+                        <!-- Question Statement -->
+                        <div class="bg-slate-50/90 border border-slate-200/90 rounded-2xl p-4 sm:p-5 mb-5">
+                            <h2 id="questionText" class="font-display font-bold text-lg sm:text-xl md:text-2xl text-slate-900 leading-relaxed">
+                                Đang tải dữ liệu câu hỏi...
+                            </h2>
+                        </div>
+
+                        <!-- AI Hint Box (Hidden until triggered) -->
+                        <div id="aiHintBox" class="hidden mb-4 p-3.5 rounded-2xl bg-violet-50 border border-violet-300 text-violet-950 text-xs sm:text-sm font-semibold flex items-start gap-2.5 animate-pop">
+                            <i class="fa-solid fa-wand-magic-sparkles text-violet-600 text-base mt-0.5"></i>
+                            <span id="aiHintText">Gợi ý phân tích từ AI Mentor...</span>
+                        </div>
+
+                        <!-- 4 Cyber Option Buttons -->
+                        <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <!-- Rendered via JS -->
+                        </div>
+
+                        <!-- Pedagogical Explanation Box (Shown after answering) -->
+                        <div id="explanationBox" class="hidden mt-5 p-4 sm:p-5 rounded-2xl border-2 space-y-2 animate-pop">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 font-display font-bold text-base sm:text-lg" id="expTitleRow">
+                                    <i id="expIcon" class="fa-solid fa-circle-check"></i>
+                                    <span id="expHeadingText">Giải mã thành công!</span>
+                                </div>
+                                <span id="expXpBadge" class="font-mono-code text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-200 text-emerald-950">
+                                    +100 XP
+                                </span>
+                            </div>
+                            <p id="expDetailText" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">
+                                Giải thích kiến thức...
+                            </p>
+                            <div class="pt-2 flex justify-end">
+                                <button id="nextNodeBtn" onclick="game.nextQuestion()" class="cyber-btn-primary px-6 py-2.5 rounded-xl text-white font-display font-bold text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+                                    <span>CỔNG TIẾP THEO</span>
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================
+             SCREEN 4: MISSION DEBRIEF / SUMMARY SCREEN
+        ================================================================ -->
+        <section id="screen-summary" class="w-full max-w-4xl mx-auto hidden animate-pop">
+            <div class="cyber-glass rounded-3xl p-6 sm:p-9 cyber-card-glow text-center space-y-6 relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-cyan-500 via-violet-500 to-emerald-500"></div>
+
+                <!-- Badge Icon -->
+                <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-tr from-cyan-500 via-sky-500 to-violet-600 text-white flex items-center justify-center text-5xl shadow-xl shadow-cyan-500/30 border-4 border-white">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+
+                <div class="space-y-1.5">
+                    <span class="font-mono-code text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full bg-cyan-100 text-cyan-800">
+                        MISSION ACCOMPLISHED // HOÀN THÀNH GIẢI MÃ
+                    </span>
+                    <h2 id="summaryRankTitle" class="font-display text-2xl sm:text-4xl font-bold text-slate-900">
+                        BẬC THẦY CÔNG NGHỆ SỐ
+                    </h2>
+                    <p id="summaryPlayerSubtitle" class="text-sm sm:text-base text-slate-600 font-medium">
+                        Chúc mừng Coder 10A1 đã hoàn thành nhiệm vụ ôn tập Tin học 10!
+                    </p>
+                </div>
+
+                <!-- 4 Key Telemetry Stats -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
+                    <div class="bg-white p-3.5 rounded-2xl border border-sky-200 shadow-sm">
+                        <div class="text-xs font-bold text-slate-400 uppercase">Tổng điểm XP</div>
+                        <div id="sumTotalXp" class="font-mono-code font-extrabold text-2xl text-sky-600 mt-1">0</div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-emerald-200 shadow-sm">
+                        <div class="text-xs font-bold text-slate-400 uppercase">Số câu đúng</div>
+                        <div id="sumCorrectRatio" class="font-mono-code font-extrabold text-2xl text-emerald-600 mt-1">0/28</div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-violet-200 shadow-sm">
+                        <div class="text-xs font-bold text-slate-400 uppercase">Độ chính xác</div>
+                        <div id="sumAccuracyPct" class="font-mono-code font-extrabold text-2xl text-violet-600 mt-1">0%</div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-amber-200 shadow-sm">
+                        <div class="text-xs font-bold text-slate-400 uppercase">Chuỗi tối đa</div>
+                        <div id="sumMaxStreak" class="font-mono-code font-extrabold text-2xl text-amber-500 mt-1">0</div>
+                    </div>
+                </div>
+
+                <!-- Performance Breakdown by Topic -->
+                <div class="bg-white/90 rounded-2xl p-5 border border-slate-200 max-w-2xl mx-auto text-left space-y-3">
+                    <h3 class="font-display font-bold text-sm sm:text-base text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-bar text-cyan-600"></i> Phân tích năng lực theo từng Trạm kiến thức:
+                    </h3>
+                    <div id="topicBreakdownContainer" class="space-y-2.5 text-xs sm:text-sm">
+                        <!-- Rendered via JS -->
+                    </div>
+                    <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm text-sky-950 font-medium">
+                        <strong><i class="fa-solid fa-robot text-cyan-600 mr-1"></i>Khuyến nghị từ AI Mentor:</strong>
+                        <span id="aiRecommendationText">Đang phân tích kết quả...</span>
+                    </div>
+                </div>
+
+                <!-- Review Wrong Answers List (if any) -->
+                <div id="wrongReviewSection" class="hidden bg-rose-50/80 rounded-2xl p-5 border border-rose-200 max-w-2xl mx-auto text-left space-y-3">
+                    <h4 class="font-display font-bold text-sm sm:text-base text-rose-800 flex items-center gap-2">
+                        <i class="fa-solid fa-bug"></i> Các cổng dữ liệu cần ôn tập lại:
+                    </h4>
+                    <div id="wrongReviewList" class="space-y-2 max-h-52 overflow-y-auto pr-1 text-xs sm:text-sm"></div>
+                </div>
+
+                <!-- Bottom Action Buttons -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                    <button onclick="game.startSession()" class="cyber-btn-primary w-full sm:w-auto px-7 py-3.5 rounded-2xl text-white font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Chơi lại chế độ này</span>
+                    </button>
+                    <button onclick="game.openNetworkMap()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-diagram-project"></i>
+                        <span>Chọn Trạm luyện tập</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="cyber-glass border-t border-cyan-200/60 py-2.5 px-4 text-center text-xs text-slate-500 font-medium relative z-10">
+        <strong>CYBER ARENA: Giải Mã Mạng Tri Thức</strong> • Ôn tập Giữa Học Kì I Tin Học Lớp 10 (GDPT 2018)
+    </footer>
+
+    <!-- ================================================================
+         MODAL QUẢN LÝ NGÂN HÀNG 28 CÂU HỎI (DÀNH CHO GIÁO VIÊN)
+    ================================================================ -->
+    <div id="managerModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-cyan-200 animate-pop">
+            <div class="px-6 py-4 bg-gradient-to-r from-sky-700 via-cyan-600 to-violet-700 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-database text-amber-300 text-xl"></i>
+                    <div>
+                        <h3 class="font-display font-bold text-lg">Ngân Hàng 28 Câu Hỏi Ôn Tập Tin Học 10</h3>
+                        <p class="text-xs text-cyan-100">Giáo viên có thể xem đáp án, giải thích, thêm câu mới hoặc khôi phục bộ gốc</p>
+                    </div>
+                </div>
+                <button onclick="game.closeManagerModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto flex-grow space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                    <select id="bankZoneFilter" onchange="game.renderBankList()" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-700">
+                        <option value="ALL">Tất cả 4 Trạm (28 câu)</option>
+                        <option value="1">Trạm 1: Dữ liệu & Thiết bị số (Câu 1–7)</option>
+                        <option value="2">Trạm 2: Hệ nhị phân & Lôgic (Câu 8–17)</option>
+                        <option value="3">Trạm 3: Số hóa Âm thanh & Hình ảnh (Câu 18–22)</option>
+                        <option value="4">Trạm 4: Mạng máy tính, Cloud & IoT (Câu 23–28)</option>
+                    </select>
+                    <div class="flex items-center gap-2">
+                        <button onclick="game.toggleAddForm()" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-plus"></i> Thêm câu hỏi
+                        </button>
+                        <button onclick="game.resetDefaultBank()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
+                            Khôi phục 28 câu gốc
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add Question Form -->
+                <div id="addQuestionForm" class="hidden bg-cyan-50/80 p-4 rounded-2xl border border-cyan-200 space-y-3 text-xs">
+                    <h4 class="font-bold text-cyan-950 text-sm">Thêm Câu Hỏi Tin Học 10 Mới</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <select id="newQZone" class="p-2 rounded-xl border border-slate-300 bg-white font-bold">
+                            <option value="1">Trạm 1: Dữ liệu & Thiết bị số</option>
+                            <option value="2">Trạm 2: Hệ nhị phân & Lôgic</option>
+                            <option value="3">Trạm 3: Số hóa Âm thanh & Hình ảnh</option>
+                            <option value="4">Trạm 4: Mạng máy tính, Cloud & IoT</option>
+                        </select>
+                        <input type="text" id="newQText" placeholder="Nhập nội dung câu hỏi..." class="p-2 rounded-xl border border-slate-300 bg-white">
+                        <input type="text" id="newOptA" placeholder="Phương án A" class="p-2 rounded-xl border border-slate-300 bg-white">
+                        <input type="text" id="newOptB" placeholder="Phương án B" class="p-2 rounded-xl border border-slate-300 bg-white">
+                        <input type="text" id="newOptC" placeholder="Phương án C" class="p-2 rounded-xl border border-slate-300 bg-white">
+                        <input type="text" id="newOptD" placeholder="Phương án D" class="p-2 rounded-xl border border-slate-300 bg-white">
+                        <select id="newQCorrect" class="p-2 rounded-xl border border-slate-300 bg-white font-bold">
+                            <option value="0">Đáp án đúng: A</option>
+                            <option value="1">Đáp án đúng: B</option>
+                            <option value="2">Đáp án đúng: C</option>
+                            <option value="3">Đáp án đúng: D</option>
+                        </select>
+                        <input type="text" id="newQExp" placeholder="Giải thích ngắn gọn..." class="p-2 rounded-xl border border-slate-300 bg-white">
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="game.toggleAddForm()" class="px-4 py-1.5 rounded-xl bg-slate-200 font-bold">Hủy</button>
+                        <button onclick="game.saveNewQuestion()" class="px-4 py-1.5 rounded-xl bg-cyan-600 text-white font-bold">Lưu câu hỏi</button>
+                    </div>
+                </div>
+
+                <!-- Question List -->
+                <div id="bankItemsContainer" class="space-y-2.5"></div>
+            </div>
+
+            <div class="px-6 py-3 bg-slate-50 border-t flex justify-end">
+                <button onclick="game.closeManagerModal()" class="px-5 py-2 rounded-xl bg-sky-600 text-white font-bold text-xs cursor-pointer">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+    <script>
+        /* ==========================================================================
+           1. INTERACTIVE CYBER BACKGROUND CANVAS (CIRCUIT NODES & BINARY STREAM)
+           ========================================================================== */
+        (function initCyberCanvas() {
+            const canvas = document.getElementById('cyberBgCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let width, height, particles;
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+
+            function createParticles() {
+                const count = Math.min(36, Math.floor((width * height) / 32000));
+                particles = [];
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        vx: (Math.random() - 0.5) * 0.45,
+                        vy: (Math.random() - 0.5) * 0.45,
+                        r: Math.random() * 2.5 + 1.5,
+                        bit: Math.random() > 0.5 ? '1' : '0',
+                        isBit: i % 3 === 0
+                    });
+                }
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+
+                // Subtle grid lines
+                ctx.strokeStyle = 'rgba(6, 182, 212, 0.06)';
+                ctx.lineWidth = 1;
+                const gridSize = 48;
+                for (let x = 0; x < width; x += gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, height);
+                    ctx.stroke();
+                }
+                for (let y = 0; y < height; y += gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(width, y);
+                    ctx.stroke();
+                }
+
+                // Update and draw nodes
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.x < 0 || p.x > width) p.vx *= -1;
+                    if (p.y < 0 || p.y > height) p.vy *= -1;
+
+                    // Connect nearby nodes
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dx = p.x - p2.x;
+                        const dy = p.y - p2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 135) {
+                            ctx.strokeStyle = `rgba(2, 132, 199, ${0.14 * (1 - dist / 135)})`;
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.stroke();
+                        }
+                    }
+
+                    if (p.isBit) {
+                        ctx.font = 'bold 12px "JetBrains Mono", monospace';
+                        ctx.fillStyle = 'rgba(124, 58, 237, 0.25)';
+                        ctx.fillText(p.bit, p.x, p.y);
+                    } else {
+                        ctx.fillStyle = 'rgba(6, 182, 212, 0.35)';
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                requestAnimationFrame(draw);
+            }
+
+            window.addEventListener('resize', () => {
+                resize();
+                createParticles();
+            });
+            resize();
+            createParticles();
+            draw();
+        })();
+
+        /* ==========================================================================
+           2. AI ROBOT SVG GENERATOR (DYNAMIC EXPRESSIONS)
+           ========================================================================== */
+        function getAiRobotSvg(state = 'idle') {
+            let visorContent = '';
+            let antennaColor = '#06b6d4';
+
+            if (state === 'happy') {
+                antennaColor = '#10b981';
+                visorContent = `
+                    <!-- Happy Cyber Eyes -->
+                    <path d="M 56 68 Q 65 56 74 68" stroke="#34d399" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+                    <path d="M 86 68 Q 95 56 104 68" stroke="#34d399" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+                    <path d="M 68 80 Q 80 90 92 80" stroke="#38bdf8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                `;
+            } else if (state === 'warning') {
+                antennaColor = '#f43f5e';
+                visorContent = `
+                    <!-- Alert / Thinking Eyes -->
+                    <line x1="58" y1="60" x2="72" y2="72" stroke="#fb7185" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="72" y1="60" x2="58" y2="72" stroke="#fb7185" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="88" y1="60" x2="102" y2="72" stroke="#fb7185" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="102" y1="60" x2="88" y2="72" stroke="#fb7185" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="68" y="81" width="24" height="4" rx="2" fill="#fbbf24"/>
+                `;
+            } else {
+                // Idle Scanning
+                visorContent = `
+                    <circle cx="65" cy="66" r="7" fill="#38bdf8"/>
+                    <circle cx="95" cy="66" r="7" fill="#38bdf8"/>
+                    <circle cx="67" cy="64" r="2.5" fill="#ffffff"/>
+                    <circle cx="97" cy="64" r="2.5" fill="#ffffff"/>
+                    <path d="M 70 80 Q 80 86 90 80" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/>
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-lg">
+                    <!-- Antenna -->
+                    <line x1="80" y1="14" x2="80" y2="32" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="80" cy="12" r="7" fill="${antennaColor}">
+                        <animate attributeName="opacity" values="1;0.4;1" dur="1.5s" repeatCount="indefinite"/>
+                    </circle>
+                    <!-- Side Ear Headphones -->
+                    <rect x="24" y="54" width="12" height="32" rx="6" fill="#7c3aed"/>
+                    <rect x="124" y="54" width="12" height="32" rx="6" fill="#7c3aed"/>
+                    <!-- Robot Head Shell -->
+                    <rect x="34" y="32" width="92" height="72" rx="24" fill="#ffffff" stroke="#0284c7" stroke-width="4"/>
+                    <!-- Dark Cyber Visor Screen -->
+                    <rect x="44" y="44" width="72" height="48" rx="16" fill="#0f172a"/>
+                    ${visorContent}
+                    <!-- Robot Torso / Core -->
+                    <path d="M 52 110 L 108 110 L 116 144 Q 80 152 44 144 Z" fill="#ffffff" stroke="#0284c7" stroke-width="3.5"/>
+                    <circle cx="80" cy="127" r="10" fill="#e0f2fe" stroke="#06b6d4" stroke-width="2.5"/>
+                    <circle cx="80" cy="127" r="4" fill="#06b6d4"/>
+                    <!-- Floating Cyber Hands -->
+                    <ellipse cx="32" cy="126" rx="8" ry="12" fill="#06b6d4" transform="rotate(-15 32 126)"/>
+                    <ellipse cx="128" cy="126" rx="8" ry="12" fill="#06b6d4" transform="rotate(15 128 126)"/>
+                </svg>
+            `;
+        }
+
+        /* ==========================================================================
+           3. SCI-FI WEB AUDIO SYNTHESIZER
+           ========================================================================== */
+        class SciFiAudio {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                const icon = document.getElementById('soundIcon');
+                const label = document.getElementById('soundLabel');
+                if (this.enabled) {
+                    icon.className = 'fa-solid fa-volume-high text-violet-600';
+                    if (label) label.innerText = 'Âm thanh';
+                    this.playClick();
+                } else {
+                    icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+                    if (label) label.innerText = 'Đã tắt';
+                }
+            }
+
+            playClick() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(720, this.ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(980, this.ctx.currentTime + 0.06);
+                    gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.06);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.06);
+                } catch (e) {}
+            }
+
+            playCorrect() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const freqs = [587.33, 783.99, 987.77, 1174.66]; // D5 - G5 - B5 - D6
+                    freqs.forEach((f, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(f, now + idx * 0.07);
+                        gain.gain.setValueAtTime(0.16, now + idx * 0.07);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.3);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + idx * 0.07);
+                        osc.stop(now + idx * 0.07 + 0.3);
+                    });
+                } catch (e) {}
+            }
+
+            playWrong() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(190, now);
+                    osc.frequency.linearRampToValueAtTime(125, now + 0.32);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.32);
+                } catch (e) {}
+            }
+
+            playPowerup() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(1320, now + 0.25);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } catch (e) {}
+            }
+        }
+
+        const soundFX = new SciFiAudio();
+
+        /* ==========================================================================
+           4. COMPLETE 28 INFORMATICS GRADE 10 REVIEW QUESTIONS (EXACT & VERIFIED)
+           ========================================================================== */
+        const ZONES_META = [
+            {
+                id: 1,
+                title: "Trạm 1: Dữ liệu & Thiết bị số",
+                range: "Câu 1 – Câu 7",
+                icon: "fa-microchip",
+                color: "cyan",
+                desc: "Bit, Byte, dữ liệu số, thiết bị thông minh & vai trò máy tính điện tử."
+            },
+            {
+                id: 2,
+                title: "Trạm 2: Hệ nhị phân & Lôgic",
+                range: "Câu 8 – Câu 17",
+                icon: "fa-code-branch",
+                color: "violet",
+                desc: "Biểu diễn nhị phân, bảng mã ASCII/Unicode, phép toán bit & mệnh đề lôgic."
+            },
+            {
+                id: 3,
+                title: "Trạm 3: Số hóa Âm thanh & Hình ảnh",
+                range: "Câu 18 – Câu 22",
+                icon: "fa-wave-square",
+                color: "emerald",
+                desc: "Điều chế mã xung (PCM), chu kì lấy mẫu, ảnh bitmap (.bmp), độ sâu màu & mạch DAC."
+            },
+            {
+                id: 4,
+                title: "Trạm 4: Mạng máy tính, Cloud & IoT",
+                range: "Câu 23 – Câu 28",
+                icon: "fa-cloud",
+                color: "amber",
+                desc: "Hệ điều hành di động, Internet toàn cầu, thiết bị Router, điện toán đám mây & IoT."
+            }
+        ];
+
+        const DEFAULT_INFORMATICS_10_QUESTIONS = [
+            // --- TRẠM 1: DỮ LIỆU & THIẾT BỊ SỐ (CÂU 1 - 7) ---
+            {
+                id: 1,
+                zone: 1,
+                topic: "Trạm 1: Dữ liệu & Thiết bị số",
+                question: "Câu 1. Thông tin khi đưa vào máy tính, chúng đều được biến đổi thành dạng chung đó là:",
+                options: [
+                    "Văn bản.",
+                    "Âm thanh.",
+                    "Hình ảnh.",
+                    "Dãy bit."
+                ],
+                correct: 3,
+                hint: "Máy tính điện tử chỉ làm việc trực tiếp với hai trạng thái tín hiệu điện (0 và 1).",
+                explanation: "Mọi loại thông tin (văn bản, hình ảnh, âm thanh...) khi đưa vào máy tính đều được số hóa thành một dạng biểu diễn chung là dãy bit (gồm các kí hiệu 0 và 1)."
+            },
+            {
+                id: 2,
+                zone: 1,
+                topic: "Trạm 1: Dữ liệu & Thiết bị số",
+                question: "Câu 2. Định nghĩa nào về Byte là đúng?",
+                options: [
+                    "Là một kí tự",
+                    "Là đơn vị dữ liệu 8 bit",
+                    "Là đơn vị đo tốc độ của máy tính",
+                    "Là một dãy 8 chữ số"
+                ],
+                correct: 1,
+                hint: "Đơn vị nhỏ nhất là bit; 1 Byte gồm đúng một nhóm các bit ghép lại.",
+                explanation: "Byte là đơn vị đo lượng dữ liệu cơ bản trong tin học, gồm 8 bit liền kề nhau (1 Byte = 8 bit)."
+            },
+            {
+                id: 3,
+                zone: 1,
+                topic: "Trạm 1: Dữ liệu & Thiết bị số",
+                question: "Câu 3. Thiết bị số là:",
+                options: [
+                    "thiết bị có thể thực hiện được các phép tính số học.",
+                    "thiết bị có thể xử lí thông tin.",
+                    "máy tính điện tử.",
+                    "thiết bị lưu trữ, truyền và xử lí dữ liệu số."
+                ],
+                correct: 3,
+                hint: "Khái niệm bao quát cả 3 chức năng: lưu trữ, truyền và xử lí loại dữ liệu đặc trưng.",
+                explanation: "Thiết bị số là các thiết bị điện tử thực hiện chức năng lưu trữ, truyền dẫn và xử lí dữ liệu số (như máy tính, điện thoại thông minh, máy ảnh số...)."
+            },
+            {
+                id: 4,
+                zone: 1,
+                topic: "Trạm 1: Dữ liệu & Thiết bị số",
+                question: "Câu 4. Em hãy chọn phương án sai.",
+                options: [
+                    "Thiết bị thông minh là thiết bị số.",
+                    "Thiết bị số là thiết bị thông minh.",
+                    "Thiết bị thông minh có thể làm việc một cách tự chủ.",
+                    "Thiết bị thông minh có thể tương tác với người sử dụng hay các thiết bị thông minh khác."
+                ],
+                correct: 1,
+                hint: "Hãy nghĩ đến chiếc máy tính bỏ túi cầm tay đơn giản: nó là thiết bị số nhưng chưa có khả năng tự chủ/tương tác thông minh.",
+                explanation: "Phương án B sai vì mọi thiết bị thông minh đều là thiết bị số, nhưng không phải thiết bị số nào cũng là thiết bị thông minh (ví dụ: máy tính bỏ túi, ổ cứng rời)."
+            },
+            {
+                id: 5,
+                zone: 1,
+                topic: "Trạm 1: Dữ liệu & Thiết bị số",
+                question: "Câu 5. Loại công cụ nào gắn liền với nền văn minh thông tin?",
+                options: [
+                    "Máy phát điện.",
+                    "Máy tính điện tử.",
+                    "Đồng hồ.",
+                    "Động cơ hơi nước."
+                ],
+                correct: 1,
+                hint: "Động cơ hơi nước gắn với văn minh công nghiệp; còn văn minh thông tin gắn với thiết bị xử lí dữ liệu tự động.",
+                explanation: "Sự ra đời và phát triển mạnh mẽ của máy tính điện tử là công cụ lao động đặc trưng mở ra kỉ nguyên nền văn minh thông tin."
+            },
+            {
+                id: 6,
+                zone: 1,
+                topic: "Trạm 1: Dữ liệu & Thiết bị số",
+                question: "Câu 6. Chọn nhóm từ thích hợp điền vào đoạn sau: Ngành tin học gắn liền với…… và ……máy tính điện tử.",
+                options: [
+                    "tiêu thụ, sự phát triển.",
+                    "sự phát triển, tiêu thụ.",
+                    "sử dụng, tiêu thụ.",
+                    "sự phát triển, sử dụng."
+                ],
+                correct: 3,
+                hint: "Ngành Tin học hình thành và lớn mạnh song hành với quá trình chế tạo nâng cấp và khai thác ứng dụng máy tính.",
+                explanation: "Ngành Tin học gắn liền với sự phát triển và sử dụng máy tính điện tử để lưu trữ, xử lí và truyền tải thông tin."
+            },
+            {
+                id: 7,
+                zone: 1,
+                topic: "Trạm 1: Dữ liệu & Thiết bị số",
+                question: "Câu 7. Các kiểu dữ liệu được đề cập trong chương trình tin học phổ thông là?",
+                options: [
+                    "Văn bản, số",
+                    "Văn bản, số, hình ảnh",
+                    "Văn bản, số, hình ảnh, âm thanh",
+                    "Văn bản, số, hình ảnh, âm thanh và lôgic"
+                ],
+                correct: 3,
+                hint: "Ngoài 4 kiểu dữ liệu đa phương tiện quen thuộc còn có kiểu dữ liệu chỉ nhận hai giá trị Đúng/Sai.",
+                explanation: "Chương trình Tin học phổ thông đề cập đầy đủ 5 kiểu dữ liệu cơ bản: Văn bản, số, hình ảnh, âm thanh và dữ liệu lôgic."
+            },
+
+            // --- TRẠM 2: HỆ NHỊ PHÂN & LÔGIC (CÂU 8 - 17) ---
+            {
+                id: 8,
+                zone: 2,
+                topic: "Trạm 2: Hệ nhị phân & Lôgic",
+                question: "Câu 8. Dãy nào biểu diễn dữ liệu hệ nhị phân?",
+                options: [
+                    "11100101",
+                    "11020111",
+                    "000CD11",
+                    "0000A1"
+                ],
+                correct: 0,
+                hint: "Hệ nhị phân (cơ số 2) chỉ sử dụng duy nhất 2 chữ số là 0 và 1.",
+                explanation: "Dãy 11100101 chỉ gồm hai chữ số 0 và 1 nên biểu diễn dữ liệu trong hệ nhị phân. Các dãy còn lại chứa chữ số 2 hoặc chữ cái A, C, D."
+            },
+            {
+                id: 9,
+                zone: 2,
+                topic: "Trạm 2: Hệ nhị phân & Lôgic",
+                question: "Câu 9. Trong các bộ mã dưới đây, bộ nào không hỗ trợ gõ Tiếng việt?",
+                options: [
+                    "Unicode",
+                    "ACSII",
+                    "VNI",
+                    "TCVN"
+                ],
+                correct: 1,
+                hint: "Bộ mã 7-bit chuẩn của Mỹ chỉ gồm 128 kí tự tiếng Anh cơ bản.",
+                explanation: "Bảng mã ASCII (viết trong đề là ACSII) chỉ dùng 7 bit để mã hóa 128 kí tự tiếng Anh cơ bản nên không hỗ trợ các kí tự tiếng Việt có dấu."
+            },
+            {
+                id: 10,
+                zone: 2,
+                topic: "Trạm 2: Hệ nhị phân & Lôgic",
+                question: "Câu 10. Theo qui tắc cộng 2 số nhị phân, thì 0 + 1 = ?",
+                options: [
+                    "0",
+                    "1",
+                    "11",
+                    "10"
+                ],
+                correct: 1,
+                hint: "Quy tắc cộng nhị phân cơ bản: 0 + 0 = 0; 0 + 1 = 1; 1 + 0 = 1; 1 + 1 = 10.",
+                explanation: "Theo bảng cộng hai số nhị phân 1 bit: 0 + 1 = 1 (không nhớ)."
+            },
+            {
+                id: 11,
+                zone: 2,
+                topic: "Trạm 2: Hệ nhị phân & Lôgic",
+                question: "Câu 11. Theo qui tắc nhân 2 số nhị phân, thì 0 × 0 = ?",
+                options: [
+                    "0",
+                    "1",
+                    "11",
+                    "10"
+                ],
+                correct: 0,
+                hint: "Phép nhân hai bit giống hệt phép nhân số học thông thường: chỉ bằng 1 khi cả hai thừa số đều bằng 1.",
+                explanation: "Theo bảng nhân nhị phân: 0 × 0 = 0, 0 × 1 = 0, 1 × 0 = 0 và 1 × 1 = 1."
+            },
+            {
+                id: 12,
+                zone: 2,
+                topic: "Trạm 2: Hệ nhị phân & Lôgic",
+                question: "Câu 12. Số 9₁₀ (9 trong hệ thập phân) được biểu diễn trong hệ nhị phân là?",
+                options: [
+                    "1010",
+                    "1001",
+                    "1100",
+                    "1110"
+                ],
+                correct: 1,
+                hint: "Phân tích 9 = 8 + 1 = 1×2³ + 0×2² + 0×2¹ + 1×2⁰.",
+                explanation: "Chia liên tiếp 9 cho 2 lấy phần dư từ dưới lên: 9 = 8 + 1 = 1×2³ + 0×2² + 0×2¹ + 1×2⁰ = 1001₂."
+            },
+            {
+                id: 13,
+                zone: 2,
+                topic: "Trạm 2: Hệ nhị phân & Lôgic",
+                question: "Câu 13. Kết quả sau khi đổi số 1100 từ hệ cơ số 2 sang hệ cơ số 10 là?",
+                options: [
+                    "10",
+                    "11",
+                    "12",
+                    "13"
+                ],
+                correct: 2,
+                hint: "Tính tổng lũy thừa của 2: 1×2³ + 1×2² + 0×2¹ + 0×2⁰.",
+                explanation: "1100₂ = 1×2³ + 1×2² + 0×2¹ + 0×2⁰ = 8 + 4 + 0 + 0 = 12₁₀."
+            },
+            {
+                id: 14,
+                zone: 2,
+                topic: "Trạm 2: Hệ nhị phân & Lôgic",
+                question: "Câu 14. Mệnh đề có tính chất nào sau đây?",
+                options: [
+                    "Chỉ đúng.",
+                    "Chỉ sai.",
+                    "Đúng hoặc sai.",
+                    "Đúng và sai."
+                ],
+                correct: 2,
+                hint: "Một khẳng định có tính xác định chân trị rõ ràng, không thể vừa đúng vừa sai.",
+                explanation: "Mệnh đề là một phát biểu khẳng định có tính chất hoặc đúng hoặc sai (nhận một trong hai giá trị lôgic True hoặc False)."
+            },
+            {
+                id: 15,
+                zone: 2,
+                topic: "Trạm 2: Hệ nhị phân & Lôgic",
+                question: "Câu 15. Phép hội, hay còn gọi là phép nhân lôgic được kí hiệu bởi từ tiếng anh nào?",
+                options: [
+                    "OR.",
+                    "AND.",
+                    "NOT.",
+                    "XOR."
+                ],
+                correct: 1,
+                hint: "Phép hội (VÀ) chỉ đúng khi cả hai mệnh đề thành phần cùng đúng.",
+                explanation: "Trong đại số lôgic, phép hội (nhân lôgic) được kí hiệu là AND; phép tuyển là OR và phép phủ định là NOT."
+            },
+            {
+                id: 16,
+                zone: 2,
+                topic: "Trạm 2: Hệ nhị phân & Lôgic",
+                question: "Câu 16. Cần ít nhất bao nhiêu bit để biểu diễn dữ liệu lôgic?",
+                options: [
+                    "0.",
+                    "1.",
+                    "2.",
+                    "3."
+                ],
+                correct: 1,
+                hint: "Dữ liệu lôgic chỉ có 2 trạng thái (Đúng = 1, Sai = 0).",
+                explanation: "Dữ liệu lôgic chỉ có hai giá trị là Đúng (True) hoặc Sai (False) nên chỉ cần tối thiểu 1 bit (1 biểu diễn Đúng, 0 biểu diễn Sai)."
+            },
+            {
+                id: 17,
+                zone: 2,
+                topic: "Trạm 2: Hệ nhị phân & Lôgic",
+                question: "Câu 17. Kết quả phép nhân lôgic của 2 mệnh đề: “Nam chăm chỉ” và “Nam học rất giỏi”?",
+                options: [
+                    "Nam chăm chỉ và Nam học rất giỏi.",
+                    "Nam học rất giỏi hoặc Nam chăm chỉ.",
+                    "Nam không chăm chỉ và Nam học rất giỏi.",
+                    "Nam chăm chỉ nhưng Nam không học giỏi."
+                ],
+                correct: 0,
+                hint: "Phép nhân lôgic (AND) nối hai mệnh đề bằng từ liên kết 'và'.",
+                explanation: "Phép nhân lôgic (hội - AND) của hai mệnh đề P và Q được phát biểu là 'P và Q', tức là: 'Nam chăm chỉ và Nam học rất giỏi'."
+            },
+
+            // --- TRẠM 3: SỐ HÓA ÂM THANH & HÌNH ẢNH (CÂU 18 - 22) ---
+            {
+                id: 18,
+                zone: 3,
+                topic: "Trạm 3: Số hóa Âm thanh & Hình ảnh",
+                question: "Câu 18. Phương pháp điều chế mã xung được thực hiện qua mấy bước?",
+                options: [
+                    "1.",
+                    "2.",
+                    "3.",
+                    "4."
+                ],
+                correct: 2,
+                hint: "Gồm: Lấy mẫu tín hiệu -> Lượng tử hóa -> Mã hóa nhị phân.",
+                explanation: "Phương pháp điều chế mã xung (PCM) để số hóa âm thanh gồm 3 bước cơ bản: (1) Lấy mẫu, (2) Lượng tử hóa và (3) Mã hóa thành dãy bit."
+            },
+            {
+                id: 19,
+                zone: 3,
+                topic: "Trạm 3: Số hóa Âm thanh & Hình ảnh",
+                question: "Câu 19. Chu kì lấy mẫu là gì?",
+                options: [
+                    "Khoảng thời gian giữa 2 lần điều chế mã xung.",
+                    "Khoảng thời gian giữa 3 lần lấy mã xung.",
+                    "Khoảng thời gian giữa 2 lần lấy mã xung.",
+                    "Là thời điểm cách đều nhau."
+                ],
+                correct: 2,
+                hint: "Khi số hóa âm thanh, thiết bị đo biên độ tín hiệu theo những khoảng thời gian đều đặn liên tiếp.",
+                explanation: "Chu kì lấy mẫu là khoảng thời gian đều đặn giữa 2 lần lấy mẫu (lấy mã xung) liên tiếp khi chuyển đổi âm thanh tương tự sang âm thanh số."
+            },
+            {
+                id: 20,
+                zone: 3,
+                topic: "Trạm 3: Số hóa Âm thanh & Hình ảnh",
+                question: "Câu 20. Ảnh bitmap nguyên gốc được lưu vào các tệp có phần mở rộng là",
+                options: [
+                    ".PNG.",
+                    ".jpg.",
+                    ".bmp.",
+                    ".pic."
+                ],
+                correct: 2,
+                hint: "Tên định dạng viết tắt trực tiếp từ 3 chữ cái của từ 'BitMaP'.",
+                explanation: "Ảnh bitmap nguyên gốc không nén của hệ điều hành Windows được lưu trữ với phần mở rộng tiêu chuẩn là .bmp."
+            },
+            {
+                id: 21,
+                zone: 3,
+                topic: "Trạm 3: Số hóa Âm thanh & Hình ảnh",
+                question: "Câu 21. Ảnh xám thông dụng có độ sâu màu là bao nhiêu bit?",
+                options: [
+                    "4.",
+                    "8.",
+                    "32.",
+                    "64."
+                ],
+                correct: 1,
+                hint: "Với n bit sẽ biểu diễn được 2ⁿ mức xám (ảnh xám thông dụng có 256 sắc độ xám từ đen đến trắng).",
+                explanation: "Ảnh xám thông dụng sử dụng 1 byte = 8 bit cho mỗi điểm ảnh, biểu diễn được 2⁸ = 256 sắc độ xám khác nhau."
+            },
+            {
+                id: 22,
+                zone: 3,
+                topic: "Trạm 3: Số hóa Âm thanh & Hình ảnh",
+                question: "Câu 22. Các thiết bị âm thanh số cần có mạch điện tử DAC làm gì?",
+                options: [
+                    "Dẫn truyền điện.",
+                    "Tạo lại tín hiệu tương tự từ tín hiệu số để phát ra loa hoặc tai nghe.",
+                    "Dẫn truyền xung âm thanh.",
+                    "Không có chức năng gì."
+                ],
+                correct: 1,
+                hint: "DAC là viết tắt của Digital-to-Analog Converter (Bộ chuyển đổi Số sang Tương tự).",
+                explanation: "Mạch DAC (Digital-to-Analog Converter) có nhiệm vụ chuyển đổi dữ liệu âm thanh số thành tín hiệu điện tương tự để phát ra loa hoặc tai nghe cho tai người nghe được."
+            },
+
+            // --- TRẠM 4: MẠNG MÁY TÍNH, CLOUD & IOT (CÂU 23 - 28) ---
+            {
+                id: 23,
+                zone: 4,
+                topic: "Trạm 4: Mạng máy tính, Cloud & IoT",
+                question: "Câu 23. Điện thoại thông minh khác với điện thoại di động thường ở điểm nào?",
+                options: [
+                    "Có danh bạ.",
+                    "Có thể nhắn tin.",
+                    "Có thể kết nối Internet.",
+                    "Có hệ điều hành và có thể chạy được một số ứng dụng."
+                ],
+                correct: 3,
+                hint: "Điện thoại thông minh hoạt động giống như một máy tính thu nhỏ nhờ phần mềm nền tảng quản lí phần cứng và app.",
+                explanation: "Điểm khác biệt cốt lõi của điện thoại thông minh (Smartphone) là được trang bị hệ điều hành (Android, iOS...) và cho phép cài đặt, chạy nhiều ứng dụng đa dạng."
+            },
+            {
+                id: 24,
+                zone: 4,
+                topic: "Trạm 4: Mạng máy tính, Cloud & IoT",
+                question: "Câu 24. Các PDA dạng điện thoại di động và máy tính bảng hiện nay đều chạy trên hệ điều hành phổ biến nào?",
+                options: [
+                    "iOS của hãng Apple",
+                    "Android của hãng Google",
+                    "Cả A, B đều đúng",
+                    "Cả A, B đều sai"
+                ],
+                correct: 2,
+                hint: "Hai nền tảng di động chiếm thị phần áp đảo trên toàn cầu hiện nay.",
+                explanation: "Các thiết bị di động thông minh (smartphone, máy tính bảng) hiện nay chủ yếu chạy trên hai hệ điều hành phổ biến là iOS (Apple) và Android (Google)."
+            },
+            {
+                id: 25,
+                zone: 4,
+                topic: "Trạm 4: Mạng máy tính, Cloud & IoT",
+                question: "Câu 25. Phạm vi sử dụng của internet là?",
+                options: [
+                    "Chỉ trong gia đình.",
+                    "Chỉ trong cơ quan.",
+                    "Chỉ ở trên máy tính và điện thoại.",
+                    "Toàn cầu."
+                ],
+                correct: 3,
+                hint: "Internet là mạng liên kết hàng tỉ máy tính và thiết bị thông minh khắp các châu lục.",
+                explanation: "Internet là mạng máy tính khổng lồ kết nối hàng tỉ thiết bị trên phạm vi toàn cầu."
+            },
+            {
+                id: 26,
+                zone: 4,
+                topic: "Trạm 4: Mạng máy tính, Cloud & IoT",
+                question: "Câu 26. Các LAN có thể kết nối với nhau thông qua thiết bị nào?",
+                options: [
+                    "Switch.",
+                    "HUB.",
+                    "Router.",
+                    "Không có."
+                ],
+                correct: 2,
+                hint: "Thiết bị định tuyến dùng để dẫn đường gói tin giữa các mạng khác nhau.",
+                explanation: "Bộ định tuyến (Router) là thiết bị mạng dùng để kết nối các mạng cục bộ (LAN) với nhau và kết nối mạng LAN với Internet."
+            },
+            {
+                id: 27,
+                zone: 4,
+                topic: "Trạm 4: Mạng máy tính, Cloud & IoT",
+                question: "Câu 27. Phát biểu nào đúng?",
+                options: [
+                    "Bất cứ dịch vụ trực tuyến nào (dịch vụ tương tác qua Internet) đều là dịch vụ đám mây.",
+                    "Báo điện tử đăng tin tức hàng ngày là dịch vụ đám mây.",
+                    "Nhắn tin ngắn trên điện thoại (SMS) là sử dụng dịch vụ đám mây.",
+                    "Web-mail (thư điện tử trên giao diện web) là dịch vụ đám mây."
+                ],
+                correct: 3,
+                hint: "Dịch vụ đám mây cung cấp tài nguyên lưu trữ và phần mềm xử lí trực tiếp trên máy chủ từ xa qua Internet (như Gmail, Google Drive).",
+                explanation: "Web-mail (như Gmail, Outlook Web) lưu trữ hộp thư và chạy ứng dụng xử lí thư trực tiếp trên hạ tầng điện toán đám mây."
+            },
+            {
+                id: 28,
+                zone: 4,
+                topic: "Trạm 4: Mạng máy tính, Cloud & IoT",
+                question: "Câu 28. Phát biểu nào đúng?",
+                options: [
+                    "IoT là mạng kết nối các thiết bị thông minh thông qua mạng Internet nhằm thu thập dữ liệu trên phạm vi toàn cầu.",
+                    "IoT là mạng của các thiết bị thông minh nhằm thu thập và xử lí dữ liệu tự động.",
+                    "IoT là mạng của các thiết bị tiếp nhận tín hiệu.",
+                    "IoT là mạng của các máy tính, nhằm trao đổi dữ liệu với nhau."
+                ],
+                correct: 0,
+                hint: "IoT (Internet of Things - Internet vạn vật) kết nối các cảm biến và thiết bị thông minh qua Internet.",
+                explanation: "IoT (Internet vạn vật) là mạng kết nối các thiết bị thông minh và cảm biến thông qua mạng Internet nhằm thu thập, trao đổi dữ liệu trên phạm vi toàn cầu."
+            }
+        ];
+
+        /* ==========================================================================
+           5. CYBER ARENA GAME CONTROLLER
+           ========================================================================== */
+        class CyberArenaGame {
+            constructor() {
+                this.bank = [];
+                this.sessionQuestions = [];
+                this.currentIdx = 0;
+                this.score = 0;
+                this.correctCount = 0;
+                this.streak = 0;
+                this.maxStreak = 0;
+                this.playerName = "Coder 10A1";
+                this.selectedMode = "ALL";
+                this.completedNodes = new Set();
+                this.sessionResults = []; // { id, zone, question, isCorrect, correctOptText }
+
+                // Power-ups state
+                this.used5050 = false;
+                this.usedHint = false;
+                this.usedShield = false;
+                this.shieldActive = false;
+
+                // Question state
+                this.answeredCurrent = false;
+
+                // Timer 30s
+                this.timerDuration = 30;
+                this.timeLeft = 30;
+                this.timerInterval = null;
+                this.isTimerPaused = false;
+            }
+
+            init() {
+                this.loadBank();
+                document.getElementById('startRobotContainer').innerHTML = getAiRobotSvg('idle');
+                document.getElementById('playRobotContainer').innerHTML = getAiRobotSvg('idle');
+
+                // Keyboard Shortcuts (A/B/C/D or 1/2/3/4 or Enter/Space for Next)
+                window.addEventListener('keydown', (e) => {
+                    const playScreen = document.getElementById('screen-play');
+                    if (playScreen.classList.contains('hidden')) return;
+
+                    const key = e.key.toLowerCase();
+                    if (!this.answeredCurrent) {
+                        if (key === 'a' || key === '1') this.selectOption(0);
+                        else if (key === 'b' || key === '2') this.selectOption(1);
+                        else if (key === 'c' || key === '3') this.selectOption(2);
+                        else if (key === 'd' || key === '4') this.selectOption(3);
+                    } else if (key === 'enter' || key === ' ') {
+                        e.preventDefault();
+                        this.nextQuestion();
+                    }
+                });
+            }
+
+            loadBank() {
+                const saved = localStorage.getItem('cyber_arena_tin10_bank');
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            this.bank = parsed;
+                            return;
+                        }
+                    } catch (e) {}
+                }
+                this.bank = JSON.parse(JSON.stringify(DEFAULT_INFORMATICS_10_QUESTIONS));
+            }
+
+            saveBank() {
+                localStorage.setItem('cyber_arena_tin10_bank', JSON.stringify(this.bank));
+            }
+
+            goToScreen(screenName) {
+                this.stopTimer();
+                ['screen-start', 'screen-map', 'screen-play', 'screen-summary'].forEach(id => {
+                    document.getElementById(id).classList.add('hidden');
+                });
+                document.getElementById(`screen-${screenName}`).classList.remove('hidden');
+
+                const mapBtn = document.getElementById('headerMapBtn');
+                if (screenName === 'play' || screenName === 'summary') {
+                    mapBtn.classList.remove('hidden');
+                    mapBtn.classList.add('flex');
+                } else {
+                    mapBtn.classList.add('hidden');
+                    mapBtn.classList.remove('flex');
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            startSession() {
+                soundFX.playClick();
+                const nameInput = document.getElementById('playerNameInput').value.trim();
+                this.playerName = nameInput || "Coder 10A1";
+                this.selectedMode = document.getElementById('gameModeSelect').value;
+                const shouldShuffle = document.getElementById('shuffleQuestionsCheck').checked;
+
+                if (this.selectedMode === 'ZONE') {
+                    this.openNetworkMap();
+                    return;
+                }
+
+                let pool = JSON.parse(JSON.stringify(this.bank));
+                if (this.selectedMode === 'SPEED15') {
+                    pool = this.shuffleArray(pool).slice(0, 15);
+                } else if (shouldShuffle) {
+                    pool = this.shuffleArray(pool);
+                }
+
+                this.beginQuestionRun(pool);
+            }
+
+            openNetworkMap() {
+                soundFX.playClick();
+                this.renderZonesGrid();
+                document.getElementById('mapTotalXp').innerText = `${this.score} XP`;
+                this.goToScreen('map');
+            }
+
+            renderZonesGrid() {
+                const container = document.getElementById('zonesGridContainer');
+                const colorStyles = {
+                    cyan: { bg: 'bg-cyan-50', border: 'border-cyan-300', badge: 'bg-cyan-600 text-white', iconBox: 'bg-cyan-100 text-cyan-700', btn: 'bg-cyan-600 hover:bg-cyan-700 text-white' },
+                    violet: { bg: 'bg-violet-50', border: 'border-violet-300', badge: 'bg-violet-600 text-white', iconBox: 'bg-violet-100 text-violet-700', btn: 'bg-violet-600 hover:bg-violet-700 text-white' },
+                    emerald: { bg: 'bg-emerald-50', border: 'border-emerald-300', badge: 'bg-emerald-600 text-white', iconBox: 'bg-emerald-100 text-emerald-700', btn: 'bg-emerald-600 hover:bg-emerald-700 text-white' },
+                    amber: { bg: 'bg-amber-50', border: 'border-amber-300', badge: 'bg-amber-500 text-white', iconBox: 'bg-amber-100 text-amber-700', btn: 'bg-amber-500 hover:bg-amber-600 text-white' }
+                };
+
+                let html = '';
+                ZONES_META.forEach(z => {
+                    const zoneQs = this.bank.filter(q => q.zone === z.id);
+                    const doneCount = zoneQs.filter(q => this.completedNodes.has(q.id)).length;
+                    const st = colorStyles[z.color];
+
+                    html += `
+                        <div class="cyber-glass rounded-3xl p-5 border-2 ${st.border} flex flex-col justify-between gap-4 hover:shadow-xl transition">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-2xl ${st.iconBox} flex items-center justify-center text-xl shrink-0">
+                                        <i class="fa-solid ${z.icon}"></i>
+                                    </div>
+                                    <div>
+                                        <span class="px-2.5 py-0.5 rounded-md ${st.badge} font-mono-code text-[10px] font-bold">${z.range}</span>
+                                        <h3 class="font-display font-bold text-lg text-slate-900 mt-1">${z.title}</h3>
+                                    </div>
+                                </div>
+                                <span class="font-mono-code text-xs font-extrabold text-slate-600 bg-white px-2.5 py-1 rounded-xl border border-slate-200">
+                                    ${doneCount}/${zoneQs.length}
+                                </span>
+                            </div>
+
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${z.desc}</p>
+
+                            <button onclick="game.startZoneRun(${z.id})" class="w-full py-3 px-4 rounded-2xl ${st.btn} font-display font-bold text-sm shadow flex items-center justify-center gap-2 transition cursor-pointer">
+                                <i class="fa-solid fa-terminal"></i>
+                                <span>TRUY CẬP TRẠM ${z.id} (${zoneQs.length} CÂU)</span>
+                            </button>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html;
+            }
+
+            startZoneRun(zoneId) {
+                soundFX.playClick();
+                let pool = this.bank.filter(q => q.zone === zoneId);
+                if (document.getElementById('shuffleQuestionsCheck').checked) {
+                    pool = this.shuffleArray(pool);
+                }
+                this.beginQuestionRun(pool);
+            }
+
+            startAllFromMap() {
+                soundFX.playClick();
+                let pool = [...this.bank];
+                if (document.getElementById('shuffleQuestionsCheck').checked) {
+                    pool = this.shuffleArray(pool);
+                }
+                this.beginQuestionRun(pool);
+            }
+
+            beginQuestionRun(pool) {
+                this.sessionQuestions = pool;
+                this.currentIdx = 0;
+                this.score = 0;
+                this.correctCount = 0;
+                this.streak = 0;
+                this.maxStreak = 0;
+                this.sessionResults = [];
+
+                // Reset Power-ups for new run
+                this.used5050 = false;
+                this.usedHint = false;
+                this.usedShield = false;
+                this.shieldActive = false;
+                document.getElementById('powerup-5050').disabled = false;
+                document.getElementById('powerup-hint').disabled = false;
+                document.getElementById('powerup-shield').disabled = false;
+                document.getElementById('shieldActiveTag').classList.add('hidden');
+
+                document.getElementById('hudPlayerName').innerText = this.playerName;
+                this.goToScreen('play');
+                this.renderCurrentQuestion();
+            }
+
+            renderCurrentQuestion() {
+                this.answeredCurrent = false;
+                const q = this.sessionQuestions[this.currentIdx];
+                const total = this.sessionQuestions.length;
+
+                // Update HUD
+                document.getElementById('hudNodeIndex').innerText = String(this.currentIdx + 1).padStart(2, '0');
+                document.getElementById('hudNodeTotal').innerText = String(total).padStart(2, '0');
+                document.getElementById('hudZoneLabel').innerText = q.topic;
+                document.getElementById('qTopicChip').innerText = q.topic;
+                document.getElementById('questionText').innerText = q.question;
+                document.getElementById('hudScoreXp').innerText = `${this.score} XP`;
+
+                const pct = ((this.currentIdx) / total) * 100;
+                document.getElementById('hudProgressBar').style.width = `${pct}%`;
+
+                // Streak HUD
+                const streakBox = document.getElementById('hudStreakBox');
+                if (this.streak >= 2) {
+                    streakBox.classList.remove('hidden');
+                    streakBox.classList.add('flex');
+                    document.getElementById('hudStreakText').innerText = `Combo x${this.streak}`;
+                } else {
+                    streakBox.classList.add('hidden');
+                }
+
+                // Reset AI Robot & Hint / Explanation boxes
+                document.getElementById('playRobotContainer').innerHTML = getAiRobotSvg('idle');
+                document.getElementById('aiMentorMessage').innerText =
+                    "Đang chờ lệnh giải mã... Chọn A, B, C hoặc D để mở khóa cổng dữ liệu!";
+                document.getElementById('aiHintBox').classList.add('hidden');
+                document.getElementById('explanationBox').classList.add('hidden');
+
+                // Render 4 Cyber Option Cards
+                const container = document.getElementById('optionsContainer');
+                const letters = ['A', 'B', 'C', 'D'];
+                const keyBadgeColors = [
+                    'bg-cyan-100 text-cyan-800 border-cyan-300',
+                    'bg-violet-100 text-violet-800 border-violet-300',
+                    'bg-emerald-100 text-emerald-800 border-emerald-300',
+                    'bg-amber-100 text-amber-800 border-amber-300'
+                ];
+
+                let html = '';
+                q.options.forEach((optText, idx) => {
+                    html += `
+                        <button id="cyber-opt-${idx}" onclick="game.selectOption(${idx})"
+                                class="cyber-option group w-full text-left p-4 rounded-2xl bg-white border-2 border-slate-200 shadow-sm flex items-start gap-3.5 cursor-pointer">
+                            <span class="w-9 h-9 rounded-xl ${keyBadgeColors[idx]} border font-mono-code font-extrabold text-base flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                                ${letters[idx]}
+                            </span>
+                            <span class="text-sm sm:text-base font-bold text-slate-800 leading-snug pt-1">
+                                ${optText}
+                            </span>
+                        </button>
+                    `;
+                });
+                container.innerHTML = html;
+
+                this.resetTimer();
+            }
+
+            selectOption(chosenIdx) {
+                if (this.answeredCurrent) return;
+                const chosenBtn = document.getElementById(`cyber-opt-${chosenIdx}`);
+                if (!chosenBtn || chosenBtn.disabled) return;
+
+                this.answeredCurrent = true;
+                this.stopTimer();
+
+                const q = this.sessionQuestions[this.currentIdx];
+                const isCorrect = (chosenIdx === q.correct);
+                const letters = ['A', 'B', 'C', 'D'];
+
+                // Disable all options
+                for (let i = 0; i < 4; i++) {
+                    const btn = document.getElementById(`cyber-opt-${i}`);
+                    if (btn) btn.disabled = true;
+                }
+
+                const correctBtn = document.getElementById(`cyber-opt-${q.correct}`);
+                let earnedXp = 0;
+
+                if (isCorrect) {
+                    soundFX.playCorrect();
+                    this.completedNodes.add(q.id);
+                    this.correctCount++;
+                    this.streak++;
+                    if (this.streak > this.maxStreak) this.maxStreak = this.streak;
+
+                    const speedBonus = Math.max(0, this.timeLeft * 2);
+                    const comboBonus = this.streak >= 2 ? 20 : 0;
+                    earnedXp = 100 + speedBonus + comboBonus;
+                    this.score += earnedXp;
+
+                    chosenBtn.className = "cyber-option w-full text-left p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 shadow-md flex items-start gap-3.5";
+                    chosenBtn.querySelector('span:first-child').className = "w-9 h-9 rounded-xl bg-emerald-600 text-white font-mono-code font-extrabold text-base flex items-center justify-center shrink-0";
+
+                    document.getElementById('playRobotContainer').innerHTML = getAiRobotSvg('happy');
+                    document.getElementById('aiMentorMessage').innerText =
+                        `Giải mã chính xác! Bạn nhận được +${earnedXp} XP (Thưởng tốc độ: +${speedBonus} XP).`;
+
+                    this.showExplanation(true, "GIẢI MÃ THÀNH CÔNG!", `+${earnedXp} XP`, q.explanation);
+
+                    if (window.confetti) {
+                        confetti({ particleCount: 55, spread: 55, origin: { y: 0.72 } });
+                    }
+                } else {
+                    soundFX.playWrong();
+                    chosenBtn.className = "cyber-option w-full text-left p-4 rounded-2xl bg-rose-50 border-2 border-rose-500 shadow-md flex items-start gap-3.5 animate-shake";
+                    chosenBtn.querySelector('span:first-child').className = "w-9 h-9 rounded-xl bg-rose-600 text-white font-mono-code font-extrabold text-base flex items-center justify-center shrink-0";
+
+                    if (correctBtn) {
+                        correctBtn.className = "cyber-option w-full text-left p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 shadow-md flex items-start gap-3.5";
+                        correctBtn.querySelector('span:first-child').className = "w-9 h-9 rounded-xl bg-emerald-600 text-white font-mono-code font-extrabold text-base flex items-center justify-center shrink-0";
+                    }
+
+                    if (this.shieldActive) {
+                        this.shieldActive = false;
+                        document.getElementById('shieldActiveTag').classList.add('hidden');
+                        document.getElementById('aiMentorMessage').innerText =
+                            "Khiên bảo vệ đã kích hoạt! Chuỗi Combo của bạn được giữ nguyên!";
+                    } else {
+                        this.streak = 0;
+                        document.getElementById('aiMentorMessage').innerText =
+                            `Tín hiệu bị nhiễu! Đáp án chính xác phải là (${letters[q.correct]}).`;
+                    }
+
+                    document.getElementById('playRobotContainer').innerHTML = getAiRobotSvg('warning');
+                    this.showExplanation(false, `CHƯA CHÍNH XÁC • ĐÁP ÁN ĐÚNG: ${letters[q.correct]}`, "+0 XP", q.explanation);
+                }
+
+                // Log result for summary breakdown
+                this.sessionResults.push({
+                    id: q.id,
+                    zone: q.zone,
+                    question: q.question,
+                    isCorrect: isCorrect,
+                    correctOptText: `${letters[q.correct]}. ${q.options[q.correct]}`
+                });
+
+                document.getElementById('hudScoreXp').innerText = `${this.score} XP`;
+                if (this.currentIdx === this.sessionQuestions.length - 1) {
+                    document.getElementById('nextNodeBtn').querySelector('span').innerText = "XEM BÁO CÁO TỔNG KẾT";
+                } else {
+                    document.getElementById('nextNodeBtn').querySelector('span').innerText = "CỔNG TIẾP THEO";
+                }
+            }
+
+            showExplanation(isSuccess, heading, xpText, detail) {
+                const box = document.getElementById('explanationBox');
+                const titleRow = document.getElementById('expTitleRow');
+                const icon = document.getElementById('expIcon');
+                const headingEl = document.getElementById('expHeadingText');
+                const badge = document.getElementById('expXpBadge');
+                const detailEl = document.getElementById('expDetailText');
+
+                box.classList.remove('hidden');
+                if (isSuccess) {
+                    box.className = "mt-5 p-4 sm:p-5 rounded-2xl border-2 bg-emerald-50/95 border-emerald-400 space-y-2 animate-pop";
+                    titleRow.className = "flex items-center gap-2 font-display font-bold text-base sm:text-lg text-emerald-800";
+                    icon.className = "fa-solid fa-circle-check text-emerald-600 text-xl";
+                    badge.className = "font-mono-code text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-200 text-emerald-950";
+                } else {
+                    box.className = "mt-5 p-4 sm:p-5 rounded-2xl border-2 bg-amber-50/95 border-amber-400 space-y-2 animate-pop";
+                    titleRow.className = "flex items-center gap-2 font-display font-bold text-base sm:text-lg text-amber-900";
+                    icon.className = "fa-solid fa-triangle-exclamation text-amber-600 text-xl";
+                    badge.className = "font-mono-code text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-200 text-rose-900";
+                }
+
+                headingEl.innerText = heading;
+                badge.innerText = xpText;
+                detailEl.innerText = detail;
+            }
+
+            nextQuestion() {
+                soundFX.playClick();
+                this.currentIdx++;
+                if (this.currentIdx < this.sessionQuestions.length) {
+                    this.renderCurrentQuestion();
+                } else {
+                    this.showSummary();
+                }
+            }
+
+            /* ==========================================================================
+               6. CYBER POWER-UPS (50:50, AI MENTOR HINT, STREAK SHIELD)
+               ========================================================================== */
+            usePowerup5050() {
+                if (this.used5050 || this.answeredCurrent) return;
+                soundFX.playPowerup();
+                this.used5050 = true;
+                document.getElementById('powerup-5050').disabled = true;
+
+                const q = this.sessionQuestions[this.currentIdx];
+                const wrongIndices = [0, 1, 2, 3].filter(i => i !== q.correct);
+                const toHide = this.shuffleArray(wrongIndices).slice(0, 2);
+
+                toHide.forEach(idx => {
+                    const btn = document.getElementById(`cyber-opt-${idx}`);
+                    if (btn) {
+                        btn.disabled = true;
+                        btn.classList.add('opacity-25', 'line-through', 'cursor-not-allowed');
+                    }
+                });
+
+                document.getElementById('aiMentorMessage').innerText =
+                    "Bộ lọc nhiễu 50:50 đã loại bỏ 2 phương án gây nhiễu!";
+            }
+
+            usePowerupHint() {
+                if (this.usedHint || this.answeredCurrent) return;
+                soundFX.playPowerup();
+                this.usedHint = true;
+                document.getElementById('powerup-hint').disabled = true;
+
+                const q = this.sessionQuestions[this.currentIdx];
+                document.getElementById('aiHintText').innerText = q.hint || "Hãy phân tích kĩ từ khóa trọng tâm trong câu hỏi!";
+                document.getElementById('aiHintBox').classList.remove('hidden');
+                document.getElementById('aiMentorMessage').innerText =
+                    "AI Mentor đã mở khóa gợi ý phân tích dữ liệu cho bạn!";
+            }
+
+            usePowerupShield() {
+                if (this.usedShield || this.answeredCurrent) return;
+                soundFX.playPowerup();
+                this.usedShield = true;
+                this.shieldActive = true;
+                document.getElementById('powerup-shield').disabled = true;
+                document.getElementById('shieldActiveTag').classList.remove('hidden');
+                document.getElementById('aiMentorMessage').innerText =
+                    "Khiên bảo vệ đã kích hoạt! Nếu trả lời sai câu này bạn vẫn giữ được chuỗi Combo!";
+            }
+
+            /* ==========================================================================
+               7. TIMER CONTROLS (30 SECONDS)
+               ========================================================================== */
+            resetTimer() {
+                this.stopTimer();
+                this.timeLeft = this.timerDuration;
+                this.isTimerPaused = false;
+                document.getElementById('hudTimerIcon').className = 'fa-solid fa-pause';
+                this.updateTimerUI();
+
+                this.timerInterval = setInterval(() => {
+                    if (this.timeLeft > 0) {
+                        this.timeLeft--;
+                        this.updateTimerUI();
+                    } else {
+                        this.stopTimer();
+                        soundFX.playWrong();
+                        document.getElementById('aiMentorMessage').innerText =
+                            "Hết thời gian 30 giây! Bạn hãy chọn đáp án để tiếp tục mở cổng nhé.";
+                    }
+                }, 1000);
+            }
+
+            stopTimer() {
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+            }
+
+            toggleTimer() {
+                soundFX.playClick();
+                if (this.isTimerPaused) {
+                    this.isTimerPaused = false;
+                    document.getElementById('hudTimerIcon').className = 'fa-solid fa-pause';
+                    this.timerInterval = setInterval(() => {
+                        if (this.timeLeft > 0) {
+                            this.timeLeft--;
+                            this.updateTimerUI();
+                        } else {
+                            this.stopTimer();
+                        }
+                    }, 1000);
+                } else {
+                    this.stopTimer();
+                    this.isTimerPaused = true;
+                    document.getElementById('hudTimerIcon').className = 'fa-solid fa-play';
+                }
+            }
+
+            updateTimerUI() {
+                const textEl = document.getElementById('hudTimerText');
+                const badgeEl = document.getElementById('hudTimerBadge');
+                textEl.innerText = `${this.timeLeft}s`;
+                if (this.timeLeft <= 7) {
+                    badgeEl.className = "flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-600 text-white font-mono-code font-extrabold text-sm animate-pulse";
+                } else {
+                    badgeEl.className = "flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-mono-code font-extrabold text-sm";
+                }
+            }
+
+            /* ==========================================================================
+               8. SUMMARY & PERFORMANCE ANALYTICS
+               ========================================================================== */
+            showSummary() {
+                this.stopTimer();
+                document.getElementById('hudProgressBar').style.width = '100%';
+                this.goToScreen('summary');
+
+                const total = this.sessionQuestions.length;
+                const accuracy = total > 0 ? Math.round((this.correctCount / total) * 100) : 0;
+
+                document.getElementById('sumTotalXp').innerText = this.score;
+                document.getElementById('sumCorrectRatio').innerText = `${this.correctCount}/${total}`;
+                document.getElementById('sumAccuracyPct').innerText = `${accuracy}%`;
+                document.getElementById('sumMaxStreak').innerText = this.maxStreak;
+                document.getElementById('summaryPlayerSubtitle').innerText =
+                    `Chúc mừng ${this.playerName} đã hoàn thành nhiệm vụ giải mã Tin học 10!`;
+
+                const rankTitle = document.getElementById('summaryRankTitle');
+                const aiRec = document.getElementById('aiRecommendationText');
+
+                if (accuracy >= 85) {
+                    rankTitle.innerText = "🏆 BẬC THẦY CÔNG NGHỆ SỐ";
+                    aiRec.innerText = "Xuất sắc! Bạn làm chủ toàn diện kiến thức từ hệ nhị phân, lôgic, số hóa đến Cloud & IoT. Sẵn sàng chinh phục điểm 10 giữa kì!";
+                } else if (accuracy >= 65) {
+                    rankTitle.innerText = "⚡ KIẾN TRÚC SƯ MẠNG TRI THỨC";
+                    aiRec.innerText = "Rất tốt! Bạn nắm vững đa số kiến thức cốt lõi. Hãy rà soát lại các câu sai bên dưới (đặc biệt là quy tắc đổi nhị phân và số hóa) để đạt điểm tối đa.";
+                } else {
+                    rankTitle.innerText = "🛰️ TÂN BINH KĨ THUẬT SỐ";
+                    aiRec.innerText = "Khởi đầu tốt! Hãy luyện tập lại theo từng Trạm chuyên đề và đọc kĩ phần giải thích sau mỗi câu để củng cố kiến thức nhé.";
+                }
+
+                // Topic Breakdown Bars
+                const breakdownBox = document.getElementById('topicBreakdownContainer');
+                let barsHtml = '';
+                ZONES_META.forEach(z => {
+                    const zoneResults = this.sessionResults.filter(r => r.zone === z.id);
+                    if (zoneResults.length === 0) return;
+                    const rightInZone = zoneResults.filter(r => r.isCorrect).length;
+                    const zPct = Math.round((rightInZone / zoneResults.length) * 100);
+
+                    barsHtml += `
+                        <div class="space-y-1">
+                            <div class="flex justify-between font-bold text-slate-700">
+                                <span>${z.title}</span>
+                                <span class="font-mono-code text-sky-700">${rightInZone}/${zoneResults.length} (${zPct}%)</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-cyan-500 to-violet-600 rounded-full" style="width: ${zPct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+                breakdownBox.innerHTML = barsHtml;
+
+                // Wrong Answers List
+                const wrongItems = this.sessionResults.filter(r => !r.isCorrect);
+                const wrongSec = document.getElementById('wrongReviewSection');
+                const wrongList = document.getElementById('wrongReviewList');
+
+                if (wrongItems.length > 0) {
+                    wrongSec.classList.remove('hidden');
+                    wrongList.innerHTML = wrongItems.map(item => `
+                        <div class="p-3 rounded-xl bg-white border border-rose-200">
+                            <p class="font-bold text-slate-800">${item.question}</p>
+                            <p class="text-emerald-700 font-extrabold mt-0.5">Đáp án đúng: ${item.correctOptText}</p>
+                        </div>
+                    `).join('');
+                } else {
+                    wrongSec.classList.add('hidden');
+                }
+
+                soundFX.playCorrect();
+                if (window.confetti) {
+                    confetti({ particleCount: 150, spread: 85, origin: { y: 0.6 } });
+                }
+            }
+
+            /* ==========================================================================
+               9. TEACHER QUESTION BANK MANAGER
+               ========================================================================== */
+            openManagerModal() {
+                soundFX.playClick();
+                this.renderBankList();
+                document.getElementById('managerModal').classList.remove('hidden');
+            }
+
+            closeManagerModal() {
+                soundFX.playClick();
+                document.getElementById('managerModal').classList.add('hidden');
+            }
+
+            renderBankList() {
+                const filter = document.getElementById('bankZoneFilter').value;
+                const container = document.getElementById('bankItemsContainer');
+                let list = [...this.bank];
+                if (filter !== 'ALL') {
+                    list = list.filter(q => String(q.zone) === filter);
+                }
+
+                const letters = ['A', 'B', 'C', 'D'];
+                container.innerHTML = list.map(q => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-mono-code text-[10px] font-bold">Trạm ${q.zone}</span>
+                            <p class="font-bold text-xs sm:text-sm text-slate-900">${q.question}</p>
+                            <p class="text-xs font-bold text-emerald-700">Đáp án đúng: ${letters[q.correct]}. ${q.options[q.correct]}</p>
+                        </div>
+                        <button onclick="game.deleteQuestion(${q.id})" class="text-rose-500 hover:text-rose-700 p-1.5 text-xs cursor-pointer" title="Xóa câu hỏi">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            toggleAddForm() {
+                document.getElementById('addQuestionForm').classList.toggle('hidden');
+            }
+
+            saveNewQuestion() {
+                const zone = parseInt(document.getElementById('newQZone').value);
+                const question = document.getElementById('newQText').value.trim();
+                const optA = document.getElementById('newOptA').value.trim();
+                const optB = document.getElementById('newOptB').value.trim();
+                const optC = document.getElementById('newOptC').value.trim();
+                const optD = document.getElementById('newOptD').value.trim();
+                const correct = parseInt(document.getElementById('newQCorrect').value);
+                const exp = document.getElementById('newQExp').value.trim() || "Đáp án chính xác theo chương trình Tin học 10.";
+
+                if (!question || !optA || !optB || !optC || !optD) return;
+
+                const zoneMeta = ZONES_META.find(z => z.id === zone);
+                this.bank.push({
+                    id: Date.now(),
+                    zone: zone,
+                    topic: zoneMeta ? zoneMeta.title : "Ôn tập Tin học 10",
+                    question: question,
+                    options: [optA, optB, optC, optD],
+                    correct: correct,
+                    hint: "Hãy vận dụng kiến thức trọng tâm của trạm này để phân tích.",
+                    explanation: exp
+                });
+
+                this.saveBank();
+                this.toggleAddForm();
+                this.renderBankList();
+            }
+
+            deleteQuestion(id) {
+                if (this.bank.length <= 5) return;
+                this.bank = this.bank.filter(q => q.id !== id);
+                this.saveBank();
+                this.renderBankList();
+            }
+
+            resetDefaultBank() {
+                this.bank = JSON.parse(JSON.stringify(DEFAULT_INFORMATICS_10_QUESTIONS));
+                this.saveBank();
+                this.renderBankList();
+            }
+
+            shuffleArray(arr) {
+                const a = [...arr];
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+        }
+
+        // Launch Game on Window Load
+        let game;
+        window.onload = function () {
+            game = new CyberArenaGame();
+            game.init();
+        };
+    </script>
+</body>
+</html>

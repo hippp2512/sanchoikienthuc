@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cờ Cá Ngựa Vật Lý 10 - Trò Chơi Học Tập</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Canvas Confetti for Victory Fireworks -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Font: Be Vietnam Pro -->
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            user-select: none;
+        }
+        
+        /* Glassmorphism & custom visuals */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Responsive board container */
+        .board-container {
+            width: 100%;
+            max-width: 720px;
+            aspect-ratio: 1 / 1;
+        }
+
+        /* Animated Dice CSS */
+        .dice-box {
+            perspective: 600px;
+        }
+        .dice {
+            width: 70px;
+            height: 70px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1s ease-out;
+        }
+        .dice-face {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            border: 3px solid #334155;
+            border-radius: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.1), 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        /* Pulse & Glow Animations */
+        @keyframes active-turn-glow {
+            0%, 100% { box-shadow: 0 0 15px rgba(239, 68, 68, 0.6); }
+            50% { box-shadow: 0 0 25px rgba(239, 68, 68, 0.9); }
+        }
+        .turn-active {
+            animation: active-turn-glow 1.5s infinite;
+        }
+
+        @keyframes hop {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .token-selectable {
+            animation: hop 0.6s infinite ease-in-out;
+            cursor: pointer;
+            filter: drop-shadow(0 0 8px #f59e0b);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-800 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- TOP CONTROL & HEADER BAR -->
+    <header class="bg-slate-800 border-b border-slate-700 text-white px-4 py-3 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-3">
+            <!-- Game Title -->
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-red-500 via-amber-500 to-emerald-500 p-2.5 rounded-xl shadow-md">
+                    <i class="fa-solid fa-chess-knight text-2xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-extrabold tracking-wide bg-gradient-to-r from-amber-300 to-yellow-500 bg-clip-text text-transparent">
+                        CỜ CÁ NGỰA VẬT LÝ 10
+                    </h1>
+                    <p class="text-xs text-slate-400 font-medium">Đấu Trí Lý Thuyết - Chương Trình GDPT 2018</p>
+                </div>
+            </div>
+
+            <!-- Toolbar Controls -->
+            <div class="flex flex-wrap items-center gap-2 md:gap-3 text-sm">
+                <!-- Select Teams -->
+                <div class="bg-slate-700/80 px-3 py-1.5 rounded-lg flex items-center space-x-2 border border-slate-600">
+                    <i class="fa-solid fa-users text-amber-400"></i>
+                    <label class="text-xs text-slate-300 font-semibold hidden sm:inline">Số Đội:</label>
+                    <select id="teamCountSelect" onchange="game.changeTeamCount(this.value)" class="bg-slate-800 text-white font-bold rounded px-2 py-0.5 outline-none border border-slate-600">
+                        <option value="2">2 Đội (Đỏ - Xanh Dương)</option>
+                        <option value="3">3 Đội (Đỏ - Xanh Dương - Vàng)</option>
+                        <option value="4" selected>4 Đội (Đủ Đội)</option>
+                    </select>
+                </div>
+
+                <!-- Easy Spawn Rule Toggle -->
+                <button id="easySpawnBtn" onclick="game.toggleEasySpawn()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg border border-emerald-400 flex items-center space-x-1.5 transition">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span class="text-xs sm:text-sm">Xuất Chuồng Dễ: <strong id="easySpawnStatus">BẬT</strong></span>
+                </button>
+
+                <!-- Timer Settings -->
+                <div class="bg-slate-700/80 px-3 py-1.5 rounded-lg flex items-center space-x-2 border border-slate-600">
+                    <i class="fa-solid fa-clock text-blue-400"></i>
+                    <select id="timerSelect" onchange="game.setTimerConfig(this.value)" class="bg-slate-800 text-white font-bold rounded px-2 py-0.5 outline-none border border-slate-600">
+                        <option value="0">Tắt Đếm Giờ</option>
+                        <option value="15">15 Giây / Câu</option>
+                        <option value="30" selected>30 Giây / Câu</option>
+                    </select>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button id="soundBtn" onclick="soundManager.toggleSound()" class="bg-slate-700 hover:bg-slate-600 text-amber-400 font-bold p-2 rounded-lg border border-slate-600 flex items-center justify-center transition w-10 h-10">
+                    <i class="fa-solid fa-volume-high text-lg" id="soundIcon"></i>
+                </button>
+
+                <!-- Question Bank Button -->
+                <button onclick="game.openQuestionManager()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-lg border border-indigo-400 flex items-center space-x-1.5 transition shadow">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                    <span class="text-xs sm:text-sm">Ngân Hàng Câu Hỏi</span>
+                </button>
+
+                <!-- Reset Game -->
+                <button onclick="game.restartGame()" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-3 py-1.5 rounded-lg border border-rose-400 transition shadow" title="Ván Mới">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN APP CONTENT -->
+    <main class="max-w-7xl mx-auto w-full p-2 md:p-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- LEFT COLUMN: LUDO BOARD CANVAS / SVG (Col 7/12) -->
+        <section class="lg:col-span-7 flex flex-col items-center justify-center">
+            <div class="board-container relative rounded-3xl overflow-hidden shadow-2xl border-4 border-slate-700 bg-slate-800 p-2">
+                <!-- Responsive Interactive SVG Board -->
+                <svg id="ludoBoardSvg" viewBox="0 0 1500 1500" class="w-full h-full rounded-2xl select-none bg-slate-900 shadow-inner">
+                    <!-- Dynamic Board SVG rendered by JS -->
+                </svg>
+            </div>
+            
+            <!-- Dynamic Status Bar under Board -->
+            <div id="boardMessage" class="mt-3 w-full bg-slate-800/90 text-amber-300 border border-slate-700 rounded-xl p-3 text-center text-sm md:text-base font-bold shadow-md flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-circle-info text-sky-400 text-lg"></i>
+                <span id="boardMessageText">Chào mừng đến với Cờ Cá Ngựa Vật Lý 10! Nhấn "TUNG XÚC XẮC" để bắt đầu lượt.</span>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: CONTROLS, DICE & TEAMS STATUS (Col 5/12) -->
+        <section class="lg:col-span-5 flex flex-col space-y-4">
+            
+            <!-- CURRENT TURN CARD & DICE ROLLER -->
+            <div id="turnCard" class="bg-gradient-to-br from-slate-800 to-slate-850 border-2 border-red-500/80 rounded-2xl p-5 shadow-xl text-white transition-all duration-300">
+                <div class="flex justify-between items-center mb-3">
+                    <div class="flex items-center space-x-3">
+                        <span id="activeTeamBadge" class="w-5 h-5 rounded-full bg-red-500 inline-block shadow"></span>
+                        <h2 class="text-xl font-black tracking-wide" id="activeTeamName">ĐỘI ĐỎ ĐẾN LƯỢT</h2>
+                    </div>
+                    <span class="text-xs bg-slate-700/80 border border-slate-600 text-slate-300 font-semibold px-2.5 py-1 rounded-full" id="turnStepText">Bước: Tung xúc xắc</span>
+                </div>
+
+                <!-- Dice Action Section -->
+                <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-700/60 flex items-center justify-between shadow-inner">
+                    <!-- Dice Visual -->
+                    <div class="dice-box flex flex-col items-center justify-center">
+                        <div id="diceVisual" class="dice shadow-lg">
+                            <div class="dice-face text-slate-900 font-black text-3xl" id="diceResultText">
+                                <i class="fa-solid fa-dice-d6 text-slate-400 text-4xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Roll Action Button -->
+                    <div class="flex-1 ml-6 flex flex-col space-y-2">
+                        <button id="rollDiceBtn" onclick="game.rollDice()" class="w-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-lg md:text-xl py-3.5 px-4 rounded-xl shadow-lg border-2 border-amber-300 transition transform active:scale-95 flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-dice text-2xl"></i>
+                            <span>TUNG XÚC XẮC</span>
+                        </button>
+                        <p class="text-xs text-slate-400 text-center font-medium">Tung xúc xắc để nhận câu hỏi thử thách!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LEADERBOARD / TEAMS OVERVIEW -->
+            <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 shadow-xl">
+                <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center justify-between">
+                    <span><i class="fa-solid fa-trophy text-amber-400 mr-2"></i>Bảng Xếp Hạng & Vị Trí Quân Cờ</span>
+                    <span class="text-xs text-slate-400 font-normal">Đích: 5 Bậc</span>
+                </h3>
+                
+                <div id="teamsList" class="space-y-2.5">
+                    <!-- Dynamic Team Cards inserted here by JS -->
+                </div>
+            </div>
+
+            <!-- LIVE GAME LOG -->
+            <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 shadow-xl flex-1 flex flex-col max-h-48">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center">
+                    <i class="fa-solid fa-list-ul mr-2 text-indigo-400"></i>Nhật Ký Trận Đấu
+                </h3>
+                <div id="gameLog" class="flex-1 overflow-y-auto space-y-1.5 text-xs text-slate-300 font-mono pr-1">
+                    <div class="text-slate-400 italic">Trận đấu bắt đầu! Chúc các đội thi tốt.</div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- QUESTION MODAL (PRESENTER/PROJECTOR VIEW) -->
+    <div id="questionModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 md:p-6">
+        <div class="bg-slate-900 border-2 border-indigo-500/60 rounded-3xl shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200">
+            
+            <!-- Modal Header -->
+            <div class="bg-slate-800 px-6 py-4 border-b border-slate-700 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <span id="qTeamBadge" class="w-4 h-4 rounded-full bg-red-500"></span>
+                    <span id="qTeamTitle" class="text-slate-200 font-extrabold text-lg">ĐỘI ĐỎ TRẢ LỜI</span>
+                    <span id="qChapterBadge" class="bg-indigo-900/80 text-indigo-300 border border-indigo-700 text-xs px-3 py-1 rounded-full font-bold">Chủ đề: Động học</span>
+                </div>
+                
+                <!-- Countdown Timer -->
+                <div id="timerContainer" class="flex items-center space-x-2 bg-slate-950 px-3 py-1.5 rounded-full border border-amber-500/50">
+                    <i class="fa-solid fa-hourglass-half text-amber-400 animate-spin"></i>
+                    <span id="timerText" class="text-amber-400 font-black text-lg">30s</span>
+                </div>
+            </div>
+
+            <!-- Question Body -->
+            <div class="p-6 md:p-8 overflow-y-auto flex-1 space-y-6">
+                <!-- Question Text -->
+                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-5 shadow-inner">
+                    <div class="text-xs font-bold text-amber-400 uppercase tracking-widest mb-1">CÂU HỎI LÝ THUYẾT VẬT LÝ 10</div>
+                    <h3 id="questionText" class="text-xl md:text-2xl font-extrabold text-white leading-relaxed">
+                        Nội dung câu hỏi sẽ hiển thị ở đây...
+                    </h3>
+                </div>
+
+                <!-- Answer Options Grid -->
+                <div id="optionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 4 Answer Option Cards -->
+                </div>
+
+                <!-- Explanation Box (Initially Hidden) -->
+                <div id="explanationBox" class="hidden bg-slate-800 border-2 border-emerald-500/80 rounded-2xl p-5 text-slate-200 space-y-2 animate-in fade-in duration-300">
+                    <div class="flex items-center space-x-2 text-emerald-400 font-bold text-lg">
+                        <i class="fa-solid fa-lightbulb text-xl"></i>
+                        <span>GIẢI THÍCH KIẾN THỨC:</span>
+                    </div>
+                    <p id="explanationText" class="text-sm md:text-base text-slate-300 leading-relaxed font-medium">
+                        Giải thích lý thuyết chi tiết cho học sinh...
+                    </p>
+                </div>
+            </div>
+
+            <!-- Modal Footer Controls -->
+            <div id="qModalFooter" class="bg-slate-800 px-6 py-4 border-t border-slate-700 flex justify-end items-center space-x-3">
+                <button id="closeQModalBtn" onclick="game.confirmAnswerStep()" class="hidden bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-base py-2.5 px-8 rounded-xl shadow-lg border border-emerald-400 transition">
+                    TIẾP TỤC TRẬN ĐẤU <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUESTION MANAGER MODAL (TEACHER TOOL) -->
+    <div id="questionBankModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 md:p-6">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl max-w-5xl w-full flex flex-col max-h-[90vh]">
+            <!-- Header -->
+            <div class="bg-slate-800 px-6 py-4 border-b border-slate-700 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <i class="fa-solid fa-sliders text-indigo-400 text-xl"></i>
+                    <h2 class="text-xl font-bold text-white">Quản Lý Ngân Hàng Câu Hỏi Vật Lý 10</h2>
+                </div>
+                <button onclick="game.closeQuestionManager()" class="text-slate-400 hover:text-white text-2xl font-bold px-2">
+                    &times;
+                </button>
+            </div>
+
+            <!-- Body Tabs / Content -->
+            <div class="p-6 overflow-y-auto flex-1 space-y-6 text-slate-200">
+                
+                <!-- Topic Filter & Actions -->
+                <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-800 p-4 rounded-xl border border-slate-700">
+                    <div class="flex items-center space-x-3">
+                        <label class="text-sm font-bold text-slate-300">Lọc theo Chương:</label>
+                        <select id="chapterFilter" onchange="game.filterQuestionBank()" class="bg-slate-900 text-white text-sm font-semibold rounded-lg px-3 py-2 border border-slate-600 outline-none">
+                            <option value="ALL">Tất cả các chương</option>
+                            <option value="Mở đầu & Sai số">Chương 1: Mở đầu & Sai số</option>
+                            <option value="Động học">Chương 2: Động học</option>
+                            <option value="Động lực học">Chương 3: Động lực học</option>
+                            <option value="Năng lượng & Bảo toàn">Chương 4: Năng lượng & Bảo toàn</option>
+                            <option value="Động lượng">Chương 5: Động lượng</option>
+                            <option value="Chuyển động tròn & Vật rắn">Chương 6: Chuyển động tròn & Biến dạng</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="game.showAddQuestionForm()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+                            <i class="fa-solid fa-plus mr-1"></i>Thêm Câu Hỏi
+                        </button>
+                        <button onclick="game.resetQuestionsToDefault()" class="bg-rose-600/80 hover:bg-rose-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+                            <i class="fa-solid fa-rotate mr-1"></i>Khôi Phục Mặc Định
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add Question Form (Hidden by default) -->
+                <div id="addQuestionForm" class="hidden bg-slate-800/90 border border-indigo-500/50 rounded-2xl p-5 space-y-4">
+                    <h4 class="text-base font-bold text-amber-400">Thêm Câu Hỏi Mới</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <select id="newQChapter" class="bg-slate-900 text-white text-sm rounded-lg p-2.5 border border-slate-700">
+                            <option value="Mở đầu & Sai số">Chương 1: Mở đầu & Sai số</option>
+                            <option value="Động học">Chương 2: Động học</option>
+                            <option value="Động lực học">Chương 3: Động lực học</option>
+                            <option value="Năng lượng & Bảo toàn">Chương 4: Năng lượng & Bảo toàn</option>
+                            <option value="Động lượng">Chương 5: Động lượng</option>
+                            <option value="Chuyển động tròn & Vật rắn">Chương 6: Chuyển động tròn & Biến dạng</option>
+                        </select>
+                        <input type="text" id="newQText" placeholder="Nội dung câu hỏi..." class="bg-slate-900 text-white text-sm rounded-lg p-2.5 border border-slate-700 md:col-span-2" />
+                        <input type="text" id="newOptA" placeholder="Lựa chọn A" class="bg-slate-900 text-white text-sm rounded-lg p-2 border border-slate-700" />
+                        <input type="text" id="newOptB" placeholder="Lựa chọn B" class="bg-slate-900 text-white text-sm rounded-lg p-2 border border-slate-700" />
+                        <input type="text" id="newOptC" placeholder="Lựa chọn C" class="bg-slate-900 text-white text-sm rounded-lg p-2 border border-slate-700" />
+                        <input type="text" id="newOptD" placeholder="Lựa chọn D" class="bg-slate-900 text-white text-sm rounded-lg p-2 border border-slate-700" />
+                        <div class="flex items-center space-x-2">
+                            <label class="text-sm font-bold text-emerald-400">Đáp án đúng:</label>
+                            <select id="newQCorrect" class="bg-slate-900 text-emerald-400 font-bold text-sm rounded-lg p-2 border border-slate-700">
+                                <option value="0">A</option>
+                                <option value="1">B</option>
+                                <option value="2">C</option>
+                                <option value="3">D</option>
+                            </select>
+                        </div>
+                        <input type="text" id="newQExp" placeholder="Giải thích kiến thức chi tiết..." class="bg-slate-900 text-white text-sm rounded-lg p-2.5 border border-slate-700 md:col-span-2" />
+                    </div>
+                    <div class="flex justify-end space-x-2">
+                        <button onclick="game.hideAddQuestionForm()" class="bg-slate-700 text-slate-300 text-xs font-bold px-4 py-2 rounded-lg">Hủy</button>
+                        <button onclick="game.saveNewQuestion()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2 rounded-lg">Lưu Câu Hỏi</button>
+                    </div>
+                </div>
+
+                <!-- List of Questions -->
+                <div id="questionListContainer" class="space-y-3">
+                    <!-- Dynamic Question Items -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VICTORY CELEBRATION MODAL -->
+    <div id="victoryModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-lg z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-4 border-amber-500 rounded-3xl p-8 max-w-xl w-full text-center space-y-6 shadow-2xl animate-in zoom-in-90 duration-300">
+            <div class="w-24 h-24 mx-auto bg-gradient-to-tr from-amber-400 to-yellow-300 rounded-full flex items-center justify-center shadow-lg shadow-amber-500/50">
+                <i class="fa-solid fa-trophy text-slate-950 text-5xl"></i>
+            </div>
+            
+            <div class="space-y-2">
+                <h2 class="text-3xl md:text-4xl font-black text-amber-400 tracking-wide">CHIẾN THẮNG VANG DỘI!</h2>
+                <p id="winnerTeamName" class="text-2xl font-extrabold text-white">ĐỘI ĐỎ ĐÃ XUẤT SẮC CÁN ĐÍCH!</p>
+                <p class="text-sm text-slate-300">Chúc mừng đội nhà đã làm chủ kiến thức Vật Lý 10 xuất sắc!</p>
+            </div>
+
+            <button onclick="game.restartGame(); document.getElementById('victoryModal').classList.add('hidden')" class="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black text-xl py-4 rounded-xl shadow-xl transition transform active:scale-95">
+                ĐẤU TRẬN MỚI <i class="fa-solid fa-rotate-right ml-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- AUDIO SYNTHESIZER (WEB AUDIO API) -->
+    <script>
+        class SoundManager {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+            }
+
+            toggleSound() {
+                this.enabled = !this.enabled;
+                const icon = document.getElementById('soundIcon');
+                const btn = document.getElementById('soundBtn');
+                if (this.enabled) {
+                    icon.className = 'fa-solid fa-volume-high text-lg';
+                    btn.classList.replace('text-slate-500', 'text-amber-400');
+                    this.playCorrect();
+                } else {
+                    icon.className = 'fa-solid fa-volume-xmark text-lg';
+                    btn.classList.replace('text-amber-400', 'text-slate-500');
+                }
+            }
+
+            // Web Audio sound effects (No external audio file dependencies!)
+            playDiceRoll() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                for (let i = 0; i < 6; i++) {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(150 + Math.random() * 300, now + i * 0.06);
+                    gain.gain.setValueAtTime(0.15, now + i * 0.06);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + (i + 1) * 0.06);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + i * 0.06);
+                    osc.stop(now + (i + 1) * 0.06);
+                }
+            }
+
+            playStep() {
+                if (!this.enabled) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(120, this.ctx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.08);
+            }
+
+            playCorrect() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.15, now + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.3);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.08);
+                    osc.stop(now + idx * 0.08 + 0.3);
+                });
+            }
+
+            playWrong() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(110, now + 0.35);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            }
+
+            playKick() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.exponentialRampToValueAtTime(150, now + 0.25);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            }
+
+            playVictory() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const melody = [523.25, 659.25, 783.99, 1046.50, 880, 1046.50];
+                melody.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.2, now + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.4);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.12);
+                    osc.stop(now + idx * 0.12 + 0.4);
+                });
+            }
+        }
+
+        const soundManager = new SoundManager();
+    </script>
+
+    <!-- DEFAULT PHYSICS 10 QUESTION BANK (GDPT 2018) -->
+    <script>
+        const DEFAULT_QUESTIONS = [
+            // Chương 1: Mở đầu & Phép đo
+            {
+                id: 1,
+                chapter: "Mở đầu & Sai số",
+                question: "Đơn vị nào sau đây là đơn vị cơ bản trong Hệ đơn vị đo lường quốc tế (SI)?",
+                options: ["Vôn (V)", "Ampe (A)", "Newton (N)", "Joule (J)"],
+                correct: 1,
+                explanation: "Trong hệ SI có 7 đơn vị cơ bản: mét (m), kilôgam (kg), giây (s), ampe (A), kelvin (K), mol (mol), candela (cd). Các đơn vị N, J, V là đơn vị dẫn xuất."
+            },
+            {
+                id: 2,
+                chapter: "Mở đầu & Sai số",
+                question: "Dùng thước kẹp có độ chia nhỏ nhất 0,1 mm để đo đường kính viên bi. Phép đo này thuộc loại nào?",
+                options: ["Phép đo gián tiếp", "Phép đo trực tiếp", "Phép đo ngẫu nhiên", "Phép đo chuẩn độ"],
+                correct: 1,
+                explanation: "Phép đo trực tiếp là phép đo mà giá trị của đại lượng cần đo được đọc trực tiếp trên dụng cụ đo."
+            },
+            
+            // Chương 2: Động học
+            {
+                id: 3,
+                chapter: "Động học",
+                question: "Vận tốc trung bình của một vật chuyển động được xác định bằng công thức nào?",
+                options: ["v = s / t (với s là quãng đường)", "v = Δd / Δt (với Δd là độ dịch chuyển)", "v = (v1 + v2) / 2", "v = a . t"],
+                correct: 1,
+                explanation: "Vận tốc trung bình là đại lượng vectơ, bằng tỉ số giữa độ dịch chuyển Δd và khoảng thời gian Δt thực hiện độ dịch chuyển đó (v = Δd / Δt)."
+            },
+            {
+                id: 4,
+                chapter: "Động học",
+                question: "Đồ thị độ dịch chuyển - thời gian (d - t) của một vật chuyển động thẳng đều có dạng như thế nào?",
+                options: ["Đường parabol", "Đường thẳng song song với trục thời gian t", "Đường thẳng xiên góc đi qua gốc tọa độ", "Đường cong hyperbol"],
+                correct: 2,
+                explanation: "Trong chuyển động thẳng đều, d = v.t nên đồ thị (d - t) là một đường thẳng xiên góc đi qua gốc tọa độ."
+            },
+            {
+                id: 5,
+                chapter: "Động học",
+                question: "Công thức liên hệ giữa gia tốc a, vận tốc ban đầu v0, vận tốc v và độ dịch chuyển d trong chuyển động thẳng biến đổi đều là gì?",
+                options: ["v^2 - v0^2 = 2ad", "v - v0 = 2ad", "v^2 + v0^2 = 2ad", "v^2 - v0^2 = ad"],
+                correct: 0,
+                explanation: "Công thức độc lập thời gian trong chuyển động thẳng biến đổi đều là: v^2 - v0^2 = 2.a.d."
+            },
+            {
+                id: 6,
+                chapter: "Động học",
+                question: "Chuyển động rơi tự do của một vật gần mặt đất là chuyển động:",
+                options: ["Thẳng đều", "Thẳng chậm dần đều", "Thẳng nhanh dần đều", "Tròn đều"],
+                correct: 2,
+                explanation: "Rơi tự do là sự rơi chỉ dưới tác dụng của trọng lực. Nó là chuyển động thẳng nhanh dần đều theo phương thẳng đứng hướng xuống với gia tốc rơi tự do g."
+            },
+            {
+                id: 7,
+                chapter: "Động học",
+                question: "Một vật được ném ngang từ độ cao h với vận tốc ban đầu v0. Quỹ đạo chuyển động của vật có dạng gì?",
+                options: ["Đường thẳng", "Một nhánh của đường parabol", "Đường tròn", "Đường elip"],
+                correct: 1,
+                explanation: "Phương trình quỹ đạo chuyển động ném ngang có dạng y = (g / (2.v0^2)).x^2, là một nhánh của đường parabol."
+            },
+
+            // Chương 3: Động lực học
+            {
+                id: 8,
+                chapter: "Động lực học",
+                question: "Định luật I Newton xác định tính chất quan trọng nào của mọi vật chất?",
+                options: ["Quán tính", "Trọng lực", "Ma sát", "Động lượng"],
+                correct: 0,
+                explanation: "Định luật I Newton khẳng định mọi vật đều có quán tính – tính chất bảo toàn vận tốc của vật khi không chịu lực tác dụng hoặc chịu các lực cân bằng."
+            },
+            {
+                id: 9,
+                chapter: "Động lực học",
+                question: "Một vật có khối lượng m chịu tác dụng của hợp lực F khác 0. Gia tốc a của vật được tính theo công thức nào?",
+                options: ["a = F / m", "a = F . m", "a = m / F", "a = F^2 / m"],
+                correct: 0,
+                explanation: "Theo Định luật II Newton: Gia tốc của một vật cùng hướng với lực tác dụng và có độ lớn a = F / m."
+            },
+            {
+                id: 10,
+                chapter: "Động lực học",
+                question: "Cặp lực và phản lực trong Định luật III Newton có đặc điểm nào sau đây?",
+                options: ["Tác dụng vào cùng một vật", "Cùng hướng và cùng độ lớn", "Cùng độ lớn, ngược hướng và tác dụng vào hai vật khác nhau", "Luôn triệt tiêu lẫn nhau"],
+                correct: 2,
+                explanation: "Lực và phản lực luôn xuất hiện thành từng cặp, cùng độ lớn, cùng phương nhưng ngược chiều và đặt vào hai vật khác nhau nên không triệt tiêu nhau."
+            },
+            {
+                id: 11,
+                chapter: "Động lực học",
+                question: "Lực ma sát trượt xuất hiện khi nào?",
+                options: ["Vật đứng yên trên bề mặt", "Một vật trượt trên bề mặt của vật khác", "Vật chuyển động trong chất lưu", "Vật bị biến dạng đàn hồi"],
+                correct: 1,
+                explanation: "Lực ma sát trượt xuất hiện ở mặt tiếp xúc khi một vật trượt trên bề mặt của vật khác và có hướng cản trở chuyển động trượt."
+            },
+            {
+                id: 12,
+                chapter: "Động lực học",
+                question: "Công thức tính độ lớn lực ma sát trượt là:",
+                options: ["Fmst = μ . N (với N là áp lực)", "Fmst = μ / N", "Fmst = m . g", "Fmst = k . Δl"],
+                correct: 0,
+                explanation: "Lực ma sát trượt tỉ lệ với độ lớn của áp lực N giữa hai bề mặt tiếp xúc: Fmst = μ.N."
+            },
+
+            // Chương 4: Năng lượng, Công, Công suất & Hiệu suất
+            {
+                id: 13,
+                chapter: "Năng lượng & Bảo toàn",
+                question: "Công học thuật A do một lực F không đổi làm vật dịch chuyển khoảng s hợp với lực góc α được tính bằng công thức nào?",
+                options: ["A = F . s . sinα", "A = F . s . cosα", "A = F . s . tanα", "A = F / s"],
+                correct: 1,
+                explanation: "Công của lực F thực hiện khi vật di chuyển đoạn đường s là A = F.s.cosα."
+            },
+            {
+                id: 14,
+                chapter: "Năng lượng & Bảo toàn",
+                question: "Khi góc hợp bởi lực F và hướng dịch chuyển s là α = 90° (vuông góc) thì công A của lực bằng bao nhiêu?",
+                options: ["A > 0 (Công phát động)", "A < 0 (Công cản)", "A = 0 (Không sinh công)", "A có giá trị cực đại"],
+                correct: 2,
+                explanation: "Vì cos(90°) = 0 nên A = F.s.cos(90°) = 0. Lực vuông góc với hướng dịch chuyển không sinh công."
+            },
+            {
+                id: 15,
+                chapter: "Năng lượng & Bảo toàn",
+                question: "Công suất P là đại lượng đặc trưng cho:",
+                options: ["Mức độ biến dạng của vật", "Tốc độ thực hiện công của lực", "Khả năng sinh công tối đa", "Động năng của vật"],
+                correct: 1,
+                explanation: "Công suất P = A / t, đặc trưng cho tốc độ thực hiện công trong một đơn vị thời gian."
+            },
+            {
+                id: 16,
+                chapter: "Năng lượng & Bảo toàn",
+                question: "Công thức tính động năng của một vật khối lượng m đang chuyển động với vận tốc v là:",
+                options: ["Wđ = m . v^2", "Wđ = 1/2 . m . v^2", "Wđ = m . g . h", "Wđ = 1/2 . m . v"],
+                correct: 1,
+                explanation: "Động năng của vật là năng lượng do vật chuyển động mà có: Wđ = 1/2.m.v^2."
+            },
+            {
+                id: 17,
+                chapter: "Năng lượng & Bảo toàn",
+                question: "Thế năng trọng trường của một vật m ở độ cao h so với mốc thế năng được tính theo công thức:",
+                options: ["Wt = m . g . h", "Wt = 1/2 . m . g . h", "Wt = m . v^2 / 2", "Wt = F . h"],
+                correct: 0,
+                explanation: "Thế năng trọng trường là dạng năng lượng tương tác giữa Trái Đất và vật: Wt = m.g.h."
+            },
+            {
+                id: 18,
+                chapter: "Năng lượng & Bảo toàn",
+                question: "Trong một hệ kín chỉ chịu tác dụng của lực thế (như trọng lực), đại lượng nào được bảo toàn?",
+                options: ["Động năng", "Thế năng", "Cơ năng (W = Wđ + Wt)", "Vận tốc"],
+                correct: 2,
+                explanation: "Định luật bảo toàn cơ năng: Trong quá trình chuyển động, nếu vật chỉ chịu tác dụng của lực thế thì tổng động năng và thế năng (cơ năng) là một đại lượng bảo toàn."
+            },
+            {
+                id: 19,
+                chapter: "Năng lượng & Bảo toàn",
+                question: "Hiệu suất H của một quá trình biến đổi năng lượng được xác định bằng tỉ số giữa:",
+                options: ["Năng lượng hao phí và Năng lượng toàn phần", "Năng lượng có ích và Năng lượng toàn phần", "Năng lượng toàn phần và Năng lượng có ích", "Công suất toàn phần và Công suất hao phí"],
+                correct: 1,
+                explanation: "Hiệu suất H = (Năng lượng có ích / Năng lượng toàn phần) * 100%."
+            },
+
+            // Chương 5: Động lượng
+            {
+                id: 20,
+                chapter: "Động lượng",
+                question: "Động lượng p của một vật khối lượng m đang chuyển động với vận tốc v được tính bằng:",
+                options: ["p = m . v", "p = 1/2 . m . v", "p = m . a", "p = F . t"],
+                correct: 0,
+                explanation: "Động lượng của một vật là một vectơ cùng hướng với vận tốc: p = m.v."
+            },
+            {
+                id: 21,
+                chapter: "Động lượng",
+                question: "Đơn vị của động lượng trong hệ SI là:",
+                options: ["N / s", "kg.m/s", "J . s", "kg.m/s^2"],
+                correct: 1,
+                explanation: "Vì p = m.v nên đơn vị của động lượng là kg.m/s (hoặc N.s)."
+            },
+            {
+                id: 22,
+                chapter: "Động lượng",
+                question: "Định luật bảo toàn động lượng áp dụng chính xác tuyệt đối cho hệ nào?",
+                options: ["Hệ mở bất kỳ", "Hệ kín (hệ cô lập)", "Hệ có lực ma sát lớn", "Mọi chuyển động trong thực tế"],
+                correct: 1,
+                explanation: "Trong một hệ kín (không chịu ngoại lực hoặc ngoại lực triệt tiêu lẫn nhau), tổng động lượng của hệ được bảo toàn."
+            },
+
+            // Chương 6: Chuyển động tròn & Vật rắn
+            {
+                id: 23,
+                chapter: "Chuyển động tròn & Vật rắn",
+                question: "Gia tốc hướng tâm aht trong chuyển động tròn đều bán kính r với tốc độ dài v có độ lớn là:",
+                options: ["aht = v / r", "aht = v^2 / r", "aht = v . r^2", "aht = ω / r"],
+                correct: 1,
+                explanation: "Gia tốc hướng tâm trong chuyển động tròn đều có độ lớn aht = v^2 / r = ω^2 . r."
+            },
+            {
+                id: 24,
+                chapter: "Chuyển động tròn & Vật rắn",
+                question: "Theo định luật Hooke (Húc), trong giới hạn đàn hồi, độ lớn lực đàn hồi của lò xo tỉ lệ thuận với:",
+                options: ["Khối lượng của lò xo", "Độ biến dạng Δl của lò xo", "Chiều dài tự nhiên l0", "Vận tốc kéo lò xo"],
+                correct: 1,
+                explanation: "Định luật Hooke: Fđh = k . |Δl|, lực đàn hồi tỉ lệ thuận với độ biến dạng Δl của lò xo."
+            },
+            {
+                id: 25,
+                chapter: "Chuyển động tròn & Vật rắn",
+                question: "Một vật rắn quay quanh một trục cố định chịu tác dụng của Momen lực M. Momen lực đặc trưng cho tác dụng nào?",
+                options: ["Làm vật chuyển động tịnh tiến", "Làm quay của lực đối với trục quay", "Làm vật bị biến dạng kéo", "Làm thay đổi khối lượng vật"],
+                correct: 1,
+                explanation: "Momen lực M = F.d đặc trưng cho tác dụng làm quay của lực quanh một trục cố định."
+            }
+        ];
+    </script>
+
+    <!-- GAME ENGINE & LOGIC SCRIPT -->
+    <script>
+        // TEAMS DEFINITION
+        const TEAMS = [
+            { id: 0, key: 'red', name: 'Đội Đỏ', color: '#EF4444', border: 'border-red-500', bg: 'bg-red-500', text: 'text-red-500', startIdx: 0, homeEntryIdx: 50, homePathPrefix: 100 },
+            { id: 1, key: 'green', name: 'Đội Xanh Lá', color: '#10B981', border: 'border-emerald-500', bg: 'bg-emerald-500', text: 'text-emerald-500', startIdx: 13, homeEntryIdx: 11, homePathPrefix: 200 },
+            { id: 2, key: 'yellow', name: 'Đội Vàng', color: '#F59E0B', border: 'border-amber-500', bg: 'bg-amber-500', text: 'text-amber-500', startIdx: 26, homeEntryIdx: 24, homePathPrefix: 300 },
+            { id: 3, key: 'blue', name: 'Đội Xanh Dương', color: '#3B82F6', border: 'border-blue-500', bg: 'bg-blue-500', text: 'text-blue-500', startIdx: 39, homeEntryIdx: 37, homePathPrefix: 400 }
+        ];
+
+        // 15x15 GRID COORDINATES FOR OUTER TRACK (52 tiles counter/clockwise Ludo circuit)
+        const OUTER_PATH_GRID = [
+            [6,1], [6,2], [6,3], [6,4], [6,5],
+            [5,6], [4,6], [3,6], [2,6], [1,6], [0,6],
+            [0,7],
+            [0,8], [1,8], [2,8], [3,8], [4,8], [5,8],
+            [6,9], [6,10], [6,11], [6,12], [6,13], [6,14],
+            [7,14],
+            [8,14], [8,13], [8,12], [8,11], [8,10], [8,9],
+            [9,8], [10,8], [11,8], [12,8], [13,8], [14,8],
+            [14,7],
+            [14,6], [13,6], [12,6], [11,6], [10,6], [9,6],
+            [8,5], [8,4], [8,3], [8,2], [8,1], [8,0],
+            [7,0],
+            [6,0]
+        ];
+
+        // HOME STRETCHES FOR EACH TEAM (Level 1 to 5)
+        const HOME_PATHS_GRID = {
+            100: [[7,1], [7,2], [7,3], [7,4], [7,5]], // Red
+            200: [[1,7], [2,7], [3,7], [4,7], [5,7]], // Green
+            300: [[7,13], [7,12], [7,11], [7,10], [7,9]], // Yellow
+            400: [[13,7], [12,7], [11,7], [10,7], [9,7]]  // Blue
+        };
+
+        // NEST BASE POSITIONS FOR HORSES
+        const NEST_SPOTS = {
+            0: [[1.5, 1.5], [1.5, 3.5], [3.5, 1.5], [3.5, 3.5]], // Red Nest
+            1: [[1.5, 10.5], [1.5, 12.5], [3.5, 10.5], [3.5, 12.5]], // Green Nest
+            2: [[10.5, 10.5], [10.5, 12.5], [12.5, 10.5], [12.5, 12.5]], // Yellow Nest
+            3: [[10.5, 1.5], [10.5, 3.5], [12.5, 1.5], [12.5, 3.5]]  // Blue Nest
+        };
+
+        class GameEngine {
+            constructor() {
+                this.activeTeamCount = 4;
+                this.currentTeamIdx = 0;
+                this.easySpawn = true;
+                this.timerConfig = 30; // seconds
+                this.questions = [];
+                this.filteredQuestions = [];
+                this.currentQuestion = null;
+                this.diceValue = 0;
+                this.state = 'ROLL_DICE'; // 'ROLL_DICE', 'ANSWER_QUESTION', 'SELECT_TOKEN', 'ANIMATING'
+                this.timerInterval = null;
+                this.timeLeft = 0;
+                
+                // Horse Tokens state
+                // position: -1 = in nest, 0..51 = on track, 100..104 = in home stretch, 999 = won/in trophy
+                this.tokens = [];
+                this.initTokens();
+            }
+
+            initTokens() {
+                this.tokens = [];
+                for (let t = 0; t < 4; t++) {
+                    for (let i = 0; i < 4; i++) {
+                        this.tokens.push({
+                            teamId: t,
+                            tokenId: i,
+                            pos: -1, // -1 means inside Nest
+                            stepsWalked: 0
+                        });
+                    }
+                }
+            }
+
+            init() {
+                this.loadQuestions();
+                this.renderBoardSvg();
+                this.updateUI();
+                this.log("Hệ thống Cờ Cá Ngựa Vật Lý 10 đã sẵn sàng.");
+            }
+
+            loadQuestions() {
+                const saved = localStorage.getItem('phys10_questions');
+                if (saved) {
+                    try {
+                        this.questions = JSON.parse(saved);
+                    } catch (e) {
+                        this.questions = [...DEFAULT_QUESTIONS];
+                    }
+                } else {
+                    this.questions = [...DEFAULT_QUESTIONS];
+                }
+                this.filteredQuestions = [...this.questions];
+            }
+
+            saveQuestions() {
+                localStorage.setItem('phys10_questions', JSON.stringify(this.questions));
+            }
+
+            // --- BOARD SVG RENDERING ---
+            renderBoardSvg() {
+                const svg = document.getElementById('ludoBoardSvg');
+                let html = '';
+                
+                // Background & Nests Grid (15x15 cell matrix, cell size = 100x100)
+                // 1. NESTS CORNERS
+                // Top-Left (Red Nest)
+                html += `<rect x="0" y="0" width="600" height="600" fill="#EF4444" rx="30"/>`;
+                html += `<rect x="80" y="80" width="440" height="440" fill="#FFFFFF" rx="20"/>`;
+                
+                // Top-Right (Green Nest)
+                html += `<rect x="900" y="0" width="600" height="600" fill="#10B981" rx="30"/>`;
+                html += `<rect x="980" y="80" width="440" height="440" fill="#FFFFFF" rx="20"/>`;
+
+                // Bottom-Right (Yellow Nest)
+                html += `<rect x="900" y="900" width="600" height="600" fill="#F59E0B" rx="30"/>`;
+                html += `<rect x="980" y="980" width="440" height="440" fill="#FFFFFF" rx="20"/>`;
+
+                // Bottom-Left (Blue Nest)
+                html += `<rect x="0" y="900" width="600" height="600" fill="#3B82F6" rx="30"/>`;
+                html += `<rect x="80" y="980" width="440" height="440" fill="#FFFFFF" rx="20"/>`;
+
+                // Nest Circles for Tokens
+                const nestColors = ['#EF4444', '#10B981', '#F59E0B', '#3B82F6'];
+                for (let t = 0; t < 4; t++) {
+                    NEST_SPOTS[t].forEach(spot => {
+                        html += `<circle cx="${spot[1]*100}" cy="${spot[0]*100}" r="65" fill="${nestColors[t]}" opacity="0.25" stroke="${nestColors[t]}" stroke-width="4"/>`;
+                    });
+                }
+
+                // 2. CENTER CHAMPIONSHIP TRIANGLE & TROPHY (600..900, 600..900)
+                html += `<polygon points="750,750 600,600 600,900" fill="#EF4444"/>`;
+                html += `<polygon points="750,750 600,600 900,600" fill="#10B981"/>`;
+                html += `<polygon points="750,750 900,600 900,900" fill="#F59E0B"/>`;
+                html += `<polygon points="750,750 600,900 900,900" fill="#3B82F6"/>`;
+                html += `<circle cx="750" cy="750" r="110" fill="#0F172A" stroke="#F59E0B" stroke-width="8"/>`;
+                // Trophy Icon in Center
+                html += `<text x="750" y="775" font-size="85" text-anchor="middle" fill="#F59E0B">🏆</text>`;
+
+                // 3. TRACK CELLS & HOME PATHS
+                for (let r = 0; r < 15; r++) {
+                    for (let c = 0; c < 15; c++) {
+                        // Skip nests & center square
+                        if ((r < 6 && c < 6) || (r < 6 && c > 8) || (r > 8 && c < 6) || (r > 8 && c > 8) || (r >= 6 && r <= 8 && c >= 6 && c <= 8)) {
+                            continue;
+                        }
+
+                        let fillColor = '#FFFFFF';
+                        let strokeColor = '#CBD5E1';
+                        let labelText = '';
+
+                        // Check Home Stretches
+                        if (r === 7 && c >= 1 && c <= 5) { fillColor = '#FEE2E2'; labelText = c; } // Red Home
+                        else if (c === 7 && r >= 1 && r <= 5) { fillColor = '#D1FAE5'; labelText = r; } // Green Home
+                        else if (r === 7 && c >= 9 && c <= 13) { fillColor = '#FEF3C7'; labelText = 14 - c; } // Yellow Home
+                        else if (c === 7 && r >= 9 && r <= 13) { fillColor = '#DBEAFE'; labelText = 14 - r; } // Blue Home
+                        
+                        // Check Start Spots
+                        else if (r === 6 && c === 1) { fillColor = '#EF4444'; labelText = '★'; } // Red Start
+                        else if (r === 1 && c === 8) { fillColor = '#10B981'; labelText = '★'; } // Green Start
+                        else if (r === 8 && c === 13) { fillColor = '#F59E0B'; labelText = '★'; } // Yellow Start
+                        else if (r === 13 && c === 6) { fillColor = '#3B82F6'; labelText = '★'; } // Blue Start
+
+                        html += `<rect x="${c*100}" y="${r*100}" width="100" height="100" fill="${fillColor}" stroke="${strokeColor}" stroke-width="3" rx="10"/>`;
+                        if (labelText) {
+                            const textColor = (fillColor === '#EF4444' || fillColor === '#10B981' || fillColor === '#3B82F6' || fillColor === '#F59E0B') ? '#FFFFFF' : '#475569';
+                            html += `<text x="${c*100 + 50}" y="${r*100 + 65}" font-size="42" font-weight="bold" text-anchor="middle" fill="${textColor}">${labelText}</text>`;
+                        }
+                    }
+                }
+
+                // Render Horse Tokens SVG Container
+                html += `<g id="svgTokensGroup"></g>`;
+                
+                svg.innerHTML = html;
+                this.renderTokensOnBoard();
+            }
+
+            // Convert logical position to Grid (x, y) coordinates
+            getTokenCoordinates(token) {
+                if (token.pos === -1) {
+                    // Inside Nest
+                    const spot = NEST_SPOTS[token.teamId][token.tokenId];
+                    return { x: spot[1] * 100, y: spot[0] * 100 };
+                }
+                
+                if (token.pos === 999) {
+                    // Winner Center Trophy
+                    return { x: 750, y: 750 };
+                }
+
+                if (token.pos >= 100) {
+                    // In Home Stretch
+                    const prefix = Math.floor(token.pos / 100) * 100;
+                    const step = token.pos % 100; // 0 to 4
+                    const gridPos = HOME_PATHS_GRID[prefix][step];
+                    return { x: gridPos[1] * 100 + 50, y: gridPos[0] * 100 + 50 };
+                }
+
+                // Standard Outer Track (0..51)
+                const gridPos = OUTER_PATH_GRID[token.pos];
+                return { x: gridPos[1] * 100 + 50, y: gridPos[0] * 100 + 50 };
+            }
+
+            renderTokensOnBoard() {
+                const group = document.getElementById('svgTokensGroup');
+                if (!group) return;
+
+                let html = '';
+                this.tokens.forEach(t => {
+                    // Filter out disabled teams
+                    if (t.teamId >= this.activeTeamCount) return;
+
+                    const coords = this.getTokenCoordinates(t);
+                    const team = TEAMS[t.teamId];
+                    const isSelectable = (this.state === 'SELECT_TOKEN' && t.teamId === this.currentTeamIdx && this.canMoveToken(t, this.diceValue));
+
+                    const selectableClass = isSelectable ? 'token-selectable' : '';
+                    const onClickAttr = isSelectable ? `onclick="game.selectTokenToMove(${t.tokenId})"` : '';
+
+                    html += `
+                        <g transform="translate(${coords.x}, ${coords.y})" class="${selectableClass}" ${onClickAttr}>
+                            <circle r="38" fill="${team.color}" stroke="#FFFFFF" stroke-width="5" filter="drop-shadow(0px 4px 6px rgba(0,0,0,0.4))"/>
+                            <!-- Horse Head Symbol -->
+                            <text y="14" font-size="44" text-anchor="middle" fill="#FFFFFF">♞</text>
+                            <circle r="14" cx="22" cy="-22" fill="#0F172A" stroke="#FFFFFF" stroke-width="2"/>
+                            <text x="22" y="-17" font-size="14" font-weight="900" text-anchor="middle" fill="#FFFFFF">${t.tokenId + 1}</text>
+                        </g>
+                    `;
+                });
+
+                group.innerHTML = html;
+            }
+
+            // --- GAME CONTROL LOGIC ---
+            changeTeamCount(count) {
+                this.activeTeamCount = parseInt(count);
+                this.restartGame();
+            }
+
+            toggleEasySpawn() {
+                this.easySpawn = !this.easySpawn;
+                document.getElementById('easySpawnStatus').innerText = this.easySpawn ? 'BẬT' : 'TẮT';
+                const btn = document.getElementById('easySpawnBtn');
+                btn.className = this.easySpawn 
+                    ? "bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg border border-emerald-400 flex items-center space-x-1.5 transition"
+                    : "bg-slate-700 hover:bg-slate-600 text-slate-300 font-semibold px-3 py-1.5 rounded-lg border border-slate-600 flex items-center space-x-1.5 transition";
+                this.log(`Quy tắc Xuất chuồng dễ: ${this.easySpawn ? 'Đã Bật (Tung số nào cũng có thể xuất chuồng)' : 'Đã Tắt (Chỉ mặt 6 mới xuất chuồng)'}`);
+            }
+
+            setTimerConfig(val) {
+                this.timerConfig = parseInt(val);
+                this.log(`Thời gian trả lời câu hỏi: ${this.timerConfig === 0 ? 'Tắt đếm giờ' : this.timerConfig + ' giây'}`);
+            }
+
+            restartGame() {
+                this.currentTeamIdx = 0;
+                this.state = 'ROLL_DICE';
+                this.initTokens();
+                this.renderBoardSvg();
+                this.updateUI();
+                this.log("Đã khởi tạo ván đấu mới!");
+            }
+
+            log(msg) {
+                const gameLog = document.getElementById('gameLog');
+                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const item = document.createElement('div');
+                item.className = 'text-slate-300 border-b border-slate-700/50 pb-1';
+                item.innerHTML = `<span class="text-slate-500 text-[10px]">[${time}]</span> ${msg}`;
+                gameLog.prepend(item);
+            }
+
+            updateUI() {
+                const currentTeam = TEAMS[this.currentTeamIdx];
+                
+                // Active Team Card Visuals
+                const activeTeamBadge = document.getElementById('activeTeamBadge');
+                const activeTeamName = document.getElementById('activeTeamName');
+                const turnCard = document.getElementById('turnCard');
+                const turnStepText = document.getElementById('turnStepText');
+                
+                activeTeamBadge.className = `w-5 h-5 rounded-full ${currentTeam.bg} shadow`;
+                activeTeamName.innerText = `${currentTeam.name.toUpperCase()} ĐẾN LƯỢT`;
+                turnCard.className = `bg-gradient-to-br from-slate-800 to-slate-850 border-2 ${currentTeam.border} rounded-2xl p-5 shadow-xl text-white transition-all duration-300 turn-active`;
+
+                const rollBtn = document.getElementById('rollDiceBtn');
+                if (this.state === 'ROLL_DICE') {
+                    rollBtn.disabled = false;
+                    rollBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    turnStepText.innerText = 'Bước 1: Tung Xúc Xắc';
+                    document.getElementById('boardMessageText').innerText = `${currentTeam.name} hãy nhấn TUNG XÚC XẮC!`;
+                } else if (this.state === 'SELECT_TOKEN') {
+                    rollBtn.disabled = true;
+                    rollBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    turnStepText.innerText = 'Bước 2: Chọn Quân Cờ Tiến';
+                    document.getElementById('boardMessageText').innerText = `Trả lời ĐÚNG! Chạm vào quân cờ nhảy nhót của ${currentTeam.name} để di chuyển.`;
+                } else {
+                    rollBtn.disabled = true;
+                    rollBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+
+                // Leaderboard & Teams status list
+                const teamsList = document.getElementById('teamsList');
+                let html = '';
+                for (let i = 0; i < this.activeTeamCount; i++) {
+                    const team = TEAMS[i];
+                    const teamTokens = this.tokens.filter(t => t.teamId === i);
+                    const homeCount = teamTokens.filter(t => t.pos === 999).length;
+                    const nestCount = teamTokens.filter(t => t.pos === -1).length;
+                    const trackCount = 4 - homeCount - nestCount;
+
+                    const isActive = (i === this.currentTeamIdx);
+                    const activeBorder = isActive ? `border-2 ${team.border} bg-slate-700/80` : 'border border-slate-700 bg-slate-800/60 opacity-80';
+
+                    html += `
+                        <div class="p-3 rounded-xl ${activeBorder} flex items-center justify-between transition">
+                            <div class="flex items-center space-x-3">
+                                <span class="w-4 h-4 rounded-full ${team.bg}"></span>
+                                <div>
+                                    <h4 class="font-bold text-sm ${team.text}">${team.name}</h4>
+                                    <p class="text-[11px] text-slate-400">Chuồng: ${nestCount} | Đang đua: ${trackCount} | Về đích: ${homeCount}/4</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs font-black text-amber-400 bg-amber-400/10 border border-amber-400/30 px-2.5 py-1 rounded-full">
+                                    ${homeCount} 🏆
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                }
+                teamsList.innerHTML = html;
+            }
+
+            // --- DICE ROLLING & QUESTION TRIGGER ---
+            rollDice() {
+                if (this.state !== 'ROLL_DICE') return;
+                this.state = 'ANIMATING';
+                soundManager.playDiceRoll();
+
+                const diceVisual = document.getElementById('diceVisual');
+                const diceText = document.getElementById('diceResultText');
+                
+                // Animation rotation simulation
+                let counter = 0;
+                const interval = setInterval(() => {
+                    const randVal = Math.floor(Math.random() * 6) + 1;
+                    diceText.innerText = randVal;
+                    diceVisual.style.transform = `rotateX(${Math.random()*720}deg) rotateY(${Math.random()*720}deg)`;
+                    counter++;
+                    if (counter > 12) {
+                        clearInterval(interval);
+                        this.diceValue = Math.floor(Math.random() * 6) + 1;
+                        diceText.innerText = this.diceValue;
+                        diceVisual.style.transform = `rotateX(0deg) rotateY(0deg)`;
+                        
+                        this.log(`${TEAMS[this.currentTeamIdx].name} tung được mặt <strong class="text-amber-400 text-sm">${this.diceValue}</strong>!`);
+                        
+                        setTimeout(() => {
+                            this.openQuestionModal();
+                        }, 500);
+                    }
+                }, 70);
+            }
+
+            // --- QUESTION MODAL LOGIC ---
+            openQuestionModal() {
+                this.state = 'ANSWER_QUESTION';
+                const team = TEAMS[this.currentTeamIdx];
+
+                // Pick random question from active pool
+                if (this.filteredQuestions.length === 0) {
+                    this.filteredQuestions = [...this.questions];
+                }
+                const qIdx = Math.floor(Math.random() * this.filteredQuestions.length);
+                this.currentQuestion = this.filteredQuestions[qIdx];
+
+                // Set Modal UI Elements
+                document.getElementById('qTeamBadge').className = `w-4 h-4 rounded-full ${team.bg}`;
+                document.getElementById('qTeamTitle').innerText = `${team.name.toUpperCase()} TRẢ LỜI CÂU HỎI`;
+                document.getElementById('qChapterBadge').innerText = `Chương: ${this.currentQuestion.chapter}`;
+                document.getElementById('questionText').innerText = this.currentQuestion.question;
+
+                // Render Answer Cards
+                const optionsContainer = document.getElementById('optionsContainer');
+                const labels = ['A', 'B', 'C', 'D'];
+                let optsHtml = '';
+                this.currentQuestion.options.forEach((opt, idx) => {
+                    optsHtml += `
+                        <button onclick="game.submitAnswer(${idx})" class="option-btn bg-slate-800 hover:bg-slate-700 border-2 border-slate-700 hover:border-indigo-400 p-4 rounded-2xl text-left flex items-start space-x-3 transition transform active:scale-98">
+                            <span class="w-8 h-8 rounded-xl bg-slate-700 font-black text-amber-400 flex items-center justify-center shrink-0 border border-slate-600">${labels[idx]}</span>
+                            <span class="text-base text-slate-100 font-semibold leading-relaxed pt-0.5">${opt}</span>
+                        </button>
+                    `;
+                });
+                optionsContainer.innerHTML = optsHtml;
+
+                // Hide explanation box & action button initially
+                document.getElementById('explanationBox').classList.add('hidden');
+                document.getElementById('closeQModalBtn').classList.add('hidden');
+
+                // Show modal
+                document.getElementById('questionModal').classList.remove('hidden');
+
+                // Handle Timer
+                if (this.timerConfig > 0) {
+                    document.getElementById('timerContainer').classList.remove('hidden');
+                    this.timeLeft = this.timerConfig;
+                    document.getElementById('timerText').innerText = `${this.timeLeft}s`;
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = setInterval(() => {
+                        this.timeLeft--;
+                        document.getElementById('timerText').innerText = `${this.timeLeft}s`;
+                        if (this.timeLeft <= 0) {
+                            clearInterval(this.timerInterval);
+                            this.submitAnswer(-1); // Timeout -> wrong answer
+                        }
+                    }, 1000);
+                } else {
+                    document.getElementById('timerContainer').classList.add('hidden');
+                }
+            }
+
+            submitAnswer(chosenIdx) {
+                clearInterval(this.timerInterval);
+
+                const buttons = document.querySelectorAll('.option-btn');
+                buttons.forEach(btn => btn.disabled = true); // Disable further clicks
+
+                const isCorrect = (chosenIdx === this.currentQuestion.correct);
+                
+                // Highlight choices
+                if (chosenIdx >= 0 && chosenIdx < buttons.length) {
+                    if (isCorrect) {
+                        buttons[chosenIdx].className = 'option-btn bg-emerald-900/60 border-2 border-emerald-500 p-4 rounded-2xl text-left flex items-start space-x-3';
+                    } else {
+                        buttons[chosenIdx].className = 'option-btn bg-rose-900/60 border-2 border-rose-500 p-4 rounded-2xl text-left flex items-start space-x-3';
+                    }
+                }
+                // Highlight the correct answer always
+                if (!isCorrect && buttons[this.currentQuestion.correct]) {
+                    buttons[this.currentQuestion.correct].className = 'option-btn bg-emerald-950/80 border-2 border-emerald-400 p-4 rounded-2xl text-left flex items-start space-x-3';
+                }
+
+                // Sound & Logic
+                if (isCorrect) {
+                    soundManager.playCorrect();
+                    this.log(`<span class="text-emerald-400 font-bold">${TEAMS[this.currentTeamIdx].name} trả lời ĐÚNG!</span> Được phép di chuyển quân cờ ${this.diceValue} bước.`);
+                } else {
+                    soundManager.playWrong();
+                    this.log(`<span class="text-rose-400 font-bold">${TEAMS[this.currentTeamIdx].name} trả lời SAI!</span> Mất lượt đi.`);
+                }
+
+                // Show Explanation
+                document.getElementById('explanationText').innerText = this.currentQuestion.explanation;
+                document.getElementById('explanationBox').classList.remove('hidden');
+
+                // Enable Next step button in modal
+                const closeBtn = document.getElementById('closeQModalBtn');
+                closeBtn.classList.remove('hidden');
+                this.lastAnswerCorrect = isCorrect;
+            }
+
+            confirmAnswerStep() {
+                document.getElementById('questionModal').classList.add('hidden');
+                
+                if (this.lastAnswerCorrect) {
+                    this.prepareTokenMovement();
+                } else {
+                    this.nextTurn();
+                }
+            }
+
+            // --- HORSE TOKEN MOVEMENT MECHANICS ---
+            canMoveToken(token, steps) {
+                // Token is in Nest (-1)
+                if (token.pos === -1) {
+                    // Spawn Rule: If Easy Spawn enabled OR dice rolled 6
+                    if (this.easySpawn || steps === 6) {
+                        // Check if start tile is blocked by friendly token
+                        const startIdx = TEAMS[token.teamId].startIdx;
+                        const blockedBySelf = this.tokens.some(t => t.teamId === token.teamId && t.pos === startIdx);
+                        return !blockedBySelf;
+                    }
+                    return false;
+                }
+
+                // Token is in Center Finish (999) -> cannot move
+                if (token.pos === 999) return false;
+
+                // Token is in Home Stretch (100+)
+                if (token.pos >= 100) {
+                    const currentLevel = (token.pos % 100) + 1; // 1 to 5
+                    // Must land exactly on next level or reach 6 (Cup)
+                    if (steps === 1 && currentLevel < 5) return true;
+                    if (currentLevel === 5 && steps >= 1) return true; // Enter Trophy!
+                    return false;
+                }
+
+                // Token is on Outer Track (0..51)
+                const team = TEAMS[token.teamId];
+                
+                // Check if entering Home stretch
+                let currentPos = token.pos;
+                let targetStepsWalked = token.stepsWalked + steps;
+                
+                // Outer track path has 52 tiles total (0 to 51)
+                if (targetStepsWalked >= 52) {
+                    // Enters Home Stretch
+                    const overSteps = targetStepsWalked - 52;
+                    if (overSteps <= 4) {
+                        return true;
+                    }
+                    return false; // Overflow past home level 5
+                }
+
+                return true;
+            }
+
+            prepareTokenMovement() {
+                const teamTokens = this.tokens.filter(t => t.teamId === this.currentTeamIdx);
+                const validTokens = teamTokens.filter(t => this.canMoveToken(t, this.diceValue));
+
+                if (validTokens.length === 0) {
+                    this.log(`Không có quân cờ nào của ${TEAMS[this.currentTeamIdx].name} hợp lệ để đi.`);
+                    this.nextTurn();
+                } else if (validTokens.length === 1) {
+                    // Auto move if only 1 token available!
+                    this.moveTokenStepByStep(validTokens[0], this.diceValue);
+                } else {
+                    // Prompt player to select a token
+                    this.state = 'SELECT_TOKEN';
+                    this.renderBoardSvg();
+                    this.updateUI();
+                }
+            }
+
+            selectTokenToMove(tokenId) {
+                if (this.state !== 'SELECT_TOKEN') return;
+                const token = this.tokens.find(t => t.teamId === this.currentTeamIdx && t.tokenId === tokenId);
+                if (token && this.canMoveToken(token, this.diceValue)) {
+                    this.moveTokenStepByStep(token, this.diceValue);
+                }
+            }
+
+            moveTokenStepByStep(token, steps) {
+                this.state = 'ANIMATING';
+                this.renderBoardSvg();
+
+                const team = TEAMS[token.teamId];
+
+                // Case 1: Spawning from Nest
+                if (token.pos === -1) {
+                    token.pos = team.startIdx;
+                    token.stepsWalked = 0;
+                    soundManager.playStep();
+                    this.checkCaptureAndFinish(token);
+                    return;
+                }
+
+                // Case 2: Moving on Track or Home stretch step by step
+                let remainingSteps = steps;
+                const interval = setInterval(() => {
+                    if (remainingSteps <= 0) {
+                        clearInterval(interval);
+                        this.checkCaptureAndFinish(token);
+                        return;
+                    }
+
+                    soundManager.playStep();
+
+                    if (token.pos >= 100) {
+                        // In Home Stretch
+                        const currentLvl = token.pos % 100;
+                        if (currentLvl < 4) {
+                            token.pos++;
+                        } else {
+                            token.pos = 999; // Reached Trophy!
+                        }
+                    } else {
+                        // On Outer Circuit
+                        token.stepsWalked++;
+                        if (token.stepsWalked >= 52) {
+                            // Enters Home Stretch
+                            const homeLevel = token.stepsWalked - 52;
+                            if (homeLevel >= 5) {
+                                token.pos = 999; // Reach trophy
+                            } else {
+                                token.pos = team.homePathPrefix + homeLevel;
+                            }
+                        } else {
+                            // Standard step on outer track
+                            token.pos = (token.pos + 1) % 52;
+                        }
+                    }
+
+                    this.renderBoardSvg();
+                    remainingSteps--;
+                }, 220);
+            }
+
+            checkCaptureAndFinish(token) {
+                // If token landed on outer track, check if opponent horse is there to capture (kick back to nest)
+                if (token.pos >= 0 && token.pos < 52) {
+                    const opponentTokens = this.tokens.filter(t => t.teamId !== token.teamId && t.pos === token.pos);
+                    opponentTokens.forEach(opToken => {
+                        opToken.pos = -1; // Kick back to Nest
+                        opToken.stepsWalked = 0;
+                        soundManager.playKick();
+                        this.log(`<strong class="${TEAMS[token.teamId].text}">${TEAMS[token.teamId].name}</strong> đã ĐÁ VĂN QUÂN CỜ của <strong class="${TEAMS[opToken.teamId].text}">${TEAMS[opToken.teamId].name}</strong> về chuồng! 💥`);
+                    });
+                }
+
+                // Check Win Condition for Team (All 4 tokens reached Trophy 999 or max points)
+                const teamTokens = this.tokens.filter(t => t.teamId === token.teamId);
+                const wonTokens = teamTokens.filter(t => t.pos === 999).length;
+
+                this.renderBoardSvg();
+
+                if (wonTokens >= 4) {
+                    // VICTORY!
+                    soundManager.playVictory();
+                    document.getElementById('winnerTeamName').innerText = `${TEAMS[token.teamId].name.toUpperCase()} ĐÃ XUẤT SẮC GIÀNH CÚP VÔ ĐỊCH!`;
+                    document.getElementById('victoryModal').classList.remove('hidden');
+                    
+                    // Firework confetti
+                    if (window.confetti) {
+                        confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+                    }
+                    return;
+                }
+
+                // Continue game -> switch turn
+                this.nextTurn();
+            }
+
+            nextTurn() {
+                // Extra turn rule: If dice was 6, roll again!
+                if (this.diceValue === 6 && this.lastAnswerCorrect) {
+                    this.log(`${TEAMS[this.currentTeamIdx].name} được thưởng thêm 1 lượt nữa nhờ tung được mặt 6! 🎲`);
+                } else {
+                    // Next team index
+                    this.currentTeamIdx = (this.currentTeamIdx + 1) % this.activeTeamCount;
+                }
+
+                this.state = 'ROLL_DICE';
+                this.renderBoardSvg();
+                this.updateUI();
+            }
+
+            // --- QUESTION BANK MANAGER (TEACHER MODAL) ---
+            openQuestionManager() {
+                document.getElementById('questionBankModal').classList.remove('hidden');
+                this.renderQuestionBankList();
+            }
+
+            closeQuestionManager() {
+                document.getElementById('questionBankModal').classList.add('hidden');
+            }
+
+            filterQuestionBank() {
+                const chapter = document.getElementById('chapterFilter').value;
+                if (chapter === 'ALL') {
+                    this.filteredQuestions = [...this.questions];
+                } else {
+                    this.filteredQuestions = this.questions.filter(q => q.chapter === chapter);
+                }
+                this.renderQuestionBankList();
+            }
+
+            renderQuestionBankList() {
+                const container = document.getElementById('questionListContainer');
+                let html = '';
+                
+                this.filteredQuestions.forEach((q, idx) => {
+                    const labels = ['A', 'B', 'C', 'D'];
+                    html += `
+                        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                            <div class="space-y-1 flex-1">
+                                <div class="flex items-center space-x-2">
+                                    <span class="bg-indigo-900/80 text-indigo-300 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-indigo-700">${q.chapter}</span>
+                                    <span class="text-slate-400 text-xs">Mã câu: #${q.id}</span>
+                                </div>
+                                <h4 class="font-bold text-sm text-slate-100">${q.question}</h4>
+                                <p class="text-xs text-emerald-400 font-semibold">Đáp án đúng: ${labels[q.correct]}. ${q.options[q.correct]}</p>
+                            </div>
+                            <button onclick="game.deleteQuestion(${q.id})" class="text-rose-400 hover:text-rose-300 text-xs font-bold bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 px-3 py-1.5 rounded-lg transition shrink-0">
+                                <i class="fa-solid fa-trash mr-1"></i>Xóa
+                            </button>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html || `<div class="text-center text-slate-400 py-6">Không có câu hỏi nào trong mục này.</div>`;
+            }
+
+            showAddQuestionForm() {
+                document.getElementById('addQuestionForm').classList.remove('hidden');
+            }
+
+            hideAddQuestionForm() {
+                document.getElementById('addQuestionForm').classList.add('hidden');
+            }
+
+            saveNewQuestion() {
+                const chapter = document.getElementById('newQChapter').value;
+                const text = document.getElementById('newQText').value.trim();
+                const optA = document.getElementById('newOptA').value.trim();
+                const optB = document.getElementById('newOptB').value.trim();
+                const optC = document.getElementById('newOptC').value.trim();
+                const optD = document.getElementById('newOptD').value.trim();
+                const correct = parseInt(document.getElementById('newQCorrect').value);
+                const exp = document.getElementById('newQExp').value.trim();
+
+                if (!text || !optA || !optB || !optC || !optD) {
+                    alert('Vui lòng điền đầy đủ nội dung câu hỏi và 4 lựa chọn đáp án!');
+                    return;
+                }
+
+                const newQ = {
+                    id: Date.now(),
+                    chapter: chapter,
+                    question: text,
+                    options: [optA, optB, optC, optD],
+                    correct: correct,
+                    explanation: exp || "Chưa có giải thích chi tiết."
+                };
+
+                this.questions.push(newQ);
+                this.saveQuestions();
+                this.filterQuestionBank();
+                this.hideAddQuestionForm();
+                this.log(`Đã thêm câu hỏi mới vào ngân hàng kiến thức.`);
+            }
+
+            deleteQuestion(id) {
+                this.questions = this.questions.filter(q => q.id !== id);
+                this.saveQuestions();
+                this.filterQuestionBank();
+            }
+
+            resetQuestionsToDefault() {
+                if (confirm('Bạn có chắc chắn muốn khôi phục ngân hàng câu hỏi gốc (25 câu mặc định)?')) {
+                    this.questions = [...DEFAULT_QUESTIONS];
+                    this.saveQuestions();
+                    this.filterQuestionBank();
+                    this.log("Đã khôi phục ngân hàng câu hỏi Vật lý 10 về mặc định.");
+                }
+            }
+        }
+
+        // INITIALIZE GAME ON LOAD
+        let game;
+        window.onload = function() {
+            game = new GameEngine();
+            game.init();
+        };
+    </script>
+</body>
+</html>

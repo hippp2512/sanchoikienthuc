@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER VECTOR: ĐỘT PHÁ TRI THỨC 10 - GDPT 2018</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX CDN for Math Formula Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Roboto:wght@300;400;500;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #0b0f19;
+            color: #f3f4f6;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Cyberpunk Glowing Effects & Visual Depth */
+        .glow-cyan {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+        }
+        .glow-purple {
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+        }
+        .text-glow-cyan {
+            text-shadow: 0 0 10px rgba(6, 182, 212, 0.7);
+        }
+        .text-glow-purple {
+            text-shadow: 0 0 10px rgba(168, 85, 247, 0.7);
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+
+        /* Glassmorphism Card Style */
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Button Hover Animations */
+        .btn-cyber {
+            transition: all 0.2s ease-in-out;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-cyber:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px currentColor;
+        }
+        .btn-cyber:active {
+            transform: translateY(1px);
+        }
+
+        /* Keyframe animations */
+        @keyframes pulse-subtle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.85; transform: scale(0.98); }
+        }
+        .pulse-effect {
+            animation: pulse-subtle 3s infinite ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake-effect {
+            animation: shake 0.4s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-slate-100">
+
+    <!-- TOP NAV / GLOBAL HEADER -->
+    <header class="w-full border-b border-slate-800 bg-slate-900/80 sticky top-0 z-40 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="showScreen('start-screen')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/30">
+                    <i class="fa-solid font-orbitron text-xl text-white">V</i>
+                </div>
+                <div>
+                    <h1 class="font-orbitron font-bold text-lg text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400 leading-none">CYBER VECTOR 10</h1>
+                    <p class="text-xs text-slate-400 font-medium">GDPT 2018 • Toán & Vật Lí • Khoa Học Máy Tính</p>
+                </div>
+            </div>
+
+            <!-- Header Audio & Teacher Bar Controls -->
+            <div class="flex items-center space-x-3">
+                <button id="sound-toggle-btn" onclick="toggleAudio()" class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm flex items-center gap-2 transition">
+                    <i class="fa-solid fa-volume-high text-cyan-400" id="sound-icon"></i>
+                    <span class="hidden sm:inline">Âm thanh</span>
+                </button>
+                <button onclick="toggleTeacherMode()" class="px-3 py-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-sm flex items-center gap-2 transition">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span>Chế độ Giáo Viên</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN INTERACTIVE CONTAINER -->
+    <main class="flex-grow flex items-center justify-center p-3 sm:p-6 relative">
+        <div class="w-full max-w-5xl">
+
+            <!-- 1. START SCREEN -->
+            <section id="start-screen" class="glass-panel rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden border border-slate-800">
+                <div class="absolute -top-24 -right-24 w-72 h-72 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-cyan-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="text-center space-y-6 relative z-10">
+                    <div class="inline-block px-4 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 text-xs sm:text-sm font-semibold tracking-wide uppercase">
+                        Trò chơi Học tập Tương tác Cốt lõi Lớp 10
+                    </div>
+
+                    <h2 class="text-3xl sm:text-5xl font-black font-orbitron tracking-tight text-white leading-tight">
+                        CHINH PHỤC <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-purple-400">VECTƠ & KHÔNG GIAN SỐ</span>
+                    </h2>
+
+                    <p class="max-w-2xl mx-auto text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Khám phá sự giao thoa đỉnh cao giữa **Hình học Vectơ (Toán 10)**, **Động học Chuyển động Thẳng (Vật Lí 10)** và **Tư duy Thật-Giả & Thuật toán (Tin học 10)** qua 3 thử thách gay cấn.
+                    </p>
+
+                    <!-- Subject/Module Selection Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 max-w-3xl mx-auto text-left">
+                        <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/60 hover:border-cyan-500/50 transition cursor-pointer" onclick="selectSubject('math')">
+                            <div class="text-cyan-400 text-2xl mb-2"><i class="fa-solid fa-shapes"></i></div>
+                            <h3 class="font-bold text-slate-200">Toán 10</h3>
+                            <p class="text-xs text-slate-400">Vectơ, Tổng & Hiệu, Tích vô hướng, Góc giữa 2 vectơ</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/60 hover:border-purple-500/50 transition cursor-pointer" onclick="selectSubject('physics')">
+                            <div class="text-purple-400 text-2xl mb-2"><i class="fa-solid fa-gauge-high"></i></div>
+                            <h3 class="font-bold text-slate-200">Vật Lí 10</h3>
+                            <p class="text-xs text-slate-400">Độ dịch chuyển, Vận tốc vectơ, Gia tốc, Động học</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/60 hover:border-teal-500/50 transition cursor-pointer" onclick="selectSubject('cs')">
+                            <div class="text-teal-400 text-2xl mb-2"><i class="fa-solid fa-code"></i></div>
+                            <h3 class="font-bold text-slate-200">Tin Học 10</h3>
+                            <p class="text-xs text-slate-400">Thuật toán, Biểu thức Logic, Kiểu dữ liệu & Câu lệnh</p>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-6">
+                        <button onclick="showScreen('instruction-screen')" class="w-full sm:w-auto px-8 py-4 rounded-xl font-bold text-slate-900 bg-gradient-to-r from-cyan-400 to-teal-300 hover:from-cyan-300 hover:to-teal-200 shadow-lg shadow-cyan-500/25 btn-cyber flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-play text-lg"></i>
+                            <span>BẮT ĐẦU HÀNH TRÌNH</span>
+                        </button>
+                        <button onclick="showScreen('instruction-screen')" class="w-full sm:w-auto px-6 py-4 rounded-xl font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-circle-info text-cyan-400"></i>
+                            <span>Hướng dẫn & Luật chơi</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. INSTRUCTIONS SCREEN -->
+            <section id="instruction-screen" class="hidden glass-panel rounded-3xl p-6 sm:p-10 shadow-2xl border border-slate-800">
+                <div class="max-w-3xl mx-auto space-y-6">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                        <h2 class="text-2xl font-bold font-orbitron text-cyan-400 flex items-center gap-3">
+                            <i class="fa-solid fa-book-open"></i> HƯỚNG DẪN TRÒ CHƠI & CỐT TRUYỆN
+                        </h2>
+                        <button onclick="showScreen('start-screen')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-2xl"></i></button>
+                    </div>
+
+                    <div class="space-y-4 text-slate-300 text-sm sm:text-base">
+                        <div class="p-4 rounded-xl bg-cyan-950/40 border border-cyan-800/40">
+                            <h3 class="font-bold text-cyan-300 mb-1 flex items-center gap-2">
+                                <i class="fa-solid fa-rocket"></i> Cốt truyện
+                            </h3>
+                            <p class="text-slate-300 text-sm">
+                                Hệ thống máy chủ không gian CYBER-10 bị phong tỏa bởi các thuật toán sai lệch. Bạn là Chuyên gia STEM được giao nhiệm vụ giải mã các bài toán Vectơ, Lý thuyết chuyển động và Cấu trúc dữ liệu để khôi phục lại lõi năng lượng vũ trụ!
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700">
+                                <h4 class="font-bold text-amber-400 mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-trophy"></i> Thang điểm & Thưởng
+                                </h4>
+                                <ul class="text-xs space-y-1.5 text-slate-300 list-disc list-inside">
+                                    <li>Câu đúng: <b>+100 đến +200 điểm</b> (tùy độ khó).</li>
+                                    <li>Thưởng trả lời nhanh: Tới <b>+50 điểm</b> nếu làm &lt; 15 giây.</li>
+                                    <li>Combo Streak: Trả lời liên tiếp đúng nhân hệ số điểm.</li>
+                                    <li>Sử dụng gợi ý: <b>-30 điểm</b>.</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700">
+                                <h4 class="font-bold text-purple-400 mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-layer-group"></i> 3 Cấp độ Thử thách
+                                </h4>
+                                <ul class="text-xs space-y-1.5 text-slate-300 list-disc list-inside">
+                                    <li><b>Cấp 1: Khởi động (30%)</b> - Nhận biết & Thông hiểu cơ bản.</li>
+                                    <li><b>Cấp 2: Thử thách (40%)</b> - Vận dụng biến đổi toán & lý.</li>
+                                    <li><b>Cấp 3: Boss Battle (30%)</b> - Vận dụng cao, tư duy tổng hợp.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center pt-4 border-t border-slate-800">
+                        <button onclick="showScreen('start-screen')" class="px-5 py-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 font-medium transition">Quay lại</button>
+                        <button onclick="showScreen('level-screen')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 font-bold text-white shadow-lg shadow-purple-500/25 btn-cyber flex items-center gap-2">
+                            <span>VÀO CHỌN CẤP ĐỘ</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. LEVEL SELECTION SCREEN -->
+            <section id="level-screen" class="hidden glass-panel rounded-3xl p-6 sm:p-10 shadow-2xl border border-slate-800">
+                <div class="text-center max-w-2xl mx-auto space-y-4 mb-8">
+                    <h2 class="text-3xl font-bold font-orbitron text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">
+                        CHỌN CẤP ĐỘ THỬ THÁCH
+                    </h2>
+                    <p class="text-slate-400 text-sm">Chọn cấp độ bắt đầu hoặc hoàn thành lần lượt để chinh phục toàn bộ Ngân hàng Bài tập GDPT 2018.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                    <!-- Level 1 -->
+                    <div onclick="startGameAtLevel(1)" class="p-6 rounded-2xl bg-gradient-to-b from-slate-800/90 to-slate-900 border border-cyan-500/30 hover:border-cyan-400 transition cursor-pointer group flex flex-col justify-between hover:scale-105">
+                        <div class="space-y-3">
+                            <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/40 text-cyan-400 flex items-center justify-center text-xl font-bold font-orbitron group-hover:bg-cyan-500 group-hover:text-slate-950 transition">
+                                01
+                            </div>
+                            <h3 class="text-xl font-bold text-white group-hover:text-cyan-300">CẤP 1: KHỞI ĐỘNG</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">Ôn tập khái niệm Vectơ, Độ dịch chuyển, Khái niệm thuật toán căn bản. 30% mức độ Nhận biết.</p>
+                        </div>
+                        <div class="mt-6 flex items-center justify-between text-xs font-semibold text-cyan-400 pt-4 border-t border-slate-800">
+                            <span>4 Thử thách</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                    </div>
+
+                    <!-- Level 2 -->
+                    <div onclick="startGameAtLevel(2)" class="p-6 rounded-2xl bg-gradient-to-b from-slate-800/90 to-slate-900 border border-purple-500/30 hover:border-purple-400 transition cursor-pointer group flex flex-col justify-between hover:scale-105">
+                        <div class="space-y-3">
+                            <div class="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/40 text-purple-400 flex items-center justify-center text-xl font-bold font-orbitron group-hover:bg-purple-500 group-hover:text-white transition">
+                                02
+                            </div>
+                            <h3 class="text-xl font-bold text-white group-hover:text-purple-300">CẤP 2: THỬ THÁCH</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">Tính tích vô hướng, Vận tốc tổng hợp, Biểu thức điều kiện Python. 40% mức độ Vận dụng.</p>
+                        </div>
+                        <div class="mt-6 flex items-center justify-between text-xs font-semibold text-purple-400 pt-4 border-t border-slate-800">
+                            <span>4 Thử thách</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                    </div>
+
+                    <!-- Level 3 (Boss Battle) -->
+                    <div onclick="startGameAtLevel(3)" class="p-6 rounded-2xl bg-gradient-to-b from-slate-800/90 to-slate-900 border border-amber-500/30 hover:border-amber-400 transition cursor-pointer group flex flex-col justify-between hover:scale-105">
+                        <div class="space-y-3">
+                            <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-400 flex items-center justify-center text-xl font-bold font-orbitron group-hover:bg-amber-500 group-hover:text-slate-950 transition">
+                                03
+                            </div>
+                            <h3 class="text-xl font-bold text-white group-hover:text-amber-300">CẤP 3: BOSS BATTLE</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">Giải toán lực tổng hợp, bài toán tối ưu chuyển động thực tế. 30% Vận dụng cao.</p>
+                        </div>
+                        <div class="mt-6 flex items-center justify-between text-xs font-semibold text-amber-400 pt-4 border-t border-slate-800">
+                            <span>4 Thử thách Đỉnh cao</span>
+                            <i class="fa-solid fa-dragon"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-8">
+                    <button onclick="showScreen('start-screen')" class="px-6 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 transition text-sm">
+                        Quay lại Màn hình chính
+                    </button>
+                </div>
+            </section>
+
+            <!-- 4. GAMEPLAY SCREEN -->
+            <section id="gameplay-screen" class="hidden glass-panel rounded-3xl p-4 sm:p-8 shadow-2xl border border-slate-800 relative">
+                <!-- Top Status Dashboard -->
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-6">
+                    <!-- Progress & Level -->
+                    <div class="flex items-center space-x-3">
+                        <span id="game-level-badge" class="px-3 py-1 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-300 text-xs font-bold font-orbitron">
+                            CẤP 1
+                        </span>
+                        <div class="text-xs text-slate-400">
+                            Câu hỏi <span id="current-q-index" class="text-cyan-400 font-bold">1</span>/<span id="total-q-count">10</span>
+                        </div>
+                    </div>
+
+                    <!-- Energy Bar & Streak -->
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-1" id="lives-container" title="Năng lượng còn lại">
+                            <!-- Rendered dynamically -->
+                        </div>
+                        <div class="flex items-center space-x-1 px-3 py-1 bg-amber-500/10 rounded-lg border border-amber-500/30 text-amber-300 text-xs font-bold">
+                            <i class="fa-solid fa-bolt text-amber-400"></i>
+                            <span>Chuỗi: <span id="streak-count">0</span>x</span>
+                        </div>
+                    </div>
+
+                    <!-- Timer & Score -->
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
+                            <i class="fa-solid fa-clock text-cyan-400"></i>
+                            <span id="timer-display" class="font-orbitron font-bold text-sm text-cyan-300">30s</span>
+                        </div>
+                        <div class="bg-gradient-to-r from-cyan-900/60 to-purple-900/60 px-4 py-1.5 rounded-xl border border-cyan-500/30 text-right">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Điểm số</div>
+                            <div id="score-display" class="font-orbitron font-extrabold text-lg text-cyan-300 leading-none">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Question Content Box -->
+                <div class="space-y-6">
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2">
+                            <span id="question-subject-tag" class="px-2.5 py-0.5 rounded text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">TOÁN HỌC 10</span>
+                            <span id="question-diff-tag" class="px-2.5 py-0.5 rounded text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Nhận biết</span>
+                        </div>
+                        <h3 id="question-text" class="text-base sm:text-lg font-medium text-slate-100 leading-relaxed min-h-[50px]">
+                            Đang tải câu hỏi...
+                        </h3>
+                    </div>
+
+                    <!-- Answer Interactive Area -->
+                    <div id="options-container" class="grid grid-cols-1 gap-3">
+                        <!-- Options generated dynamically -->
+                    </div>
+
+                    <!-- Action Toolbar (Hint, Pause, Next) -->
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-800/80">
+                        <button onclick="useHint()" id="hint-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 flex items-center gap-2 transition">
+                            <i class="fa-solid fa-lightbulb text-amber-400"></i>
+                            <span>Gợi ý (-30đ)</span>
+                        </button>
+
+                        <div id="hint-box" class="hidden text-xs text-amber-300 bg-amber-950/40 p-2.5 rounded-xl border border-amber-800/50 max-w-md">
+                            <!-- Hint text -->
+                        </div>
+
+                        <button onclick="pauseGame()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs font-medium border border-slate-700 transition">
+                            <i class="fa-solid fa-pause"></i> Tạm dừng
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. FEEDBACK OVERLAY / MODAL -->
+            <div id="feedback-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+                <div class="glass-panel max-w-lg w-full rounded-3xl p-6 border border-slate-700 shadow-2xl relative overflow-hidden transform transition-all scale-100">
+                    <div id="feedback-header-bg" class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+
+                    <div class="text-center space-y-4 pt-2">
+                        <div id="feedback-icon" class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+
+                        <h3 id="feedback-title" class="text-2xl font-bold font-orbitron text-white">CHÍNH XÁC!</h3>
+
+                        <p id="feedback-score-gained" class="text-sm font-semibold text-emerald-400">+120 Điểm</p>
+
+                        <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 text-left space-y-2 max-h-48 overflow-y-auto">
+                            <div class="text-xs font-bold uppercase tracking-wider text-cyan-400">Giải thích chi tiết:</div>
+                            <p id="feedback-explanation" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Lời giải sư phạm chi tiết...
+                            </p>
+                        </div>
+
+                        <button onclick="nextQuestion()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 font-bold text-white shadow-lg shadow-cyan-500/20 btn-cyber transition">
+                            CÂU TIẾP THEO <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. VICTORY & RESULTS SCREEN -->
+            <section id="results-screen" class="hidden glass-panel rounded-3xl p-6 sm:p-10 shadow-2xl border border-slate-800 text-center">
+                <div class="max-w-2xl mx-auto space-y-6">
+                    <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-amber-400 to-purple-600 flex items-center justify-center text-4xl shadow-xl shadow-amber-500/20 text-slate-950 font-bold">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+
+                    <h2 class="text-3xl font-black font-orbitron text-white">TỔNG KẾT NĂNG LỰC GDPT 2018</h2>
+                    <p class="text-slate-400 text-sm">Chúc mừng bạn đã hoàn thành xuất sắc chuỗi thử thách liên môn!</p>
+
+                    <!-- Score Dashboard Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="p-3 bg-slate-900/80 rounded-2xl border border-slate-800">
+                            <div class="text-[10px] text-slate-400 uppercase font-semibold">Tổng điểm</div>
+                            <div id="res-total-score" class="text-xl font-bold font-orbitron text-cyan-400">0</div>
+                        </div>
+                        <div class="p-3 bg-slate-900/80 rounded-2xl border border-slate-800">
+                            <div class="text-[10px] text-slate-400 uppercase font-semibold">Đúng / Tổng câu</div>
+                            <div id="res-accuracy-count" class="text-xl font-bold font-orbitron text-emerald-400">0/10</div>
+                        </div>
+                        <div class="p-3 bg-slate-900/80 rounded-2xl border border-slate-800">
+                            <div class="text-[10px] text-slate-400 uppercase font-semibold">Tỷ lệ chính xác</div>
+                            <div id="res-accuracy-percent" class="text-xl font-bold font-orbitron text-purple-400">0%</div>
+                        </div>
+                        <div class="p-3 bg-slate-900/80 rounded-2xl border border-slate-800">
+                            <div class="text-[10px] text-slate-400 uppercase font-semibold">Danh hiệu</div>
+                            <div id="res-rank-badge" class="text-xs font-bold text-amber-300 truncate mt-1">Chuyên gia STEM</div>
+                        </div>
+                    </div>
+
+                    <!-- Topic Evaluation & Recommendation -->
+                    <div class="p-4 bg-slate-900/60 rounded-2xl border border-slate-800 text-left space-y-2">
+                        <h4 class="text-xs font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie"></i> Phân tích Pedagogical & Đề xuất kiến thức
+                        </h4>
+                        <p id="res-pedagogical-analysis" class="text-xs text-slate-300 leading-relaxed">
+                            Đang phân tích kết quả bài làm...
+                        </p>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                        <button onclick="toggleAnswerKeyView()" class="px-6 py-3 rounded-xl border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 text-sm font-semibold transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-list-check"></i> Xem lại Đáp án & Lời giải
+                        </button>
+                        <button onclick="showScreen('start-screen')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 font-bold text-white shadow-lg btn-cyber text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate-right"></i> Thử sức lại
+                        </button>
+                    </div>
+
+                    <!-- Hidden Review Section -->
+                    <div id="review-answers-box" class="hidden text-left pt-4 space-y-3 max-h-60 overflow-y-auto border-t border-slate-800">
+                        <h4 class="text-sm font-bold text-slate-200">Chi tiết Ngân hàng câu hỏi vừa làm:</h4>
+                        <div id="review-list" class="space-y-3 text-xs"></div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- 7. TEACHER MODE OVERLAY PANEL -->
+    <div id="teacher-panel" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+        <div class="glass-panel max-w-3xl w-full rounded-3xl p-6 border border-amber-500/40 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <div class="flex items-center space-x-2 text-amber-400">
+                    <i class="fa-solid fa-chalkboard-user text-xl"></i>
+                    <h3 class="font-orbitron font-bold text-lg text-white">PANEL ĐIỀU HÀNH GIÁO VIÊN (TEACHER DASHBOARD)</h3>
+                </div>
+                <button onclick="toggleTeacherMode()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Config Controls -->
+                <div class="p-4 bg-slate-900 rounded-2xl border border-slate-800 space-y-4">
+                    <h4 class="text-xs font-bold text-cyan-400 uppercase">Thiết lập thời gian & số câu</h4>
+                    
+                    <div class="space-y-1">
+                        <label class="text-xs text-slate-300">Thời gian mỗi câu (giây):</label>
+                        <input type="number" id="cfg-timer-val" value="30" min="10" max="120" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-cyan-300 focus:outline-none">
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="text-xs text-slate-300">Số mạng sống / năng lượng:</label>
+                        <input type="number" id="cfg-lives-val" value="3" min="1" max="5" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-cyan-300 text-sm focus:outline-none">
+                    </div>
+
+                    <button onclick="applyTeacherSettings()" class="w-full py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-lg text-xs transition">
+                        Áp dụng cài đặt cho lớp học
+                    </button>
+                </div>
+
+                <!-- Classroom Utilities -->
+                <div class="p-4 bg-slate-900 rounded-2xl border border-slate-800 space-y-3">
+                    <h4 class="text-xs font-bold text-purple-400 uppercase">Công cụ Giảng dạy Lớp học</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">Sử dụng trực tiếp trên màn hình chiếu projector để điều khiển nhịp độ bài giảng.</p>
+                    
+                    <div class="space-y-2">
+                        <button onclick="quickResetSession()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 rounded-lg flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-arrow-rotate-left"></i> Đặt lại toàn bộ phiên chơi
+                        </button>
+                        <button onclick="revealAllAnswersInTeacherMode()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 rounded-lg flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-key"></i> Hiển thị Ma trận Đáp án chi tiết
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Full Answer Matrix for Teacher -->
+            <div id="teacher-matrix-box" class="hidden p-4 bg-slate-900 rounded-2xl border border-slate-800 space-y-2 max-h-48 overflow-y-auto">
+                <h4 class="text-xs font-bold text-amber-300">Ma trận ngân hàng câu hỏi chuẩn GDPT 2018:</h4>
+                <div id="teacher-matrix-content" class="text-xs space-y-2 text-slate-300"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="w-full border-t border-slate-900 bg-slate-950/60 py-3 text-center text-xs text-slate-500">
+        <p>Thiết kế theo chuẩn Chương trình GDPT 2018 • Bộ sách Kết nối trí thức với cuộc sống • Lớp 10 STEM Fusion</p>
+    </footer>
+
+    <!-- GAME LOGIC SCRIPT -->
+    <script>
+        // =========================================================================
+        // 1. QUESTION BANK (GDPT 2018 - Math 10, Physics 10, Computer Science 10)
+        // Standardized LaTeX notation & clean escaped sequences
+        // =========================================================================
+        const QUESTION_BANK = [
+            // LEVEL 1: KHỞI ĐỘNG (30% - Recognition & Comprehension)
+            {
+                id: "Q10_M1",
+                subject: "TOÁN HỌC 10",
+                level: 1,
+                diff: "Nhận biết",
+                question: "Trong mặt phẳng tọa độ $Oxy$, cho vectơ $\\vec{a} = (3; -4)$. Độ dài của vectơ $\\vec{a}$ được tính theo công thức nào và có giá trị bằng bao nhiêu?",
+                options: [
+                    "$|\\vec{a}| = \\sqrt{3^2 + (-4)^2} = 5$",
+                    "$|\\vec{a}| = 3 + (-4) = -1$",
+                    "$|\\vec{a}| = \\sqrt{3^2 - (-4)^2} = \\sqrt{-7}$",
+                    "$|\\vec{a}| = 3^2 + (-4)^2 = 25$"
+                ],
+                correctIndex: 0,
+                explanation: "Theo chương trình Toán 10 (GDPT 2018), độ dài của vectơ $\\vec{a} = (x; y)$ được xác định bởi công thức: $|\\vec{a}| = \\sqrt{x^2 + y^2}$. Thay tọa độ vào ta được: $|\\vec{a}| = \\sqrt{3^2 + (-4)^2} = \\sqrt{9 + 16} = \\sqrt{25} = 5$.",
+                hint: "Độ dài vectơ bằng căn bậc hai của tổng bình phương các tọa độ."
+            },
+            {
+                id: "Q10_P1",
+                subject: "VẬT LÍ 10",
+                level: 1,
+                diff: "Nhận biết",
+                question: "Một học sinh đi bộ từ vị trí $A$ đến vị trí $B$ cách $A$ một đoạn $10\\text{ m}$, sau đó quay trở lại vị trí $A$. Độ dịch chuyển $\\vec{d}$ và quãng đường $s$ của học sinh đó lần lượt là:",
+                options: [
+                    "$d = 0\\text{ m}, s = 20\\text{ m}$",
+                    "$d = 20\\text{ m}, s = 20\\text{ m}$",
+                    "$d = 10\\text{ m}, s = 10\\text{ m}$",
+                    "$d = 0\\text{ m}, s = 0\\text{ m}$"
+                ],
+                correctIndex: 0,
+                explanation: "Độ dịch chuyển $\\vec{d}$ là một đại lượng vectơ nối từ vị trí đầu đến vị trí cuối. Vì vị trí cuối trùng vị trí đầu ($A \\equiv B$), nên $d = 0\\text{ m}$. Quãng đường $s$ là tổng độ dài quãng đường đi được: $s = 10\\text{ m} + 10\\text{ m} = 20\\text{ m}$.",
+                hint: "Độ dịch chuyển d phụ thuộc vào vị trí đầu và cuối, quãng đường s là tổng chiều dài quỹ đạo."
+            },
+            {
+                id: "Q10_C1",
+                subject: "TIN HỌC 10",
+                level: 1,
+                diff: "Thông hiểu",
+                question: "Trong ngôn ngữ lập trình Python, kết quả của biểu thức logic `(7 // 2 == 3) and (10 % 3 == 2)` là gì?",
+                options: [
+                    "False",
+                    "True",
+                    "None",
+                    "SyntaxError"
+                ],
+                correctIndex: 0,
+                explanation: "Trong Python:<br>• `7 // 2` là phép chia lấy phần nguyên, cho kết quả là `3`. Do đó `7 // 2 == 3` trả về `True`.<br>• `10 % 3` là phép chia lấy phần dư, cho kết quả là `1` (vì $10 = 3 \\times 3 + 1$). Do đó `10 % 3 == 2` trả về `False`.<br>• Phép toán `True and False` cho kết quả cuối cùng là `False`.",
+                hint: "Toán tử // lấy phần nguyên, % lấy phần dư. Toán tử and trả về True khi cả 2 vế đúng."
+            },
+            {
+                id: "Q10_M2",
+                subject: "TOÁN HỌC 10",
+                level: 1,
+                diff: "Nhận biết",
+                question: "Cho hai vectơ $\\vec{u} = (1; 2)$ và $\\vec{v} = (-2; 3)$. Tọa độ của vectơ tổng $\\vec{w} = \\vec{u} + \\vec{v}$ là:",
+                options: [
+                    "$\\vec{w} = (-1; 5)$",
+                    "$\\vec{w} = (3; -1)$",
+                    "$\\vec{w} = (-2; 6)$",
+                    "$\\vec{w} = (1; 5)$"
+                ],
+                correctIndex: 0,
+                explanation: "Tọa độ của vectơ tổng $\\vec{u} + \\vec{v}$ bằng tổng các tọa độ tương ứng: $\\vec{w} = (x_{\\vec{u}} + x_{\\vec{v}}; y_{\\vec{u}} + y_{\\vec{v}}) = (1 + (-2); 2 + 3) = (-1; 5)$.",
+                hint: "Cộng hoành độ với hoành độ, tung độ với tung độ."
+            },
+
+            // LEVEL 2: THỬ THÁCH (40% - Application)
+            {
+                id: "Q10_M3",
+                subject: "TOÁN HỌC 10",
+                level: 2,
+                diff: "Vận dụng",
+                question: "Trong mặt phẳng $Oxy$, tích vô hướng của hai vectơ $\\vec{a} = (2; 3)$ và $\\vec{b} = (-1; 4)$ là:",
+                options: [
+                    "$\\vec{a} \\cdot \\vec{b} = 10$",
+                    "$\\vec{a} \\cdot \\vec{b} = -2$",
+                    "$\\vec{a} \\cdot \\vec{b} = 14$",
+                    "$\\vec{a} \\cdot \\vec{b} = 5$"
+                ],
+                correctIndex: 0,
+                explanation: "Biểu thức tọa độ của tích vô hướng: $\\vec{a} \\cdot \\vec{b} = x_1 x_2 + y_1 y_2$.<br>Thay số: $\\vec{a} \\cdot \\vec{b} = 2 \\cdot (-1) + 3 \\cdot 4 = -2 + 12 = 10$.",
+                hint: "Áp dụng biểu thức tọa độ: \\vec{a} \\cdot \\vec{b} = x_1 x_2 + y_1 y_2."
+            },
+            {
+                id: "Q10_P2",
+                subject: "VẬT LÍ 10",
+                level: 2,
+                diff: "Vận dụng",
+                question: "Một chiếc thuyền chuyển động thẳng đều với vận tốc $\\vec{v}_{12}$ có độ lớn $4\\text{ m/s}$ đối with dòng nước. Nước sông chảy đều với vận tốc $\\vec{v}_{23}$ có độ lớn $3\\text{ m/s}$ so với bờ. Thuyền hướng vuông góc với dòng sông. Vận tốc $\\vec{v}_{13}$ của thuyền so với bờ sông có độ lớn là:",
+                options: [
+                    "$v_{13} = 5\\text{ m/s}$",
+                    "$v_{13} = 7\\text{ m/s}$",
+                    "$v_{13} = 1\\text{ m/s}$",
+                    "$v_{13} = 25\\text{ m/s}$"
+                ],
+                correctIndex: 0,
+                explanation: "Công thức cộng vận tốc vectơ: $\\vec{v}_{13} = \\vec{v}_{12} + \\vec{v}_{23}$.<br>Vì $\\vec{v}_{12} \\perp \\vec{v}_{23}$, độ lớn vận tốc so với bờ là: $v_{13} = \\sqrt{v_{12}^2 + v_{23}^2} = \\sqrt{4^2 + 3^2} = \\sqrt{25} = 5\\text{ m/s}$.",
+                hint: "Vận tốc tổng hợp theo định lý Pitago trong tam giác vuông vectơ."
+            },
+            {
+                id: "Q10_C2",
+                subject: "TIN HỌC 10",
+                level: 2,
+                diff: "Vận dụng",
+                question: "Cho đoạn chương trình Python sau:<br><code class='text-cyan-300 font-mono'>a = 2 ** 3<br>b = a % 5<br>c = a // b</code><br>Giá trị của biến `c` sau khi thực hiện đoạn lệnh trên là bao nhiêu?",
+                options: [
+                    "2",
+                    "3",
+                    "8",
+                    "2.6667"
+                ],
+                correctIndex: 0,
+                explanation: "Phân tích từng bước lệnh trong Python:<br>1. `a = 2 ** 3` $\\Rightarrow a = 2^3 = 8$.<br>2. `b = a % 5` $\\Rightarrow b = 8 \\% 5 = 3$ (phần dư khi 8 chia 5).<br>3. `c = a // b` $\\Rightarrow c = 8 // 3 = 2$ (phần nguyên khi 8 chia 3).",
+                hint: "** là lũy thừa, % là lấy dư, // là lấy nguyên."
+            },
+            {
+                id: "Q10_P3",
+                subject: "VẬT LÍ 10",
+                level: 2,
+                diff: "Vận dụng",
+                question: "Một xe ô tô bắt đầu chuyển động thẳng biến đổi đều từ trạng thái nghỉ ($v_0 = 0$) với gia tốc $a = 2\\text{ m/s}^2$. Công thức liên hệ giữa vận tốc $v$, gia tốc $a$ và độ dịch chuyển $d$ là $v^2 - v_0^2 = 2ad$. Vận tốc của xe sau khi đi được độ dịch chuyển $d = 25\\text{ m}$ là:",
+                options: [
+                    "$v = 10\\text{ m/s}$",
+                    "$v = 100\\text{ m/s}$",
+                    "$v = 5\\text{ m/s}$",
+                    "$v = 50\\text{ m/s}$"
+                ],
+                correctIndex: 0,
+                explanation: "Áp dụng công thức độc lập thời gian trong động học: $v^2 - v_0^2 = 2ad$.<br>Vì $v_0 = 0$ nên $v^2 = 2ad = 2 \\cdot 2 \\cdot 25 = 100 \\Rightarrow v = \\sqrt{100} = 10\\text{ m/s}$.",
+                hint: "Dùng v^2 - v_0^2 = 2ad với v_0 = 0."
+            },
+
+            // LEVEL 3: BOSS BATTLE (30% - Advanced Application)
+            {
+                id: "Q10_M4",
+                subject: "TOÁN HỌC 10",
+                level: 3,
+                diff: "Vận dụng cao",
+                question: "Cho hai vectơ $\\vec{u} = (1; \\sqrt{3})$ và $\\vec{v} = (0; 2)$. Góc $(\\vec{u}, \\vec{v})$ giữa hai vectơ có số đo bằng:",
+                options: [
+                    "$(\\vec{u}, \\vec{v}) = 30^\\circ$",
+                    "$(\\vec{u}, \\vec{v}) = 60^\\circ$",
+                    "$(\\vec{u}, \\vec{v}) = 45^\\circ$",
+                    "$(\\vec{u}, \\vec{v}) = 90^\\circ$"
+                ],
+                correctIndex: 0,
+                explanation: "Công thức tính côsin của góc giữa hai vectơ $\\vec{u}$ và $\\vec{v}$:<br>$\\cos(\\vec{u}, \\vec{v}) = \\frac{\\vec{u} \\cdot \\vec{v}}{|\\vec{u}| \\cdot |\\vec{v}|} = \\frac{1 \\cdot 0 + \\sqrt{3} \\cdot 2}{\\sqrt{1^2 + (\\sqrt{3})^2} \\cdot \\sqrt{0^2 + 2^2}} = \\frac{2\\sqrt{3}}{2 \\cdot 2} = \\frac{\\sqrt{3}}{2}$.<br>Suy ra góc $(\\vec{u}, \\vec{v}) = 30^\\circ$.",
+                hint: "Tính cos(\\vec{u}, \\vec{v}) = (\\vec{u} \\cdot \\vec{v}) / (|\\vec{u}| \\cdot |\\vec{v}|)."
+            },
+            {
+                id: "Q10_P4",
+                subject: "VẬT LÍ 10",
+                level: 3,
+                diff: "Vận dụng cao",
+                question: "Hai lực tác dụng đồng thời vào cùng một vật tại điểm $O$: $\\vec{F}_1$ và $\\vec{F}_2$ có cùng độ lớn $100\\text{ N}$, góc hợp bởi hai lực là $(\\vec{F}_1, \\vec{F}_2) = 60^\\circ$. Độ lớn của hợp lực $\\vec{F} = \\vec{F}_1 + \\vec{F}_2$ xấp xỉ bằng:",
+                options: [
+                    "$F \\approx 173{,}2\\text{ N}$",
+                    "$F = 200\\text{ N}$",
+                    "$F = 100\\text{ N}$",
+                    "$F \\approx 141{,}4\\text{ N}$"
+                ],
+                correctIndex: 0,
+                explanation: "Độ lớn hợp lực của hai lực đồng quy theo quy tắc hình bình hành:<br>$F = \\sqrt{F_1^2 + F_2^2 + 2 F_1 F_2 \\cos(\\vec{F}_1, \\vec{F}_2)}$<br>$F = \\sqrt{100^2 + 100^2 + 2 \\cdot 100 \\cdot 100 \\cdot \\cos 60^\\circ} = \\sqrt{10000 + 10000 + 10000} = 100\\sqrt{3} \\approx 173{,}2\\text{ N}$.",
+                hint: "Sử dụng công thức F = \\sqrt{F_1^2 + F_2^2 + 2 F_1 F_2 \\cos\\alpha} với \\alpha = 60^\\circ."
+            }
+        ];
+
+        // =========================================================================
+        // 2. GAME STATE MANAGEMENT
+        // =========================================================================
+        let gameState = {
+            currentLevel: 1,
+            filteredQuestions: [],
+            currentQuestionIndex: 0,
+            score: 0,
+            streak: 0,
+            lives: 3,
+            maxLives: 3,
+            timerSeconds: 30,
+            timerInterval: null,
+            timeRemaining: 30,
+            userAnswers: [], // stores record of user choices for review
+            soundEnabled: true,
+            activeSubjectFilter: 'all'
+        };
+
+        // =========================================================================
+        // 3. AUDIO SYNTHESIZER (Web Audio API - No External Assets)
+        // =========================================================================
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!gameState.soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.15); // E5
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, now);
+                    osc.frequency.linearRampToValueAtTime(110, now + 0.25);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(400, now);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                }
+            } catch (e) {
+                console.log("Audio play suppressed");
+            }
+        }
+
+        function toggleAudio() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (gameState.soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-cyan-400';
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-500';
+            }
+        }
+
+        // =========================================================================
+        // 4. SCREEN NAVIGATION SYSTEM
+        // =========================================================================
+        function showScreen(screenId) {
+            playSound('click');
+            const screens = ['start-screen', 'instruction-screen', 'level-screen', 'gameplay-screen', 'results-screen'];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+
+            const target = document.getElementById(screenId);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+        }
+
+        function selectSubject(sub) {
+            gameState.activeSubjectFilter = sub;
+            showScreen('instruction-screen');
+        }
+
+        // =========================================================================
+        // 5. GAMEPLAY LOGIC & TIMERS
+        // =========================================================================
+        function startGameAtLevel(levelNum) {
+            gameState.currentLevel = levelNum;
+            gameState.score = 0;
+            gameState.streak = 0;
+            gameState.lives = gameState.maxLives;
+            gameState.userAnswers = [];
+            gameState.currentQuestionIndex = 0;
+
+            // Filter questions by level or all if desired
+            gameState.filteredQuestions = QUESTION_BANK.filter(q => q.level === levelNum);
+            if (gameState.filteredQuestions.length === 0) {
+                gameState.filteredQuestions = QUESTION_BANK; // fallback
+            }
+
+            showScreen('gameplay-screen');
+            loadQuestion();
+        }
+
+        function renderLives() {
+            const container = document.getElementById('lives-container');
+            container.innerHTML = '';
+            for (let i = 0; i < gameState.maxLives; i++) {
+                const heart = document.createElement('i');
+                if (i < gameState.lives) {
+                    heart.className = 'fa-solid fa-heart text-red-500 text-sm';
+                } else {
+                    heart.className = 'fa-regular fa-heart text-slate-600 text-sm';
+                }
+                container.appendChild(heart);
+            }
+        }
+
+        function loadQuestion() {
+            clearInterval(gameState.timerInterval);
+            document.getElementById('hint-box').classList.add('hidden');
+
+            const q = gameState.filteredQuestions[gameState.currentQuestionIndex];
+            if (!q) {
+                endGame();
+                return;
+            }
+
+            // Update Header Stats
+            document.getElementById('game-level-badge').innerText = `CẤP ${q.level}`;
+            document.getElementById('current-q-index').innerText = gameState.currentQuestionIndex + 1;
+            document.getElementById('total-q-count').innerText = gameState.filteredQuestions.length;
+            document.getElementById('score-display').innerText = gameState.score;
+            document.getElementById('streak-count').innerText = gameState.streak;
+            renderLives();
+
+            // Set Tags & Question Text
+            document.getElementById('question-subject-tag').innerText = q.subject;
+            document.getElementById('question-diff-tag').innerText = q.diff;
+            document.getElementById('question-text').innerHTML = q.question;
+
+            // Options Container
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+
+            const prefixes = ['A', 'B', 'C', 'D'];
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full p-4 rounded-2xl bg-slate-800/90 hover:bg-slate-700/80 border border-slate-700 hover:border-cyan-500/50 text-left transition flex items-center gap-4 group';
+                btn.onclick = () => handleAnswer(idx);
+
+                btn.innerHTML = `
+                    <div class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-bold font-orbitron flex items-center justify-center group-hover:border-cyan-400 group-hover:text-cyan-400 transition text-sm">
+                        ${prefixes[idx]}
+                    </div>
+                    <div class="text-sm sm:text-base text-slate-200 group-hover:text-white transition">
+                        ${optText}
+                    </div>
+                `;
+                optsContainer.appendChild(btn);
+            });
+
+            // Trigger KaTeX rendering on fresh math items
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ]
+                });
+            }
+
+            // Start Countdown
+            gameState.timeRemaining = gameState.timerSeconds;
+            updateTimerDisplay();
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeRemaining--;
+                updateTimerDisplay();
+                if (gameState.timeRemaining <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    handleAnswer(-1); // Timeout
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const display = document.getElementById('timer-display');
+            display.innerText = `${gameState.timeRemaining}s`;
+            if (gameState.timeRemaining <= 5) {
+                display.className = 'font-orbitron font-bold text-sm text-red-400 animate-pulse';
+            } else {
+                display.className = 'font-orbitron font-bold text-sm text-cyan-300';
+            }
+        }
+
+        function useHint() {
+            playSound('click');
+            const q = gameState.filteredQuestions[gameState.currentQuestionIndex];
+            const hintBox = document.getElementById('hint-box');
+            hintBox.innerText = `💡 Gợi ý: ${q.hint}`;
+            hintBox.classList.remove('hidden');
+
+            // Small penalty
+            gameState.score = Math.max(0, gameState.score - 30);
+            document.getElementById('score-display').innerText = gameState.score;
+        }
+
+        function handleAnswer(selectedIndex) {
+            clearInterval(gameState.timerInterval);
+            const q = gameState.filteredQuestions[gameState.currentQuestionIndex];
+            const isCorrect = (selectedIndex === q.correctIndex);
+
+            // Save record
+            gameState.userAnswers.push({
+                question: q,
+                selectedIndex: selectedIndex,
+                isCorrect: isCorrect
+            });
+
+            const modal = document.getElementById('feedback-modal');
+            const titleEl = document.getElementById('feedback-title');
+            const iconEl = document.getElementById('feedback-icon');
+            const scoreEl = document.getElementById('feedback-score-gained');
+            const expEl = document.getElementById('feedback-explanation');
+            const headerBg = document.getElementById('feedback-header-bg');
+
+            if (isCorrect) {
+                playSound('correct');
+                gameState.streak++;
+                const speedBonus = Math.max(0, gameState.timeRemaining * 2);
+                const streakBonus = gameState.streak * 20;
+                const basePoints = q.level * 100;
+                const totalGained = basePoints + speedBonus + streakBonus;
+                gameState.score += totalGained;
+
+                titleEl.innerText = "CHÍNH XÁC!";
+                titleEl.className = "text-2xl font-bold font-orbitron text-emerald-400";
+                iconEl.className = "w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
+                iconEl.innerHTML = '<i class="fa-solid fa-check"></i>';
+                scoreEl.innerText = `+${totalGained} Điểm (Thưởng tốc độ: +${speedBonus})`;
+                headerBg.className = "absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-emerald-500 to-teal-400";
+            } else {
+                playSound('wrong');
+                gameState.streak = 0;
+                gameState.lives--;
+
+                titleEl.innerText = selectedIndex === -1 ? "HẾT GIỜ!" : "CHƯA CHÍNH XÁC!";
+                titleEl.className = "text-2xl font-bold font-orbitron text-red-400";
+                iconEl.className = "w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl bg-red-500/20 text-red-400 border border-red-500/40";
+                iconEl.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                scoreEl.innerText = "+0 Điểm";
+                headerBg.className = "absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-red-500 to-amber-500";
+            }
+
+            expEl.innerHTML = q.explanation;
+            modal.classList.remove('hidden');
+
+            if (window.renderMathInElement) {
+                renderMathInElement(expEl, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ]
+                });
+            }
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            document.getElementById('feedback-modal').classList.add('hidden');
+
+            if (gameState.lives <= 0) {
+                endGame();
+                return;
+            }
+
+            gameState.currentQuestionIndex++;
+            if (gameState.currentQuestionIndex >= gameState.filteredQuestions.length) {
+                endGame();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        function pauseGame() {
+            playSound('click');
+            clearInterval(gameState.timerInterval);
+            if (confirm("Trò chơi đang tạm dừng. Bạn muốn tiếp tục hay quay lại chọn cấp độ?")) {
+                showScreen('level-screen');
+            } else {
+                // Resume timer
+                gameState.timerInterval = setInterval(() => {
+                    gameState.timeRemaining--;
+                    updateTimerDisplay();
+                    if (gameState.timeRemaining <= 0) {
+                        clearInterval(gameState.timerInterval);
+                        handleAnswer(-1);
+                    }
+                }, 1000);
+            }
+        }
+
+        // =========================================================================
+        // 6. VICTORY & SUMMARY ANALYSIS
+        // =========================================================================
+        function endGame() {
+            showScreen('results-screen');
+            const total = gameState.userAnswers.length;
+            const correct = gameState.userAnswers.filter(a => a.isCorrect).length;
+            const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+            document.getElementById('res-total-score').innerText = gameState.score;
+            document.getElementById('res-accuracy-count').innerText = `${correct}/${total}`;
+            document.getElementById('res-accuracy-percent').innerText = `${pct}%`;
+
+            // Pedagogical Rank Badge
+            let rank = "Chuyên gia STEM 10";
+            if (pct >= 90) rank = "Huyền Thoại Vectơ GDPT";
+            else if (pct >= 70) rank = "Kỹ Sư Động Học Lớp 10";
+            else if (pct >= 50) rank = "Học Viên Tiềm Năng";
+            else rank = "Tân Binh Cần Ôn Tập";
+            document.getElementById('res-rank-badge').innerText = rank;
+
+            // Pedagogical Analysis Generator
+            let analysis = `Bạn đã hoàn thành bài thi với độ chính xác **${pct}%**. `;
+            if (pct >= 80) {
+                analysis += "Năng lực tư duy Hình học Vectơ và giải quyết bài toán Động học của bạn đạt mức xuất sắc theo chuẩn Chương trình GDPT 2018. Bạn đáp ứng tốt các bài tập phân hóa cao.";
+            } else if (pct >= 50) {
+                analysis += "Bạn đã nắm vững kiến thức nhận biết và thông hiểu nền tảng. Khuyên bạn nên rèn luyện thêm công thức Tích vô hướng và Tổng hợp vận tốc vectơ để nâng cao tốc độ giải.";
+            } else {
+                analysis += "Cần củng cố lại các khái niệm Độ dịch chuyển (Vật Lí 10), công thức độ dài Vectơ (Toán 10) và tư duy logic biểu thức Python (Tin học 10).";
+            }
+            document.getElementById('res-pedagogical-analysis').innerHTML = analysis;
+        }
+
+        function toggleAnswerKeyView() {
+            playSound('click');
+            const box = document.getElementById('review-answers-box');
+            box.classList.toggle('hidden');
+
+            const list = document.getElementById('review-list');
+            list.innerHTML = '';
+
+            gameState.userAnswers.forEach((ans, idx) => {
+                const item = document.createElement('div');
+                item.className = `p-3 rounded-xl border ${ans.isCorrect ? 'bg-emerald-950/30 border-emerald-800/40' : 'bg-red-950/30 border-red-800/40'}`;
+                item.innerHTML = `
+                    <div class="font-semibold text-slate-200">Câu ${idx+1}: ${ans.question.question}</div>
+                    <div class="text-[11px] text-slate-400 mt-1">Đáp án đúng: <span class="text-emerald-400 font-bold">${ans.question.options[ans.question.correctIndex]}</span></div>
+                    <div class="text-[11px] text-slate-400">Lời giải: ${ans.question.explanation}</div>
+                `;
+                list.appendChild(item);
+            });
+
+            if (window.renderMathInElement) {
+                renderMathInElement(list, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ]
+                });
+            }
+        }
+
+        // =========================================================================
+        // 7. TEACHER MODE FUNCTIONALITY
+        // =========================================================================
+        function toggleTeacherMode() {
+            playSound('click');
+            const panel = document.getElementById('teacher-panel');
+            panel.classList.toggle('hidden');
+        }
+
+        function applyTeacherSettings() {
+            playSound('click');
+            const timerVal = parseInt(document.getElementById('cfg-timer-val').value) || 30;
+            const livesVal = parseInt(document.getElementById('cfg-lives-val').value) || 3;
+
+            gameState.timerSeconds = timerVal;
+            gameState.maxLives = livesVal;
+
+            alert(`Đã cập nhật cấu hình Giáo viên:\n- Thời gian đếm ngược: ${timerVal}s\n- Số năng lượng tối đa: ${livesVal}`);
+            toggleTeacherMode();
+        }
+
+        function quickResetSession() {
+            playSound('click');
+            gameState.score = 0;
+            gameState.streak = 0;
+            gameState.lives = gameState.maxLives;
+            gameState.currentQuestionIndex = 0;
+            gameState.userAnswers = [];
+            alert("Đã reset phiên học tập cho lớp học!");
+            toggleTeacherMode();
+            showScreen('start-screen');
+        }
+
+        function revealAllAnswersInTeacherMode() {
+            playSound('click');
+            const box = document.getElementById('teacher-matrix-box');
+            const content = document.getElementById('teacher-matrix-content');
+            box.classList.remove('hidden');
+
+            content.innerHTML = '';
+            QUESTION_BANK.forEach((q, idx) => {
+                const el = document.createElement('div');
+                el.className = "p-2 bg-slate-950 rounded border border-slate-800";
+                el.innerHTML = `<b>Mã ${q.id} (${q.subject} - ${q.diff}):</b> Đáp án đúng: [${['A','B','C','D'][q.correctIndex]}] - ${q.options[q.correctIndex]}`;
+                content.appendChild(el);
+            });
+        }
+
+        // Initialize App on window load
+        window.onload = function() {
+            showScreen('start-screen');
+        };
+    </script>
+</body>
+</html>

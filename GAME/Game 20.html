@@ -1,0 +1,2370 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vũ Trụ Công Nghệ Hóa Học 10 - Chuyên Đề 3 (GDPT 2018)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Be Vietnam Pro & Lexend (Sans-serif hiện đại, không chân) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Lexend:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                        heading: ['"Lexend"', '"Be Vietnam Pro"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #eef2ff 100%);
+            min-height: 100vh;
+            color: #0f172a;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Lexend', 'Be Vietnam Pro', sans-serif;
+        }
+
+        /* Luminous Tech Lab Glassmorphism */
+        .lab-glass {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 12px 32px -6px rgba(14, 165, 233, 0.14), 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        .lab-btn-primary {
+            background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 55%, #10b981 100%);
+            box-shadow: 0 8px 22px -4px rgba(99, 102, 241, 0.45);
+            transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .lab-btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.02);
+            filter: brightness(1.06);
+        }
+        .lab-btn-primary:active:not(:disabled) {
+            transform: translateY(2px) scale(0.98);
+        }
+
+        /* Subtle Molecular Grid Background */
+        .mol-grid-bg {
+            background-image: radial-gradient(#bae6fd 1.5px, transparent 1.5px), radial-gradient(#c7d2fe 1.5px, #f0f9ff 1.5px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+
+        /* Animations */
+        @keyframes floatBot {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+        }
+        .bot-float {
+            animation: floatBot 3.4s ease-in-out infinite;
+        }
+
+        @keyframes orbitSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .orbit-spin {
+            transform-origin: 100px 100px;
+            animation: orbitSpin 12s linear infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.93); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+        .animate-shake {
+            animation: shakeError 0.4s ease-in-out;
+        }
+
+        /* Interactive SVG Atom/Bond Hover */
+        .svg-clickable {
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+        .svg-clickable:hover {
+            filter: drop-shadow(0 0 8px rgba(14, 165, 233, 0.8));
+        }
+
+        /* Matching Cards */
+        .q-match-card {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .q-match-card.selected {
+            border-color: #6366f1;
+            background-color: #eef2ff;
+            transform: scale(1.02);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+        }
+        .q-match-card.matched {
+            border-color: #10b981;
+            background-color: #d1fae5;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 99px; }
+    </style>
+</head>
+<body class="mol-grid-bg flex flex-col justify-between min-h-screen">
+
+    <!-- ==================== HEADER BAR ==================== -->
+    <header class="lab-glass sticky top-0 z-40 px-3 sm:px-6 py-2.5 border-b border-sky-200/80">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="app.goHome()">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-500 via-indigo-500 to-emerald-500 text-white flex items-center justify-center shadow-lg shadow-sky-500/30 shrink-0">
+                    <i class="fa-solid fa-atom text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-heading font-black text-base sm:text-xl tracking-tight bg-gradient-to-r from-sky-600 via-indigo-600 to-emerald-600 bg-clip-text text-transparent">
+                            VŨ TRỤ CÔNG NGHỆ HÓA HỌC 10
+                        </h1>
+                        <span class="hidden lg:inline-block px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold border border-indigo-300">
+                            Chuyên đề 3 • GDPT 2018
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-500 font-medium hidden sm:block">
+                        Thực Hành Hóa Học Và Công Nghệ Thông Tin • Mô Phỏng & Tính Toán Phân Tử
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+                <!-- Live Score Pill (Visible in-game) -->
+                <div id="headerScoreChip" class="hidden sm:flex items-center gap-2 bg-amber-50 border border-amber-300 px-3 py-1.5 rounded-xl">
+                    <i class="fa-solid fa-star text-amber-500"></i>
+                    <span class="text-xs font-bold text-amber-900">Điểm:</span>
+                    <span id="headerScoreVal" class="font-heading font-black text-sm text-amber-700">0</span>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button onclick="soundFX.toggle()" class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer" title="Bật/Tắt Âm thanh">
+                    <i id="soundIcon" class="fa-solid fa-volume-high text-sky-600"></i>
+                    <span id="soundLabel" class="hidden md:inline">Âm thanh</span>
+                </button>
+
+                <!-- Teacher Bank Manager -->
+                <button onclick="app.openBankModal()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer" title="Quản lý ngân hàng câu hỏi">
+                    <i class="fa-solid fa-database text-indigo-600"></i>
+                    <span class="hidden sm:inline">Ngân hàng câu hỏi</span>
+                </button>
+
+                <!-- Home -->
+                <button onclick="app.goHome()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer" title="Về màn hình khởi động">
+                    <i class="fa-solid fa-house text-indigo-600"></i>
+                    <span class="hidden lg:inline">Trang chủ</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN VIEWPORT ==================== -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 flex flex-col justify-center">
+
+        <!-- ================================================================
+             SCREEN 0: KHỞI ĐỘNG (START SCREEN)
+        ================================================================ -->
+        <section id="screen-start" class="w-full animate-pop">
+            <div class="lab-glass rounded-3xl p-5 sm:p-8 lg:p-10 space-y-6 relative overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    
+                    <!-- Left Column (7/12): Title, 4 Stations Overview & Setup -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-100 border border-sky-300 text-sky-800 text-xs font-extrabold uppercase tracking-wider">
+                            <i class="fa-solid fa-laptop-code text-sky-600"></i> Chuyên Đề 3: Thực Hành Hóa Học & CNTT
+                        </div>
+
+                        <div>
+                            <h1 class="font-heading text-3xl sm:text-5xl font-black text-slate-900 leading-tight">
+                                VŨ TRỤ CÔNG NGHỆ <br>
+                                <span class="bg-gradient-to-r from-sky-500 via-indigo-600 to-emerald-500 bg-clip-text text-transparent">
+                                    HÓA HỌC SỐ 10
+                                </span>
+                            </h1>
+                            <p class="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
+                                Đồng hành cùng <strong>Bot Nguyên Tử</strong> khám phá 4 Trạm thực hành số hóa: <em>Vẽ cấu trúc phân tử 2D/3D</em>, <em>Phòng thí nghiệm ảo PhET/Yenka</em>, <em>Tính toán lượng tử</em> và <em>Đấu trường tốc độ CNTT</em>!
+                            </p>
+                        </div>
+
+                        <!-- 4 Stations Quick Cards -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <div onclick="app.startSingleStation(1)" class="p-3 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 cursor-pointer transition text-center group">
+                                <div class="w-9 h-9 mx-auto rounded-xl bg-sky-500 text-white flex items-center justify-center mb-1.5 group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-bezier-curve"></i>
+                                </div>
+                                <div class="font-heading font-extrabold text-xs text-sky-950">TRẠM 1: CAD 3D</div>
+                                <div class="text-[11px] text-sky-700 font-medium">Vẽ Phân Tử</div>
+                            </div>
+
+                            <div onclick="app.startSingleStation(2)" class="p-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 cursor-pointer transition text-center group">
+                                <div class="w-9 h-9 mx-auto rounded-xl bg-emerald-500 text-white flex items-center justify-center mb-1.5 group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-flask-vial"></i>
+                                </div>
+                                <div class="font-heading font-extrabold text-xs text-emerald-950">TRẠM 2: LAB ẢO</div>
+                                <div class="text-[11px] text-emerald-700 font-medium">Thí Nghiệm pH</div>
+                            </div>
+
+                            <div onclick="app.startSingleStation(3)" class="p-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-200 cursor-pointer transition text-center group">
+                                <div class="w-9 h-9 mx-auto rounded-xl bg-indigo-500 text-white flex items-center justify-center mb-1.5 group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-chart-line"></i>
+                                </div>
+                                <div class="font-heading font-extrabold text-xs text-indigo-950">TRẠM 3: LƯỢNG TỬ</div>
+                                <div class="text-[11px] text-indigo-700 font-medium">Năng Lượng & Góc</div>
+                            </div>
+
+                            <div onclick="app.startSingleStation(4)" class="p-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 cursor-pointer transition text-center group">
+                                <div class="w-9 h-9 mx-auto rounded-xl bg-amber-500 text-white flex items-center justify-center mb-1.5 group-hover:scale-110 transition">
+                                    <i class="fa-solid fa-bolt"></i>
+                                </div>
+                                <div class="font-heading font-extrabold text-xs text-amber-950">TRẠM 4: SPRINT</div>
+                                <div class="text-[11px] text-amber-800 font-medium">Đấu Trường 25s</div>
+                            </div>
+                        </div>
+
+                        <!-- Player & Mode Setup Form -->
+                        <div class="bg-white/95 p-4 sm:p-5 rounded-2xl border-2 border-indigo-200 shadow-sm space-y-3.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="playerNameInput" class="block text-xs font-extrabold text-slate-700 uppercase mb-1">
+                                        <i class="fa-solid fa-user-astronaut text-indigo-600 mr-1"></i> Tên Học sinh / Nhóm thực hành:
+                                    </label>
+                                    <input type="text" id="playerNameInput" value="Nhóm Hóa Số 10A1" maxlength="26" placeholder="Nhập tên của bạn..."
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold text-slate-800 text-sm">
+                                </div>
+
+                                <div>
+                                    <label for="playModeSelect" class="block text-xs font-extrabold text-slate-700 uppercase mb-1">
+                                        <i class="fa-solid fa-sliders text-sky-600 mr-1"></i> Chế độ khám phá:
+                                    </label>
+                                    <select id="playModeSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold text-slate-800 text-sm">
+                                        <option value="FULL" selected>Hành trình trọn vẹn 4 Trạm liên hoàn</option>
+                                        <option value="1">Luyện Trạm 1: Xưởng Vẽ Phân Tử 2D/3D</option>
+                                        <option value="2">Luyện Trạm 2: Phòng Thí Nghiệm Ảo</option>
+                                        <option value="3">Luyện Trạm 3: Máy Tính Lượng Tử & Năng Lượng</option>
+                                        <option value="4">Luyện Trạm 4: Đấu Trường Siêu Tốc CNTT</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button onclick="app.startFullJourney()" class="lab-btn-primary w-full py-4 rounded-2xl text-white font-heading font-black text-base sm:text-lg tracking-wide flex items-center justify-center gap-3 cursor-pointer">
+                                <i class="fa-solid fa-rocket"></i>
+                                <span>KHỞI ĐỘNG HỆ THỐNG</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Column (5/12): Animated Bot Nguyên Tử SVG Mascot -->
+                    <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                        <div class="w-full max-w-sm aspect-square rounded-3xl bg-gradient-to-br from-sky-100 via-indigo-50 to-emerald-50 p-5 border-2 border-sky-200 shadow-inner flex flex-col items-center justify-center relative">
+                            <div id="botMascotStart" class="w-56 h-56 sm:w-64 sm:h-64 bot-float"></div>
+                            <div class="mt-2 bg-white/95 px-4 py-2 rounded-2xl border border-indigo-200 shadow-sm text-center">
+                                <div class="font-heading font-extrabold text-xs text-indigo-700">BOT NGUYÊN TỬ v3.10</div>
+                                <div class="text-xs font-semibold text-slate-600">"Sẵn sàng mô phỏng 3D & tính toán lượng tử!"</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             SHARED STATION STEPPER BAR (VISIBLE DURING STATIONS 1-4)
+        ================================================================ -->
+        <div id="stationStepperBar" class="hidden mb-4 lab-glass rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto">
+                <div id="nav-st-1" class="px-3 py-1.5 rounded-xl font-heading font-extrabold text-xs bg-sky-500 text-white shadow">1. Xưởng Vẽ 3D</div>
+                <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+                <div id="nav-st-2" class="px-3 py-1.5 rounded-xl font-heading font-bold text-xs bg-slate-100 text-slate-500">2. Lab Ảo</div>
+                <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+                <div id="nav-st-3" class="px-3 py-1.5 rounded-xl font-heading font-bold text-xs bg-slate-100 text-slate-500">3. Lượng Tử</div>
+                <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+                <div id="nav-st-4" class="px-3 py-1.5 rounded-xl font-heading font-bold text-xs bg-slate-100 text-slate-500">4. Siêu Tốc</div>
+            </div>
+
+            <div class="flex items-center gap-2 ml-auto">
+                <span id="stepperPlayerLabel" class="text-xs font-bold text-slate-600 hidden md:inline">Nhóm Hóa Số 10A1</span>
+                <span class="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 font-heading font-extrabold text-xs">
+                    <i class="fa-solid fa-star text-amber-500 mr-1"></i><span id="stepperScoreText">0</span> điểm
+                </span>
+            </div>
+        </div>
+
+        <!-- ================================================================
+             SCREEN 1 — TRẠM 1: XƯỞNG VẼ PHÂN TỬ 2D/3D (MOLECULAR CAD STUDIO)
+        ================================================================ -->
+        <section id="station-1-view" class="w-full hidden animate-pop space-y-4">
+            <div class="lab-glass rounded-3xl p-5 sm:p-7 space-y-5 border-2 border-sky-300">
+                
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-sky-50 p-4 rounded-2xl border border-sky-200">
+                    <div>
+                        <span class="px-3 py-0.5 rounded-full bg-sky-600 text-white font-heading font-extrabold text-xs uppercase">
+                            TRẠM 1 • XƯỞNG VẼ PHÂN TỬ 2D/3D (CHEMSKETCH & AVOGADRO)
+                        </span>
+                        <h2 id="st1TaskHeading" class="font-heading font-extrabold text-lg sm:text-xl text-slate-900 mt-1">
+                            Nhiệm vụ 1/6: Lắp ráp góc liên kết phân tử nước (H₂O)
+                        </h2>
+                    </div>
+                    <span id="st1ProgressBadge" class="px-3 py-1.5 rounded-xl bg-white border border-sky-300 font-heading font-extrabold text-xs text-sky-900">
+                        Bước 1 / 6
+                    </span>
+                </div>
+
+                <!-- Sub-mode A: Interactive SVG Molecular Workbench (Tasks 1..4) -->
+                <div id="st1WorkbenchMode" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                    <!-- Left: Interactive SVG CAD Canvas -->
+                    <div class="lg:col-span-7 bg-slate-900 rounded-3xl p-4 border-4 border-sky-400 shadow-inner relative">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-sky-300 mb-2 px-2">
+                            <span><i class="fa-solid fa-cube mr-1"></i>AVOGADRO / CHEMSKETCH 3D VIEWPORT</span>
+                            <span id="cadTargetFormula" class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400 text-white">Công thức: H₂O</span>
+                        </div>
+                        <div id="cadSvgCanvas" class="w-full aspect-[16/10] bg-slate-950/70 rounded-2xl flex items-center justify-center overflow-hidden">
+                            <!-- Interactive SVG Molecule rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Right: CAD Controls & Parameter Selector -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="bg-white rounded-2xl p-4 border-2 border-slate-200 space-y-2">
+                            <div class="text-xs font-extrabold text-sky-600 uppercase">Yêu cầu thiết kế mô hình:</div>
+                            <p id="cadInstructionText" class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed">
+                                Phân tử H₂O có dạng chữ V do còn 2 cặp electron chưa liên kết trên nguyên tử Oxygen. Hãy chọn góc liên kết H–O–H chuẩn xác!
+                            </p>
+                        </div>
+
+                        <div id="cadControlsContainer" class="space-y-2.5">
+                            <!-- Interactive buttons to toggle bond order / geometry angle -->
+                        </div>
+
+                        <button id="cadVerifyBtn" onclick="app.verifyCadTask()" class="lab-btn-primary w-full py-3.5 rounded-2xl text-white font-heading font-extrabold text-sm sm:text-base cursor-pointer">
+                            <i class="fa-solid fa-check-circle mr-1.5"></i>TỐI ƯU HÓA & KIỂM TRA MÔ HÌNH
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sub-mode B: Rapid Software Identification Challenge (Tasks 5..6) -->
+                <div id="st1SoftwareMode" class="hidden space-y-4">
+                    <div class="bg-white rounded-2xl p-5 border-2 border-sky-200">
+                        <div class="text-xs font-extrabold text-indigo-600 uppercase mb-1">Nhận diện công cụ phần mềm Hóa học:</div>
+                        <h3 id="st1SoftQuestion" class="font-heading font-bold text-lg sm:text-xl text-slate-900"></h3>
+                    </div>
+                    <div id="st1SoftOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- Station 1 Feedback Box -->
+                <div id="st1FeedbackBox" class="hidden p-4 rounded-2xl border-2 space-y-2 animate-pop">
+                    <div class="font-heading font-extrabold text-base" id="st1FeedbackTitle"></div>
+                    <p id="st1FeedbackExp" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed"></p>
+                    <div class="flex justify-end pt-1">
+                        <button onclick="app.nextStation1Task()" class="lab-btn-primary px-6 py-2.5 rounded-xl text-white font-heading font-bold text-sm cursor-pointer">
+                            NHIỆM VỤ TIẾP THEO <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================
+             SCREEN 2 — TRẠM 2: PHÒNG THÍ NGHIỆM ẢO PhET & YENKA (VIRTUAL LAB)
+        ================================================================ -->
+        <section id="station-2-view" class="w-full hidden animate-pop space-y-4">
+            <div class="lab-glass rounded-3xl p-5 sm:p-7 space-y-5 border-2 border-emerald-300">
+                
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+                    <div>
+                        <span class="px-3 py-0.5 rounded-full bg-emerald-600 text-white font-heading font-extrabold text-xs uppercase">
+                            TRẠM 2 • PHÒNG THÍ NGHIỆM ẢO PhET & YENKA
+                        </span>
+                        <h2 id="st2TaskHeading" class="font-heading font-extrabold text-lg sm:text-xl text-slate-900 mt-1">
+                            Nhiệm vụ 1/5: Mô phỏng thang đo pH & Chất chỉ thị màu
+                        </h2>
+                    </div>
+                    <span id="st2ProgressBadge" class="px-3 py-1.5 rounded-xl bg-white border border-emerald-300 font-heading font-extrabold text-xs text-emerald-900">
+                        Thí nghiệm 1 / 5
+                    </span>
+                </div>
+
+                <!-- Sub-mode A: Interactive Virtual Beaker & pH / Titration Simulator (Tasks 1..4) -->
+                <div id="st2SimulatorMode" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                    <!-- Left: Virtual Lab Apparatus SVG -->
+                    <div class="lg:col-span-6 bg-slate-900 rounded-3xl p-5 border-4 border-emerald-400 flex flex-col items-center justify-center">
+                        <div class="w-full flex justify-between text-[11px] font-bold text-emerald-300 mb-2">
+                            <span><i class="fa-solid fa-vial mr-1"></i>PhET / YENKA VIRTUAL BEAKER</span>
+                            <span id="labReadoutTag" class="px-2 py-0.5 rounded bg-emerald-500/20 text-white">pH = 7.0 (Trung tính)</span>
+                        </div>
+                        <div id="virtualLabSvgBox" class="w-full max-w-xs aspect-square flex items-center justify-center">
+                            <!-- Interactive Beaker SVG -->
+                        </div>
+                    </div>
+
+                    <!-- Right: Lab Controls & Mission Prompt -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="bg-white rounded-2xl p-4 border-2 border-emerald-200 space-y-2">
+                            <div class="text-xs font-extrabold text-emerald-700 uppercase">Mục tiêu thí nghiệm ảo:</div>
+                            <p id="labMissionPrompt" class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed">
+                                Điều chỉnh thanh trượt pH để tạo môi trường base (pH = 11.0) và thêm thuốc thử Phenolphthalein để quan sát sự đổi màu!
+                            </p>
+                        </div>
+
+                        <!-- Dynamic Lab Controls (Sliders or Chemical Droppers) -->
+                        <div id="labInteractiveControls" class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+                            <!-- Rendered dynamically per lab task -->
+                        </div>
+
+                        <button id="labCheckBtn" onclick="app.verifyLabMission()" class="lab-btn-primary w-full py-3.5 rounded-2xl text-white font-heading font-extrabold text-sm sm:text-base cursor-pointer">
+                            <i class="fa-solid fa-flask mr-1.5"></i>GHI NHẬN KẾT QUẢ THÍ NGHIỆM
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sub-mode B: True/False 4-Statement Evaluation on Virtual vs. Real Lab (Task 5) -->
+                <div id="st2TrueFalseMode" class="hidden space-y-4">
+                    <div class="bg-emerald-100/70 border border-emerald-300 rounded-2xl p-4 text-xs sm:text-sm font-bold text-emerald-950">
+                        <i class="fa-solid fa-clipboard-check mr-1.5"></i>Đánh giá 4 nhận định sau về <strong>Ưu điểm và Giới hạn của Thí nghiệm ảo</strong> so với Thí nghiệm thực tế:
+                    </div>
+                    <div id="st2TfCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+                    <div class="flex justify-end">
+                        <button id="st2TfSubmitBtn" onclick="app.verifySt2TrueFalse()" class="lab-btn-primary px-7 py-3 rounded-2xl text-white font-heading font-extrabold text-sm cursor-pointer">
+                            <i class="fa-solid fa-check-double mr-1.5"></i>CHỐT ĐÁP ÁN 4 Ý
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Station 2 Feedback Box -->
+                <div id="st2FeedbackBox" class="hidden p-4 rounded-2xl border-2 space-y-2 animate-pop">
+                    <div class="font-heading font-extrabold text-base" id="st2FeedbackTitle"></div>
+                    <div id="st2FeedbackExp" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed space-y-1"></div>
+                    <div class="flex justify-end pt-1">
+                        <button onclick="app.nextStation2Task()" class="lab-btn-primary px-6 py-2.5 rounded-xl text-white font-heading font-bold text-sm cursor-pointer">
+                            TIẾP TỤC <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================
+             SCREEN 3 — TRẠM 3: MÁY TÍNH LƯỢNG TỬ & NĂNG LƯỢNG PHÂN TỬ
+        ================================================================ -->
+        <section id="station-3-view" class="w-full hidden animate-pop space-y-4">
+            <div class="lab-glass rounded-3xl p-5 sm:p-7 space-y-5 border-2 border-indigo-300">
+                
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50 p-4 rounded-2xl border border-indigo-200">
+                    <div>
+                        <span class="px-3 py-0.5 rounded-full bg-indigo-600 text-white font-heading font-extrabold text-xs uppercase">
+                            TRẠM 3 • MÁY TÍNH LƯỢNG TỬ & NĂNG LƯỢNG PHÂN TỬ
+                        </span>
+                        <h2 id="st3Heading" class="font-heading font-extrabold text-lg sm:text-xl text-slate-900 mt-1">
+                            Nhiệm vụ 1/3: Ghép nối Tham số cấu trúc & Năng lượng phân tử
+                        </h2>
+                    </div>
+                    <span id="st3Badge" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-300 font-heading font-extrabold text-xs text-indigo-900">
+                        Bước 1 / 3
+                    </span>
+                </div>
+
+                <!-- Sub-task 1: Quantum Parameter Card Matcher -->
+                <div id="st3MatchingMode" class="space-y-4">
+                    <p class="text-xs sm:text-sm font-bold text-indigo-900 bg-indigo-100/70 px-4 py-2 rounded-xl">
+                        <i class="fa-solid fa-link mr-1.5"></i>Nhấp chọn 1 <strong>Tham số tính toán lượng tử (Cột trái)</strong> rồi nhấp ghép với <strong>Ý nghĩa hóa học (Cột phải)</strong>:
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div id="st3LeftCol" class="space-y-2.5"></div>
+                        <div id="st3RightCol" class="space-y-2.5"></div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button id="st3MatchVerifyBtn" onclick="app.verifySt3Matching()" class="lab-btn-primary px-6 py-3 rounded-2xl text-white font-heading font-bold text-sm cursor-pointer">
+                            <i class="fa-solid fa-check-double mr-1.5"></i>KIỂM TRA GHÉP NỐI
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sub-task 2 & 3: Energy Level Diagram & Enthalpy Calibration -->
+                <div id="st3EnergyMode" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                    <!-- Left: Dynamic SVG Energy Profile Graph -->
+                    <div class="lg:col-span-6 bg-slate-900 rounded-3xl p-4 border-4 border-indigo-400">
+                        <div class="text-[11px] font-bold text-indigo-300 mb-2 flex justify-between">
+                            <span><i class="fa-solid fa-chart-area mr-1"></i>BIỂU ĐỒ NĂNG LƯỢNG PHẢN ỨNG</span>
+                            <span id="energyDeltaTag" class="text-amber-300">ΔH = ?</span>
+                        </div>
+                        <div id="energyGraphSvgBox" class="w-full aspect-[16/10] bg-slate-950/70 rounded-2xl flex items-center justify-center">
+                            <!-- Dynamic SVG Energy Diagram -->
+                        </div>
+                    </div>
+
+                    <!-- Right: Energy Analysis Question -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="bg-white rounded-2xl p-4 border-2 border-indigo-200">
+                            <div class="text-xs font-extrabold text-indigo-600 uppercase mb-1">Phân tích dữ liệu tính toán:</div>
+                            <p id="st3EnergyQuestion" class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed"></p>
+                        </div>
+                        <div id="st3EnergyOptions" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- Station 3 Feedback Box -->
+                <div id="st3FeedbackBox" class="hidden p-4 rounded-2xl border-2 space-y-2 animate-pop">
+                    <div class="font-heading font-extrabold text-base" id="st3FeedbackTitle"></div>
+                    <p id="st3FeedbackExp" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed"></p>
+                    <div class="flex justify-end pt-1">
+                        <button onclick="app.nextStation3Step()" class="lab-btn-primary px-6 py-2.5 rounded-xl text-white font-heading font-bold text-sm cursor-pointer">
+                            TIẾP TỤC <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================
+             SCREEN 4 — TRẠM 4: ĐẤU TRƯỜNG SIÊU TỐC CNTT HÓA HỌC (SPEED SPRINT)
+        ================================================================ -->
+        <section id="station-4-view" class="w-full max-w-5xl mx-auto hidden animate-pop space-y-4">
+            <div class="lab-glass rounded-3xl p-5 sm:p-7 space-y-5 border-2 border-amber-300">
+                
+                <!-- Top Sprint Telemetry -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-amber-50 p-4 rounded-2xl border border-amber-200">
+                    <div class="flex items-center gap-3">
+                        <span class="px-3.5 py-1 rounded-xl bg-amber-500 text-white font-heading font-black text-xs sm:text-sm">
+                            TRẠM 4 • SPRINT <span id="st4IndexBadge">1/6</span>
+                        </span>
+                        <span id="st4TopicLabel" class="text-xs font-bold text-amber-900 hidden sm:inline">
+                            Ứng dụng CNTT trong học tập & trình bày Hóa học
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2.5">
+                        <div id="st4ComboBadge" class="hidden px-3 py-1 rounded-xl bg-rose-100 text-rose-800 border border-rose-300 text-xs font-extrabold">
+                            <i class="fa-solid fa-fire text-rose-500 mr-1"></i>Combo x<span id="st4ComboVal">2</span>
+                        </div>
+                        <div id="st4TimerPill" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-heading font-black text-sm flex items-center gap-1.5">
+                            <i class="fa-regular fa-clock"></i>
+                            <span id="st4TimerText">25s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2 Lifelines Bar (50:50 Data Filter & AI Scan Hint) -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-slate-500">Quyền trợ giúp kỹ thuật số (1 lần/trận):</span>
+                    <div class="flex items-center gap-2">
+                        <button id="sprint-5050-btn" onclick="app.useSprint5050()" class="px-3.5 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                            <span class="px-1.5 py-0.5 rounded bg-sky-600 text-white">50:50</span>
+                            <span>Lọc nhiễu dữ liệu</span>
+                        </button>
+                        <button id="sprint-scan-btn" onclick="app.useSprintScan()" class="px-3.5 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 border border-indigo-300 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-robot text-indigo-600"></i>
+                            <span>Quét gợi ý AI</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="bg-white rounded-2xl p-5 border-2 border-slate-200 shadow-inner space-y-3">
+                    <h3 id="st4QuestionText" class="font-heading font-bold text-lg sm:text-xl text-slate-900 leading-relaxed">
+                        Nội dung câu hỏi đấu trường tốc độ...
+                    </h3>
+                    <div id="st4AiScanBox" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm font-semibold text-indigo-950 flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i>
+                        <span id="st4AiScanText"></span>
+                    </div>
+                </div>
+
+                <!-- 4 Options Grid -->
+                <div id="st4OptionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+                <!-- Feedback & Next -->
+                <div id="st4FeedbackBox" class="hidden p-4 rounded-2xl border-2 space-y-2 animate-pop">
+                    <div class="font-heading font-extrabold text-base" id="st4FeedbackTitle"></div>
+                    <p id="st4FeedbackExp" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed"></p>
+                    <div class="flex justify-end pt-1">
+                        <button id="st4NextBtn" onclick="app.nextSprintQuestion()" class="lab-btn-primary px-6 py-2.5 rounded-xl text-white font-heading font-bold text-sm cursor-pointer">
+                            CÂU TIẾP THEO <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================
+             SCREEN 5 — TỔNG KẾT & CẤP CHỨNG CHỈ CHUYÊN GIA (SUMMARY DASHBOARD)
+        ================================================================ -->
+        <section id="screen-summary" class="w-full max-w-4xl mx-auto hidden animate-pop">
+            <div class="lab-glass rounded-3xl p-6 sm:p-9 text-center space-y-6 border-2 border-indigo-300">
+                
+                <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-tr from-sky-500 via-indigo-500 to-emerald-500 text-white flex items-center justify-center text-5xl shadow-xl border-4 border-white">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+
+                <div class="space-y-1.5">
+                    <span class="px-4 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold uppercase tracking-wider">
+                        Chứng Nhận Hoàn Thành Chuyên Đề 3 • Hóa Học 10
+                    </span>
+                    <h2 id="sumBadgeName" class="font-heading text-2xl sm:text-4xl font-black text-slate-900">
+                        BẬC THẦY HÓA HỌC TÍNH TOÁN
+                    </h2>
+                    <p id="sumPlayerSubtitle" class="text-sm sm:text-base font-bold text-slate-600">
+                        Chúc mừng Nhóm Hóa Số 10A1 đã chinh phục Vũ Trụ Công Nghệ Hóa Học 10!
+                    </p>
+                </div>
+
+                <!-- 4 Key Stats -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
+                    <div class="bg-white p-3.5 rounded-2xl border border-amber-200 shadow-sm">
+                        <div class="text-xs font-bold text-slate-500">Tổng điểm</div>
+                        <div id="sumFinalScore" class="font-heading font-black text-2xl text-amber-600 mt-0.5">0</div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-emerald-200 shadow-sm">
+                        <div class="text-xs font-bold text-slate-500">Nhiệm vụ đạt</div>
+                        <div id="sumFinalRatio" class="font-heading font-black text-2xl text-emerald-600 mt-0.5">0/0</div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-sky-200 shadow-sm">
+                        <div class="text-xs font-bold text-slate-500">Độ chính xác</div>
+                        <div id="sumFinalAcc" class="font-heading font-black text-2xl text-sky-600 mt-0.5">0%</div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-indigo-200 shadow-sm">
+                        <div class="text-xs font-bold text-slate-500">Combo tốt nhất</div>
+                        <div id="sumFinalCombo" class="font-heading font-black text-2xl text-indigo-600 mt-0.5">0</div>
+                    </div>
+                </div>
+
+                <!-- Topic Breakdown Bars -->
+                <div class="bg-white/95 rounded-2xl p-5 border border-slate-200 max-w-2xl mx-auto text-left space-y-3">
+                    <h3 class="font-heading font-extrabold text-sm sm:text-base text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-indigo-600"></i> Phân tích năng lực theo 4 bài học Chuyên đề 3:
+                    </h3>
+                    <div id="sumTopicBars" class="space-y-2.5 text-xs sm:text-sm"></div>
+                    <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm text-sky-950 font-medium">
+                        <strong><i class="fa-solid fa-robot text-sky-600 mr-1"></i>Nhận xét từ Bot Nguyên Tử:</strong>
+                        <span id="sumRecommendation">Đang tổng hợp nhận xét...</span>
+                    </div>
+                </div>
+
+                <!-- Replay Buttons -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                    <button onclick="app.startFullJourney()" class="lab-btn-primary w-full sm:w-auto px-7 py-3.5 rounded-2xl text-white font-heading font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Chơi lại chế độ này</span>
+                    </button>
+                    <button onclick="app.goHome()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-heading font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Chọn Trạm thực hành khác</span>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="lab-glass border-t border-sky-200/70 py-2.5 px-4 text-center text-xs text-slate-600 font-medium">
+        <strong>Vũ Trụ Công Nghệ Hóa Học 10</strong> • Chuyên đề 3: Thực hành Hóa học và Công nghệ thông tin (Chương trình GDPT 2018)
+    </footer>
+
+    <!-- ================================================================
+         TEACHER QUESTION BANK MODAL
+    ================================================================ -->
+    <div id="bankModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border-2 border-indigo-200 animate-pop">
+            <div class="px-6 py-4 bg-gradient-to-r from-sky-600 to-indigo-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-database text-amber-300 text-xl"></i>
+                    <div>
+                        <h3 class="font-heading font-bold text-lg">Ngân Hàng Câu Hỏi Chuyên Đề 3 (Hóa Học & CNTT)</h3>
+                        <p class="text-xs text-sky-100">Giáo viên có thể xem đáp án, thêm câu hỏi cho Trạm 4 hoặc khôi phục mặc định</p>
+                    </div>
+                </div>
+                <button onclick="app.closeBankModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto flex-grow space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                    <span class="text-xs sm:text-sm font-bold text-slate-700">Ngân hàng câu hỏi Đấu trường Tốc độ (Trạm 4):</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="app.toggleAddSprintForm()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-plus"></i> Thêm câu hỏi
+                        </button>
+                        <button onclick="app.resetDefaultBank()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
+                            Khôi phục mặc định
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add Question Form -->
+                <div id="addSprintForm" class="hidden bg-indigo-50/80 p-4 rounded-2xl border border-indigo-200 space-y-3 text-xs">
+                    <h4 class="font-bold text-indigo-950 text-sm">Thêm Câu Hỏi Chuyên Đề 3 Mới</h4>
+                    <input type="text" id="newSprintQ" placeholder="Nhập nội dung câu hỏi..." class="w-full p-2.5 rounded-xl border border-slate-300 bg-white">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" id="newSprintA" placeholder="Phương án A" class="p-2 rounded-xl border border-slate-300 bg-white">
+                        <input type="text" id="newSprintB" placeholder="Phương án B" class="p-2 rounded-xl border border-slate-300 bg-white">
+                        <input type="text" id="newSprintC" placeholder="Phương án C" class="p-2 rounded-xl border border-slate-300 bg-white">
+                        <input type="text" id="newSprintD" placeholder="Phương án D" class="p-2 rounded-xl border border-slate-300 bg-white">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <select id="newSprintCorrect" class="p-2 rounded-xl border border-slate-300 bg-white font-bold">
+                            <option value="0">Đáp án đúng: A</option>
+                            <option value="1">Đáp án đúng: B</option>
+                            <option value="2">Đáp án đúng: C</option>
+                            <option value="3">Đáp án đúng: D</option>
+                        </select>
+                        <input type="text" id="newSprintExp" placeholder="Giải thích ngắn gọn..." class="p-2 rounded-xl border border-slate-300 bg-white">
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="app.toggleAddSprintForm()" class="px-4 py-1.5 rounded-xl bg-slate-200 font-bold">Hủy</button>
+                        <button onclick="app.saveNewSprintQuestion()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-bold">Lưu câu hỏi</button>
+                    </div>
+                </div>
+
+                <!-- Questions List -->
+                <div id="bankItemsList" class="space-y-2.5"></div>
+            </div>
+
+            <div class="px-6 py-3 bg-slate-50 border-t flex justify-end">
+                <button onclick="app.closeBankModal()" class="px-5 py-2 rounded-xl bg-sky-600 text-white font-bold text-xs cursor-pointer">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+    <script>
+        /* ==========================================================================
+           1. BOT NGUYÊN TỬ 3D-STYLE SVG MASCOT
+           ========================================================================== */
+        function getAtomBotSvg() {
+            return `
+                <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl">
+                    <defs>
+                        <radialGradient id="coreGrad" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#38bdf8"/>
+                            <stop offset="55%" stop-color="#6366f1"/>
+                            <stop offset="100%" stop-color="#312e81"/>
+                        </radialGradient>
+                    </defs>
+                    <!-- Electron Orbits -->
+                    <g class="orbit-spin">
+                        <ellipse cx="100" cy="100" rx="88" ry="30" transform="rotate(-25 100 100)" fill="none" stroke="#0ea5e9" stroke-width="3.5" opacity="0.7"/>
+                        <ellipse cx="100" cy="100" rx="88" ry="30" transform="rotate(35 100 100)" fill="none" stroke="#10b981" stroke-width="3.5" opacity="0.7"/>
+                        <ellipse cx="100" cy="100" rx="88" ry="30" transform="rotate(90 100 100)" fill="none" stroke="#f59e0b" stroke-width="3.5" opacity="0.7"/>
+                        <!-- Orbiting Electrons -->
+                        <circle cx="182" cy="64" r="7" fill="#0ea5e9" stroke="#ffffff" stroke-width="2"/>
+                        <circle cx="28" cy="148" r="7" fill="#10b981" stroke="#ffffff" stroke-width="2"/>
+                        <circle cx="100" cy="12" r="7" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+                    </g>
+                    <!-- Bot Nucleus Head -->
+                    <circle cx="100" cy="100" r="46" fill="url(#coreGrad)" stroke="#ffffff" stroke-width="4"/>
+                    <!-- Cute Visor Screen -->
+                    <rect x="68" y="82" width="64" height="34" rx="14" fill="#0f172a"/>
+                    <!-- Happy Glowing Eyes -->
+                    <circle cx="85" cy="98" r="5.5" fill="#38bdf8"/>
+                    <circle cx="115" cy="98" r="5.5" fill="#38bdf8"/>
+                    <circle cx="87" cy="96" r="2" fill="#ffffff"/>
+                    <circle cx="117" cy="96" r="2" fill="#ffffff"/>
+                    <path d="M 92 107 Q 100 113 108 107" stroke="#34d399" stroke-width="3" fill="none" stroke-linecap="round"/>
+                </svg>
+            `;
+        }
+
+        /* ==========================================================================
+           2. WEB AUDIO API SOUND SYNTHESIZER
+           ========================================================================== */
+        class TechSoundFX {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                const icon = document.getElementById('soundIcon');
+                const label = document.getElementById('soundLabel');
+                if (this.enabled) {
+                    icon.className = 'fa-solid fa-volume-high text-sky-600';
+                    if (label) label.innerText = 'Âm thanh';
+                    this.playClick();
+                } else {
+                    icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+                    if (label) label.innerText = 'Đã tắt';
+                }
+            }
+
+            playClick() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(640, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(0.11, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.06);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.06);
+                } catch (e) {}
+            }
+
+            playSuccess() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((f, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(f, now + idx * 0.08);
+                        gain.gain.setValueAtTime(0.18, now + idx * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.32);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + idx * 0.08);
+                        osc.stop(now + idx * 0.08 + 0.32);
+                    });
+                } catch (e) {}
+            }
+
+            playError() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(195, now);
+                    osc.frequency.linearRampToValueAtTime(130, now + 0.3);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } catch (e) {}
+            }
+        }
+
+        const soundFX = new TechSoundFX();
+
+        /* ==========================================================================
+           3. CURRICULUM DATA: CHUYÊN ĐỀ 3 HÓA HỌC 10 (GDPT 2018)
+           ========================================================================== */
+        const DEFAULT_TOPIC3_DATA = {
+            // TRẠM 1: XƯỞNG VẼ PHÂN TỬ 2D/3D (4 CAD TASKS + 2 SOFTWARE QUESTIONS)
+            cadTasks: [
+                {
+                    formula: "H₂O (Nước)",
+                    instruction: "Phân tử H₂O có 2 cặp electron hóa trị chưa liên kết trên nguyên tử Oxygen đẩy hai liên kết O–H lại gần nhau. Hãy chọn góc liên kết H–O–H đúng!",
+                    choices: ["180° (Thẳng hàng)", "120° (Tam giác đều)", "109,5° (Tứ diện đều)", "104,5° (Dạng chữ V / Gấp khúc)"],
+                    correctChoice: 3,
+                    svgStateType: "water",
+                    explanation: "Trong mô hình 3D (Avogadro/ChemSketch), phân tử H₂O có dạng gấp khúc (chữ V) với góc liên kết H–O–H ≈ 104,5° và độ dài liên kết O–H ≈ 0,96 Å."
+                },
+                {
+                    formula: "CO₂ (Carbon dioxide)",
+                    instruction: "Nguyên tử Carbon trung tâm tạo 2 liên kết đôi với 2 nguyên tử Oxygen và không còn cặp electron tự do. Hãy chọn kiểu liên kết & dạng hình học của CO₂!",
+                    choices: ["Liên kết đơn – Dạng gấp khúc 104,5°", "Hai liên kết đôi (O=C=O) – Thẳng hàng 180°", "Liên kết ba – Dạng chóp tam giác", "Liên kết ion – Mạng tinh thể lập phương"],
+                    correctChoice: 1,
+                    svgStateType: "co2",
+                    explanation: "Phân tử CO₂ có công thức cấu tạo O=C=O với hai liên kết đôi đối xứng, cấu trúc đường thẳng (góc liên kết O–C–O = 180°)."
+                },
+                {
+                    formula: "C₂H₄ (Ethylene)",
+                    instruction: "Trong phân tử ethylene (C₂H₄), hai nguyên tử Carbon liên kết với nhau bằng loại liên kết nào để đảm bảo hóa trị IV của Carbon?",
+                    choices: ["Liên kết đơn (C–C)", "Liên kết đôi (C=C)", "Liên kết ba (C≡C)", "Liên kết hydrogen"],
+                    correctChoice: 1,
+                    svgStateType: "c2h4",
+                    explanation: "Phân tử C₂H₄ có một liên kết đôi C=C ở giữa và 4 liên kết đơn C–H nằm trên cùng một mặt phẳng (góc liên kết ≈ 120°)."
+                },
+                {
+                    formula: "NH₃ (Ammonia)",
+                    instruction: "Phân tử NH₃ gồm 1 nguyên tử Nitrogen liên kết với 3 nguyên tử Hydrogen và còn 1 cặp electron chưa liên kết. Hình dạng không gian 3D của NH₃ là gì?",
+                    choices: ["Thẳng hàng (180°)", "Tam giác phẳng (120°)", "Chóp tam giác (Góc H–N–H ≈ 107°)", "Hình vuông phẳng (90°)"],
+                    correctChoice: 2,
+                    svgStateType: "nh3",
+                    explanation: "Do lực đẩy của cặp electron tự do trên nguyên tử N, phân tử NH₃ có dạng chóp tam giác với góc liên kết H–N–H ≈ 107°."
+                }
+            ],
+
+            softwareTasks: [
+                {
+                    question: "Trong phần mềm ACD/ChemSketch, công cụ nào dùng để chuyển đổi công thức cấu tạo phẳng (2D) sang mô hình không gian ba chiều (3D) và tối ưu hóa hình học?",
+                    options: [
+                        "3D Optimization & View in 3D Viewer",
+                        "Erase (Tẩy xóa đối tượng)",
+                        "Text Tool (Chèn văn bản)",
+                        "Periodic Table (Bảng tuần hoàn)"
+                    ],
+                    correct: 0,
+                    explanation: "Tính năng 3D Optimization và nút mở 3D Viewer trong ChemSketch cho phép dựng mô hình phân tử 3D (dạng que, quả cầu – thanh nối, đặc) và xoay quan sát mọi góc độ."
+                },
+                {
+                    question: "Định dạng tệp nào sau đây thường được sử dụng để lưu trữ dữ liệu tọa độ nguyên tử 3D của phân tử nhằm trao đổi giữa các phần mềm hóa học như Avogadro, ChemSketch, GaussView?",
+                    options: [
+                        ".mp3 hoặc .wav",
+                        ".mol, .sdf hoặc .pdb",
+                        ".xlsx hoặc .csv",
+                        ".exe hoặc .bat"
+                    ],
+                    correct: 1,
+                    explanation: "Các định dạng chuẩn hóa học như .mol (MDL Molfile), .sdf, .pdb (Protein Data Bank) lưu trữ chính xác tọa độ không gian (x, y, z) và bậc liên kết của các nguyên tử."
+                }
+            ],
+
+            // TRẠM 2: PHÒNG THÍ NGHIỆM ẢO (4 SIMULATIONS + 1 TRUE/FALSE 4-ITEM)
+            labMissions: [
+                {
+                    type: "ph_slider",
+                    prompt: "Thí nghiệm 1: Dùng thanh trượt điều chỉnh độ pH của dung dịch trong cốc về môi trường BASE MẠNH (pH = 12.0) để quan sát dung dịch Phenolphthalein chuyển sang màu hồng đặc trưng!",
+                    targetPh: 12,
+                    tolerance: 1,
+                    indicator: "phenolphthalein",
+                    explanation: "Dung dịch có pH > 7 là môi trường base (kiềm). Tại pH = 12, chất chỉ thị phenolphthalein chuyển từ không màu sang màu hồng tím đặc trưng."
+                },
+                {
+                    type: "ph_slider",
+                    prompt: "Thí nghiệm 2: Mô phỏng dung dịch nước chanh / acid HCl loãng có tính ACID MẠNH (pH = 2.0) làm quỳ tím ảo chuyển sang màu đỏ tươi!",
+                    targetPh: 2,
+                    tolerance: 1,
+                    indicator: "litmus",
+                    explanation: "Dung dịch acid có nồng độ ion H⁺ lớn nên giá trị pH < 7 (pH = 2.0), làm giấy quỳ tím chuyển sang màu đỏ."
+                },
+                {
+                    type: "dropper_choice",
+                    prompt: "Thí nghiệm 3: Trong phòng thí nghiệm ảo Yenka, khi nhỏ dung dịch H₂SO₄ loãng vào cốc chứa dung dịch BaCl₂, hiện tượng hóa học nào sẽ được mô phỏng?",
+                    choices: [
+                        "Xuất hiện kết tủa trắng BaSO₄ lắng xuống đáy cốc",
+                        "Sủi bọt khí màu nâu đỏ thoát ra mạnh",
+                        "Dung dịch chuyển sang màu xanh lam đậm",
+                        "Không có hiện tượng gì xảy ra"
+                    ],
+                    correctChoice: 0,
+                    explanation: "Phản ứng trao đổi ion: BaCl₂ + H₂SO₄ → BaSO₄↓ (trắng) + 2HCl tạo kết tủa trắng bền không tan trong acid."
+                },
+                {
+                    type: "dropper_choice",
+                    prompt: "Thí nghiệm 4: Khi thực hiện phản ứng giữa kim loại Natri (Na) và nước trên phần mềm mô phỏng Yenka, vì sao thí nghiệm ảo rất hữu ích cho học sinh THPT?",
+                    choices: [
+                        "Giúp quan sát trực quan phản ứng tỏa nhiệt mạnh, cháy nổ nguy hiểm mà vẫn đảm bảo an toàn tuyệt đối",
+                        "Vì kim loại Na ngoài đời thực không phản ứng với nước",
+                        "Vì thí nghiệm ảo tạo ra kim loại mới",
+                        "Vì thí nghiệm ảo thay thế hoàn toàn kĩ năng thực hành thật"
+                    ],
+                    correctChoice: 0,
+                    explanation: "Thí nghiệm ảo giúp học sinh thực hành an toàn với các hóa chất độc hại, dễ cháy nổ (như Na + H₂O), tiết kiệm hóa chất và dễ dàng lặp lại nhiều lần."
+                }
+            ],
+
+            labTrueFalse: [
+                {
+                    label: "a",
+                    text: "Thí nghiệm hóa học ảo cho phép thay đổi nhanh nồng độ, nhiệt độ và lặp lại thí nghiệm nhiều lần mà không tốn hóa chất.",
+                    correct: true,
+                    explanation: "ĐÚNG. Đây là ưu điểm nổi bật của các phần mềm phòng thí nghiệm ảo như PhET và Yenka."
+                },
+                {
+                    label: "b",
+                    text: "Thí nghiệm ảo có thể thay thế 100% thí nghiệm thực hành trong phòng thí nghiệm vì mô phỏng được mọi mùi vị và thao tác cầm nắm dụng cụ.",
+                    correct: false,
+                    explanation: "SAI. Thí nghiệm ảo không thể rèn luyện đầy đủ kĩ năng thao tác dụng cụ thật, cảm nhận mùi vị thực tế và các yếu tố nhiễu tự nhiên như thí nghiệm thực."
+                },
+                {
+                    label: "c",
+                    text: "Phần mềm mô phỏng PhET (Đại học Colorado) giúp trực quan hóa chuyển động vi mô của các phân tử, ion và mức độ điện li trong dung dịch.",
+                    correct: true,
+                    explanation: "ĐÚNG. PhET rất mạnh ở khả năng hiển thị mô hình vi mô (ion H₃O⁺, OH⁻, phân tử chất tan) mà mắt thường không thấy được."
+                },
+                {
+                    label: "d",
+                    text: "Khi làm thí nghiệm ảo với các phản ứng sinh khí độc hoặc tỏa nhiệt mạnh, học sinh có thể quan sát đồ thị biến thiên nhiệt độ và pH theo thời gian thực.",
+                    correct: true,
+                    explanation: "ĐÚNG. Các phần mềm như Yenka tích hợp sẵn đồ thị theo dõi nhiệt độ, pH, nồng độ chất theo thời gian phản ứng."
+                }
+            ],
+
+            // TRẠM 3: MÁY TÍNH LƯỢNG TỬ & NĂNG LƯỢNG PHÂN TỬ
+            quantumMatching: [
+                {
+                    leftId: "Q1",
+                    leftText: "1. Độ dài liên kết (Bond length)",
+                    rightId: "A1",
+                    rightText: "A. Khoảng cách giữa hạt nhân hai nguyên tử liên kết (đơn vị Å hoặc pm)"
+                },
+                {
+                    leftId: "Q2",
+                    leftText: "2. Góc liên kết (Bond angle)",
+                    rightId: "A2",
+                    rightText: "B. Góc tạo bởi hai đoạn thẳng nối hạt nhân nguyên tử trung tâm với hai nguyên tử liên kết"
+                },
+                {
+                    leftId: "Q3",
+                    leftText: "3. Tối ưu hóa hình học (Geometry Optimization)",
+                    rightId: "A3",
+                    rightText: "C. Quá trình tính toán tìm cấu trúc phân tử có mức năng lượng thấp nhất (bền nhất)"
+                },
+                {
+                    leftId: "Q4",
+                    leftText: "4. Nhiệt tạo thành chuẩn (ΔfH°₂₉₈)",
+                    rightId: "A4",
+                    rightText: "D. Biến thiên enthalpy khi tạo thành 1 mol chất từ các đơn chất bền ở điều kiện chuẩn"
+                }
+            ],
+
+            energyChallenges: [
+                {
+                    diagramType: "exothermic",
+                    deltaLabel: "ΔrH° < 0 (Tỏa nhiệt)",
+                    question: "Quan sát biểu đồ năng lượng do phần mềm tính toán xuất ra: Mức năng lượng của sản phẩm thấp hơn chất đầu (ΔrH° < 0). Đây là loại phản ứng nào?",
+                    options: [
+                        "Phản ứng tỏa nhiệt (giải phóng năng lượng ra môi trường)",
+                        "Phản ứng thu nhiệt (hấp thụ năng lượng từ môi trường)",
+                        "Phản ứng không có sự thay đổi năng lượng",
+                        "Phản ứng hạt nhân phân hạch"
+                    ],
+                    correct: 0,
+                    explanation: "Khi năng lượng sản phẩm thấp hơn chất tham gia, hệ giải phóng phần năng lượng chênh lệch ra môi trường dưới dạng nhiệt (ΔrH° < 0 – phản ứng tỏa nhiệt)."
+                },
+                {
+                    diagramType: "endothermic",
+                    deltaLabel: "ΔrH° > 0 (Thu nhiệt)",
+                    question: "Khi tính toán biến thiên enthalpy của phản ứng nhiệt phân đá vôi (CaCO₃ → CaO + CO₂), phần mềm cho kết quả ΔrH°₂₉₈ = +179,2 kJ > 0. Điều này có ý nghĩa gì?",
+                    options: [
+                        "Phản ứng tự xảy ra mãnh liệt ở nhiệt độ phòng",
+                        "Phản ứng thu nhiệt, cần cung cấp nhiệt năng liên tục để duy trì phản ứng",
+                        "Phản ứng tỏa ra 179,2 kJ nhiệt lượng",
+                        "Sản phẩm bền vững về mặt năng lượng hơn chất đầu"
+                    ],
+                    correct: 1,
+                    explanation: "Giá trị ΔrH° > 0 cho biết phản ứng thu nhiệt: năng lượng của sản phẩm cao hơn chất đầu nên cần cung cấp nhiệt liên tục (nung vôi)."
+                }
+            ],
+
+            // TRẠM 4: ĐẤU TRƯỜNG SIÊU TỐC CNTT HÓA HỌC (6 CÂU TỔNG HỢP CHUYÊN ĐỀ 3)
+            sprintQuestions: [
+                {
+                    id: 1,
+                    topic: "Bài 1: Vẽ cấu trúc phân tử",
+                    question: "Phần mềm nào sau đây chuyên dụng để vẽ công thức cấu tạo hóa học 2D, mô hình 3D và gọi tên hợp chất hữu cơ theo danh pháp IUPAC?",
+                    options: ["ACD/ChemSketch", "Microsoft Excel", "Windows Media Player", "Adobe Photoshop"],
+                    correct: 0,
+                    hint: "Tên phần mềm có chứa từ 'Chem' (Hóa học) và 'Sketch' (Phác thảo).",
+                    explanation: "ACD/ChemSketch (cùng với ChemDraw, Avogadro) là phần mềm chuyên dụng cho phép vẽ cấu trúc 2D/3D và tự động gọi tên IUPAC."
+                },
+                {
+                    id: 2,
+                    topic: "Bài 2: Thí nghiệm hóa học ảo",
+                    question: "Trong phần mềm thí nghiệm ảo Yenka, biểu tượng cảnh báo hình ngọn lửa trên lọ hóa chất cho biết hóa chất đó có tính chất nguy hiểm nào?",
+                    options: ["Chất dễ cháy (Flammable)", "Chất ăn mòn kim loại", "Chất phóng xạ", "Chất độc sinh học"],
+                    correct: 0,
+                    hint: "Biểu tượng ngọn lửa cảnh báo nguy cơ phát hỏa khi gặp nguồn nhiệt.",
+                    explanation: "Biểu tượng ngọn lửa theo quy chuẩn GHS cảnh báo chất dễ cháy (như ethanol, acetone, hexane...)."
+                },
+                {
+                    id: 3,
+                    topic: "Bài 3: Tính toán tham số cấu trúc",
+                    question: "Trong tính toán hóa học lượng tử, khi nói 'Tối ưu hóa hình học phân tử' (Geometry Optimization), máy tính đang tìm kiếm trạng thái nào của phân tử?",
+                    options: [
+                        "Trạng thái có năng lượng cực tiểu (cấu hình bền vững nhất)",
+                        "Trạng thái có năng lượng cao nhất (kém bền nhất)",
+                        "Trạng thái phân tử bị phân hủy thành nguyên tử tự do",
+                        "Trạng thái có khối lượng phân tử lớn nhất"
+                    ],
+                    correct: 0,
+                    hint: "Trong tự nhiên, mọi hệ vật lí – hóa học đều bền vững nhất ở mức năng lượng thấp nhất.",
+                    explanation: "Tối ưu hóa hình học là thuật toán điều chỉnh tọa độ các nguyên tử cho đến khi năng lượng toàn phần của phân tử đạt cực tiểu."
+                },
+                {
+                    id: 4,
+                    topic: "Bài 3: Tính toán tham số cấu trúc",
+                    question: "So sánh độ dài liên kết giữa hai nguyên tử Carbon trong các phân tử: ethane (C–C), ethylene (C=C) và acetylene (C≡C), thứ tự giảm dần độ dài liên kết là:",
+                    options: [
+                        "C–C > C=C > C≡C",
+                        "C≡C > C=C > C–C",
+                        "C=C > C–C > C≡C",
+                        "Ba loại liên kết có độ dài bằng nhau"
+                    ],
+                    correct: 0,
+                    hint: "Bậc liên kết càng lớn thì lực hút giữa hai hạt nhân càng mạnh, kéo hai nguyên tử lại gần nhau hơn.",
+                    explanation: "Liên kết đơn C–C dài nhất (~1,54 Å), tiếp đến liên kết đôi C=C (~1,34 Å) và ngắn nhất là liên kết ba C≡C (~1,20 Å)."
+                },
+                {
+                    id: 5,
+                    topic: "Bài 4: Ứng dụng CNTT trong Hóa học",
+                    question: "Nguồn cơ sở dữ liệu hóa học trực tuyến nào sau đây cung cấp thông tin chính xác, miễn phí về cấu trúc 2D/3D, tính chất lí hóa và độ an toàn của hàng triệu hợp chất?",
+                    options: [
+                        "PubChem (NIH) và ChemSpider (RSC)",
+                        "Các trang mạng xã hội giải trí",
+                        "Phần mềm chỉnh sửa ảnh",
+                        "Trò chơi điện tử trực tuyến"
+                    ],
+                    correct: 0,
+                    hint: "Cơ sở dữ liệu hóa học uy tín của Viện Y tế Quốc gia Hoa Kỳ (PubChem) và Hiệp hội Hóa học Hoàng gia Anh (ChemSpider).",
+                    explanation: "PubChem và ChemSpider là hai kho dữ liệu hóa học mở uy tín hàng đầu thế giới phục vụ học tập và nghiên cứu."
+                },
+                {
+                    id: 6,
+                    topic: "Bài 4: Ứng dụng CNTT trong Hóa học",
+                    question: "Khi trình bày báo cáo chuyên đề Hóa học có cấu trúc phân tử không gian phức tạp, việc chèn mô hình 3D xoay tương tác mang lại lợi ích gì?",
+                    options: [
+                        "Giúp người xem trực quan hóa hình dạng không gian, góc liên kết và sự phân bố nguyên tử rõ ràng",
+                        "Làm tệp trình chiếu không thể mở được trên máy tính",
+                        "Thay đổi bản chất hóa học của chất đang nghiên cứu",
+                        "Chỉ dùng để trang trí mà không có ý nghĩa khoa học"
+                    ],
+                    correct: 0,
+                    hint: "Mô hình 3D khắc phục hạn chế của hình vẽ phẳng 2D trên giấy.",
+                    explanation: "Mô hình 3D giúp trực quan hóa cấu trúc không gian của phân tử, hỗ trợ giải thích tính phân cực và tính chất hóa học của chất."
+                }
+            ]
+        };
+
+        /* ==========================================================================
+           4. MAIN GAME APPLICATION CONTROLLER
+           ========================================================================== */
+        class ChemTechUniverseApp {
+            constructor() {
+                this.data = null;
+                this.playerName = "Nhóm Hóa Số 10A1";
+                this.playMode = "FULL";
+                this.score = 0;
+                this.combo = 0;
+                this.maxCombo = 0;
+
+                // Topic stats: [correct, total]
+                this.topicStats = {
+                    cad: [0, 0],
+                    lab: [0, 0],
+                    quantum: [0, 0],
+                    sprint: [0, 0]
+                };
+
+                // Station 1 state
+                this.st1TaskIdx = 0;
+                this.st1SelectedChoice = null;
+                this.st1Resolved = false;
+
+                // Station 2 state
+                this.st2TaskIdx = 0;
+                this.st2CurrentPh = 7.0;
+                this.st2DropperChoice = null;
+                this.st2TfSelections = {};
+                this.st2Resolved = false;
+
+                // Station 3 state
+                this.st3StepIdx = 0;
+                this.st3SelectedLeft = null;
+                this.st3Pairs = {};
+                this.st3Resolved = false;
+
+                // Station 4 state
+                this.st4Idx = 0;
+                this.st4Resolved = false;
+                this.st4Timer = null;
+                this.st4TimeLeft = 25;
+                this.used5050 = false;
+                this.usedScan = false;
+            }
+
+            init() {
+                this.loadData();
+                document.getElementById('botMascotStart').innerHTML = getAtomBotSvg();
+            }
+
+            loadData() {
+                const saved = localStorage.getItem('vutru_congnghe_hoa10_v1');
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && Array.isArray(parsed.sprintQuestions)) {
+                            this.data = parsed;
+                            return;
+                        }
+                    } catch (e) {}
+                }
+                this.data = JSON.parse(JSON.stringify(DEFAULT_TOPIC3_DATA));
+            }
+
+            saveData() {
+                localStorage.setItem('vutru_congnghe_hoa10_v1', JSON.stringify(this.data));
+            }
+
+            goHome() {
+                this.stopSprintTimer();
+                ['station-1-view', 'station-2-view', 'station-3-view', 'station-4-view', 'screen-summary', 'stationStepperBar', 'headerScoreChip'].forEach(id => {
+                    document.getElementById(id).classList.add('hidden');
+                });
+                document.getElementById('screen-start').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            startSingleStation(stNum) {
+                document.getElementById('playModeSelect').value = String(stNum);
+                this.startFullJourney();
+            }
+
+            startFullJourney() {
+                soundFX.playClick();
+                const nameInput = document.getElementById('playerNameInput').value.trim();
+                this.playerName = nameInput || "Nhóm Hóa Số 10A1";
+                this.playMode = document.getElementById('playModeSelect').value;
+
+                // Reset scores & counters
+                this.score = 0;
+                this.combo = 0;
+                this.maxCombo = 0;
+                this.topicStats = {
+                    cad: [0, 0],
+                    lab: [0, 0],
+                    quantum: [0, 0],
+                    sprint: [0, 0]
+                };
+
+                document.getElementById('screen-start').classList.add('hidden');
+                document.getElementById('screen-summary').classList.add('hidden');
+                document.getElementById('stationStepperBar').classList.remove('hidden');
+                document.getElementById('headerScoreChip').classList.remove('hidden');
+                document.getElementById('headerScoreChip').classList.add('flex');
+                document.getElementById('stepperPlayerLabel').innerText = this.playerName;
+
+                this.updateScoreUI();
+
+                if (this.playMode === 'FULL' || this.playMode === '1') {
+                    this.enterStation1();
+                } else if (this.playMode === '2') {
+                    this.enterStation2();
+                } else if (this.playMode === '3') {
+                    this.enterStation3();
+                } else if (this.playMode === '4') {
+                    this.enterStation4();
+                }
+            }
+
+            updateScoreUI() {
+                document.getElementById('headerScoreVal').innerText = this.score;
+                document.getElementById('stepperScoreText').innerText = this.score;
+            }
+
+            highlightStepper(stNum) {
+                for (let i = 1; i <= 4; i++) {
+                    const el = document.getElementById(`nav-st-${i}`);
+                    if (i < stNum) {
+                        el.className = "px-3 py-1.5 rounded-xl font-heading font-extrabold text-xs bg-emerald-100 text-emerald-800 border border-emerald-300";
+                    } else if (i === stNum) {
+                        el.className = "px-3 py-1.5 rounded-xl font-heading font-extrabold text-xs bg-sky-500 text-white shadow scale-105 transition";
+                    } else {
+                        el.className = "px-3 py-1.5 rounded-xl font-heading font-bold text-xs bg-slate-100 text-slate-500";
+                    }
+                }
+            }
+
+            hideAllStations() {
+                ['station-1-view', 'station-2-view', 'station-3-view', 'station-4-view', 'screen-summary'].forEach(id => {
+                    document.getElementById(id).classList.add('hidden');
+                });
+            }
+
+            /* ==========================================================================
+               TRẠM 1: XƯỞNG VẼ PHÂN TỬ 2D/3D (MOLECULAR CAD STUDIO)
+               ========================================================================== */
+            enterStation1() {
+                this.hideAllStations();
+                this.highlightStepper(1);
+                document.getElementById('station-1-view').classList.remove('hidden');
+                this.st1TaskIdx = 0;
+                this.renderStation1Task();
+            }
+
+            renderStation1Task() {
+                this.st1Resolved = false;
+                this.st1SelectedChoice = null;
+                document.getElementById('st1FeedbackBox').classList.add('hidden');
+
+                const totalTasks = this.data.cadTasks.length + this.data.softwareTasks.length;
+                document.getElementById('st1ProgressBadge').innerText = `Bước ${this.st1TaskIdx + 1} / ${totalTasks}`;
+
+                if (this.st1TaskIdx < this.data.cadTasks.length) {
+                    // Mode A: Interactive SVG CAD Workbench
+                    document.getElementById('st1WorkbenchMode').classList.remove('hidden');
+                    document.getElementById('st1SoftwareMode').classList.add('hidden');
+
+                    const task = this.data.cadTasks[this.st1TaskIdx];
+                    document.getElementById('st1TaskHeading').innerText = `Nhiệm vụ ${this.st1TaskIdx + 1}/${totalTasks}: Thiết kế mô hình ${task.formula}`;
+                    document.getElementById('cadTargetFormula').innerText = `Mô hình: ${task.formula}`;
+                    document.getElementById('cadInstructionText').innerText = task.instruction;
+
+                    const verifyBtn = document.getElementById('cadVerifyBtn');
+                    verifyBtn.classList.remove('hidden');
+
+                    // Render parameter choice buttons
+                    const controls = document.getElementById('cadControlsContainer');
+                    controls.innerHTML = task.choices.map((ch, idx) => `
+                        <button id="cad-choice-${idx}" onclick="app.selectCadParameter(${idx})"
+                                class="cad-param-btn w-full text-left p-3.5 rounded-xl bg-white hover:bg-sky-50 border-2 border-slate-200 font-bold text-xs sm:text-sm text-slate-800 flex items-center gap-2.5 transition cursor-pointer">
+                            <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-800 font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                            <span>${ch}</span>
+                        </button>
+                    `).join('');
+
+                    this.renderCadSvg(task.svgStateType, false);
+                } else {
+                    // Mode B: Software Tool Identification
+                    document.getElementById('st1WorkbenchMode').classList.add('hidden');
+                    document.getElementById('st1SoftwareMode').classList.remove('hidden');
+
+                    const softIdx = this.st1TaskIdx - this.data.cadTasks.length;
+                    const softTask = this.data.softwareTasks[softIdx];
+                    document.getElementById('st1TaskHeading').innerText = `Nhiệm vụ ${this.st1TaskIdx + 1}/${totalTasks}: Công cụ phần mềm Hóa học`;
+                    document.getElementById('st1SoftQuestion').innerText = softTask.question;
+
+                    const letters = ['A', 'B', 'C', 'D'];
+                    document.getElementById('st1SoftOptions').innerHTML = softTask.options.map((opt, idx) => `
+                        <button id="st1-soft-${idx}" onclick="app.verifySoftChoice(${idx})"
+                                class="w-full text-left p-4 rounded-2xl bg-white hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-500 font-bold text-xs sm:text-sm text-slate-800 flex items-start gap-3 transition cursor-pointer">
+                            <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-800 font-heading font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
+                            <span class="pt-1">${opt}</span>
+                        </button>
+                    `).join('');
+                }
+            }
+
+            renderCadSvg(molType, isOptimized) {
+                const canvas = document.getElementById('cadSvgCanvas');
+                if (molType === 'water') {
+                    const angleText = isOptimized ? "104,5° (Chuẩn VSEPR)" : "Chưa tối ưu góc";
+                    const h2x = isOptimized ? 265 : 290;
+                    const h2y = isOptimized ? 175 : 120;
+                    canvas.innerHTML = `
+                        <svg viewBox="0 0 400 240" class="w-full h-full">
+                            <!-- Bonds -->
+                            <line x1="200" y1="120" x2="135" y2="175" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/>
+                            <line x1="200" y1="120" x2="${h2x}" y2="${h2y}" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/>
+                            <!-- Angle Arc -->
+                            <path d="M 172 144 Q 200 165 228 144" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="4 3"/>
+                            <text x="200" y="182" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="14" fill="#fbbf24">${angleText}</text>
+                            <!-- Lone Pairs on O -->
+                            <circle cx="188" cy="74" r="5" fill="#a5f3fc" opacity="0.8"/>
+                            <circle cx="212" cy="74" r="5" fill="#a5f3fc" opacity="0.8"/>
+                            <!-- Oxygen Atom -->
+                            <circle cx="200" cy="120" r="28" fill="#ef4444" stroke="#ffffff" stroke-width="3"/>
+                            <text x="200" y="127" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="900" font-size="20" fill="#ffffff">O</text>
+                            <!-- Hydrogen Atoms -->
+                            <circle cx="135" cy="175" r="18" fill="#f8fafc" stroke="#0284c7" stroke-width="3"/>
+                            <text x="135" y="181" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="900" font-size="16" fill="#0f172a">H</text>
+                            <circle cx="${h2x}" cy="${h2y}" r="18" fill="#f8fafc" stroke="#0284c7" stroke-width="3"/>
+                            <text x="${h2x}" y="${h2y + 6}" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="900" font-size="16" fill="#0f172a">H</text>
+                        </svg>
+                    `;
+                } else if (molType === 'co2') {
+                    canvas.innerHTML = `
+                        <svg viewBox="0 0 400 240" class="w-full h-full">
+                            <!-- Double Bonds O=C=O -->
+                            <line x1="105" y1="112" x2="200" y2="112" stroke="#38bdf8" stroke-width="7"/>
+                            <line x1="105" y1="128" x2="200" y2="128" stroke="#38bdf8" stroke-width="7"/>
+                            <line x1="200" y1="112" x2="295" y2="112" stroke="#38bdf8" stroke-width="7"/>
+                            <line x1="200" y1="128" x2="295" y2="128" stroke="#38bdf8" stroke-width="7"/>
+                            <text x="200" y="175" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="800" font-size="14" fill="#34d399">${isOptimized ? '180° • Đường thẳng O=C=O' : 'Chọn bậc liên kết & góc'}</text>
+                            <!-- Atoms -->
+                            <circle cx="105" cy="120" r="24" fill="#ef4444" stroke="#fff" stroke-width="3"/>
+                            <text x="105" y="127" text-anchor="middle" font-weight="900" font-size="18" fill="#fff">O</text>
+                            <circle cx="200" cy="120" r="26" fill="#475569" stroke="#fff" stroke-width="3"/>
+                            <text x="200" y="127" text-anchor="middle" font-weight="900" font-size="18" fill="#fff">C</text>
+                            <circle cx="295" cy="120" r="24" fill="#ef4444" stroke="#fff" stroke-width="3"/>
+                            <text x="295" y="127" text-anchor="middle" font-weight="900" font-size="18" fill="#fff">O</text>
+                        </svg>
+                    `;
+                } else if (molType === 'c2h4') {
+                    canvas.innerHTML = `
+                        <svg viewBox="0 0 400 240" class="w-full h-full">
+                            <!-- C-H Bonds -->
+                            <line x1="160" y1="120" x2="105" y2="70" stroke="#94a3b8" stroke-width="6"/>
+                            <line x1="160" y1="120" x2="105" y2="170" stroke="#94a3b8" stroke-width="6"/>
+                            <line x1="240" y1="120" x2="295" y2="70" stroke="#94a3b8" stroke-width="6"/>
+                            <line x1="240" y1="120" x2="295" y2="170" stroke="#94a3b8" stroke-width="6"/>
+                            <!-- C=C Double Bond -->
+                            <line x1="160" y1="113" x2="240" y2="113" stroke="#10b981" stroke-width="7"/>
+                            ${isOptimized ? '<line x1="160" y1="127" x2="240" y2="127" stroke="#10b981" stroke-width="7"/>' : ''}
+                            <!-- C Atoms -->
+                            <circle cx="160" cy="120" r="23" fill="#475569" stroke="#fff" stroke-width="3"/>
+                            <text x="160" y="126" text-anchor="middle" font-weight="900" font-size="17" fill="#fff">C</text>
+                            <circle cx="240" cy="120" r="23" fill="#475569" stroke="#fff" stroke-width="3"/>
+                            <text x="240" y="126" text-anchor="middle" font-weight="900" font-size="17" fill="#fff">C</text>
+                            <!-- H Atoms -->
+                            <circle cx="105" cy="70" r="15" fill="#fff"/><text x="105" y="75" text-anchor="middle" font-weight="800" font-size="14" fill="#0f172a">H</text>
+                            <circle cx="105" cy="170" r="15" fill="#fff"/><text x="105" y="175" text-anchor="middle" font-weight="800" font-size="14" fill="#0f172a">H</text>
+                            <circle cx="295" cy="70" r="15" fill="#fff"/><text x="295" y="75" text-anchor="middle" font-weight="800" font-size="14" fill="#0f172a">H</text>
+                            <circle cx="295" cy="170" r="15" fill="#fff"/><text x="295" y="175" text-anchor="middle" font-weight="800" font-size="14" fill="#0f172a">H</text>
+                        </svg>
+                    `;
+                } else {
+                    // NH3 Pyramidal
+                    canvas.innerHTML = `
+                        <svg viewBox="0 0 400 240" class="w-full h-full">
+                            <line x1="200" y1="90" x2="130" y2="165" stroke="#38bdf8" stroke-width="8"/>
+                            <line x1="200" y1="90" x2="200" y2="178" stroke="#38bdf8" stroke-width="8"/>
+                            <line x1="200" y1="90" x2="270" y2="165" stroke="#38bdf8" stroke-width="8"/>
+                            <circle cx="200" cy="90" r="26" fill="#6366f1" stroke="#fff" stroke-width="3"/>
+                            <text x="200" y="97" text-anchor="middle" font-weight="900" font-size="18" fill="#fff">N</text>
+                            <circle cx="130" cy="165" r="16" fill="#fff"/><text x="130" y="170" text-anchor="middle" font-weight="800" font-size="14" fill="#0f172a">H</text>
+                            <circle cx="200" cy="178" r="16" fill="#fff"/><text x="200" y="183" text-anchor="middle" font-weight="800" font-size="14" fill="#0f172a">H</text>
+                            <circle cx="270" cy="165" r="16" fill="#fff"/><text x="270" y="170" text-anchor="middle" font-weight="800" font-size="14" fill="#0f172a">H</text>
+                            <text x="200" y="216" text-anchor="middle" font-weight="800" font-size="13" fill="#fbbf24">${isOptimized ? 'Chóp tam giác • Góc 107°' : 'Xác định hình học 3D'}</text>
+                        </svg>
+                    `;
+                }
+            }
+
+            selectCadParameter(idx) {
+                if (this.st1Resolved) return;
+                soundFX.playClick();
+                this.st1SelectedChoice = idx;
+                document.querySelectorAll('.cad-param-btn').forEach((btn, i) => {
+                    if (i === idx) {
+                        btn.className = "cad-param-btn w-full text-left p-3.5 rounded-xl bg-sky-100 border-2 border-sky-600 font-extrabold text-xs sm:text-sm text-sky-950 flex items-center gap-2.5 shadow";
+                    } else {
+                        btn.className = "cad-param-btn w-full text-left p-3.5 rounded-xl bg-white hover:bg-sky-50 border-2 border-slate-200 font-bold text-xs sm:text-sm text-slate-800 flex items-center gap-2.5";
+                    }
+                });
+            }
+
+            verifyCadTask() {
+                if (this.st1Resolved || this.st1SelectedChoice === null) {
+                    soundFX.playError();
+                    return;
+                }
+                this.st1Resolved = true;
+                const task = this.data.cadTasks[this.st1TaskIdx];
+                const isCorrect = (this.st1SelectedChoice === task.correctChoice);
+                this.topicStats.cad[1]++;
+                document.getElementById('cadVerifyBtn').classList.add('hidden');
+                this.renderCadSvg(task.svgStateType, true);
+
+                if (isCorrect) {
+                    soundFX.playSuccess();
+                    this.score += 100;
+                    this.combo++;
+                    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+                    this.topicStats.cad[0]++;
+                    this.showStation1Feedback(true, "Tối ưu hóa mô hình 3D thành công! (+100 điểm)", task.explanation);
+                } else {
+                    soundFX.playError();
+                    this.combo = 0;
+                    this.showStation1Feedback(false, `Chưa đúng thông số! Đáp án chuẩn: ${task.choices[task.correctChoice]}`, task.explanation);
+                }
+                this.updateScoreUI();
+            }
+
+            verifySoftChoice(idx) {
+                if (this.st1Resolved) return;
+                this.st1Resolved = true;
+                const softIdx = this.st1TaskIdx - this.data.cadTasks.length;
+                const task = this.data.softwareTasks[softIdx];
+                const isCorrect = (idx === task.correct);
+                this.topicStats.cad[1]++;
+
+                document.querySelectorAll('#st1SoftOptions button').forEach(b => b.disabled = true);
+                const chosenBtn = document.getElementById(`st1-soft-${idx}`);
+                const correctBtn = document.getElementById(`st1-soft-${task.correct}`);
+
+                if (isCorrect) {
+                    soundFX.playSuccess();
+                    this.score += 100;
+                    this.combo++;
+                    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+                    this.topicStats.cad[0]++;
+                    chosenBtn.className = "w-full text-left p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 font-bold text-xs sm:text-sm text-emerald-950 flex items-start gap-3";
+                    this.showStation1Feedback(true, "Chính xác! (+100 điểm)", task.explanation);
+                } else {
+                    soundFX.playError();
+                    this.combo = 0;
+                    chosenBtn.className = "w-full text-left p-4 rounded-2xl bg-rose-50 border-2 border-rose-500 font-bold text-xs sm:text-sm text-rose-950 flex items-start gap-3 animate-shake";
+                    if (correctBtn) {
+                        correctBtn.className = "w-full text-left p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 font-bold text-xs sm:text-sm text-emerald-950 flex items-start gap-3";
+                    }
+                    this.showStation1Feedback(false, "Chưa chính xác! Xem giải thích bên dưới:", task.explanation);
+                }
+                this.updateScoreUI();
+            }
+
+            showStation1Feedback(isSuccess, title, exp) {
+                const box = document.getElementById('st1FeedbackBox');
+                box.classList.remove('hidden');
+                box.className = isSuccess
+                    ? "p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-400 space-y-2 animate-pop"
+                    : "p-4 rounded-2xl border-2 bg-amber-50 border-amber-400 space-y-2 animate-pop";
+                document.getElementById('st1FeedbackTitle').innerHTML = isSuccess
+                    ? `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> <span class="text-emerald-800">${title}</span>`
+                    : `<i class="fa-solid fa-lightbulb text-amber-600 mr-1"></i> <span class="text-amber-900">${title}</span>`;
+                document.getElementById('st1FeedbackExp').innerText = exp;
+            }
+
+            nextStation1Task() {
+                soundFX.playClick();
+                this.st1TaskIdx++;
+                const total = this.data.cadTasks.length + this.data.softwareTasks.length;
+                if (this.st1TaskIdx < total) {
+                    this.renderStation1Task();
+                } else {
+                    if (this.playMode === 'FULL') this.enterStation2();
+                    else this.showFinalSummary();
+                }
+            }
+
+            /* ==========================================================================
+               TRẠM 2: PHÒNG THÍ NGHIỆM ẢO PhET & YENKA
+               ========================================================================== */
+            enterStation2() {
+                this.hideAllStations();
+                this.highlightStepper(2);
+                document.getElementById('station-2-view').classList.remove('hidden');
+                this.st2TaskIdx = 0;
+                this.renderStation2Task();
+            }
+
+            renderStation2Task() {
+                this.st2Resolved = false;
+                this.st2DropperChoice = null;
+                document.getElementById('st2FeedbackBox').classList.add('hidden');
+
+                const total = this.data.labMissions.length + 1;
+                document.getElementById('st2ProgressBadge').innerText = `Thí nghiệm ${this.st2TaskIdx + 1} / ${total}`;
+
+                if (this.st2TaskIdx < this.data.labMissions.length) {
+                    document.getElementById('st2SimulatorMode').classList.remove('hidden');
+                    document.getElementById('st2TrueFalseMode').classList.add('hidden');
+                    document.getElementById('labCheckBtn').classList.remove('hidden');
+
+                    const m = this.data.labMissions[this.st2TaskIdx];
+                    document.getElementById('st2TaskHeading').innerText = `Nhiệm vụ ${this.st2TaskIdx + 1}/${total}: Mô phỏng Thí nghiệm ảo`;
+                    document.getElementById('labMissionPrompt').innerText = m.prompt;
+
+                    const controls = document.getElementById('labInteractiveControls');
+                    if (m.type === 'ph_slider') {
+                        this.st2CurrentPh = 7.0;
+                        controls.innerHTML = `
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-xs font-extrabold text-slate-700">
+                                    <span>Kéo thanh trượt điều chỉnh pH dung dịch:</span>
+                                    <span id="sliderPhReadout" class="text-emerald-700 font-black">pH = 7.0</span>
+                                </div>
+                                <input type="range" min="1" max="14" step="0.5" value="7" oninput="app.updateVirtualBeakerPh(this.value, '${m.indicator}')"
+                                       class="w-full h-3 bg-gradient-to-r from-rose-500 via-emerald-400 to-indigo-600 rounded-lg appearance-none cursor-pointer">
+                                <div class="flex justify-between text-[10px] font-bold text-slate-500">
+                                    <span>pH = 1 (Acid mạnh)</span>
+                                    <span>pH = 7 (Trung tính)</span>
+                                    <span>pH = 14 (Base mạnh)</span>
+                                </div>
+                            </div>
+                        `;
+                        this.renderVirtualBeakerSvg(7.0, m.indicator);
+                    } else {
+                        controls.innerHTML = m.choices.map((ch, idx) => `
+                            <button id="lab-drop-${idx}" onclick="app.selectLabDropper(${idx})"
+                                    class="lab-drop-btn w-full text-left p-3 rounded-xl bg-white hover:bg-emerald-50 border-2 border-slate-200 font-bold text-xs sm:text-sm text-slate-800 flex items-center gap-2.5 cursor-pointer transition">
+                                <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                                <span>${ch}</span>
+                            </button>
+                        `).join('');
+                        this.renderVirtualBeakerSvg(7.0, 'reaction');
+                    }
+                } else {
+                    // Task 5: True/False 4-Statement Evaluation
+                    document.getElementById('st2SimulatorMode').classList.add('hidden');
+                    document.getElementById('st2TrueFalseMode').classList.remove('hidden');
+                    document.getElementById('st2TaskHeading').innerText = `Nhiệm vụ 5/5: Đánh giá Thí nghiệm ảo vs. Thí nghiệm thực`;
+                    this.renderStation2TrueFalse();
+                }
+            }
+
+            updateVirtualBeakerPh(val, indicator) {
+                this.st2CurrentPh = parseFloat(val);
+                document.getElementById('sliderPhReadout').innerText = `pH = ${this.st2CurrentPh.toFixed(1)}`;
+                this.renderVirtualBeakerSvg(this.st2CurrentPh, indicator);
+            }
+
+            renderVirtualBeakerSvg(phVal, indicator) {
+                let liquidColor = "#38bdf8"; // neutral blue
+                let statusText = `pH = ${phVal.toFixed(1)} (Trung tính)`;
+
+                if (indicator === 'phenolphthalein') {
+                    if (phVal >= 8.5) {
+                        liquidColor = "#ec4899"; // Pink in base
+                        statusText = `pH = ${phVal.toFixed(1)} • Hóa hồng (Base)`;
+                    } else if (phVal < 7) {
+                        liquidColor = "#e0f2fe";
+                        statusText = `pH = ${phVal.toFixed(1)} • Không màu (Acid)`;
+                    } else {
+                        liquidColor = "#f1f5f9";
+                        statusText = `pH = ${phVal.toFixed(1)} • Không màu`;
+                    }
+                } else if (indicator === 'litmus') {
+                    if (phVal < 6.5) {
+                        liquidColor = "#ef4444"; // Red in acid
+                        statusText = `pH = ${phVal.toFixed(1)} • Quỳ hóa đỏ (Acid)`;
+                    } else if (phVal > 7.5) {
+                        liquidColor = "#2563eb"; // Blue in base
+                        statusText = `pH = ${phVal.toFixed(1)} • Quỳ hóa xanh (Base)`;
+                    } else {
+                        liquidColor = "#a855f7";
+                        statusText = `pH = ${phVal.toFixed(1)} • Quỳ tím`;
+                    }
+                } else {
+                    statusText = "Bình phản ứng Yenka";
+                }
+
+                document.getElementById('labReadoutTag').innerText = statusText;
+                document.getElementById('virtualLabSvgBox').innerHTML = `
+                    <svg viewBox="0 0 220 220" class="w-48 h-48 sm:w-56 sm:h-56">
+                        <!-- Beaker Glass -->
+                        <path d="M 55 40 L 55 175 Q 55 190 70 190 L 150 190 Q 165 190 165 175 L 165 40" fill="rgba(255,255,255,0.1)" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+                        <!-- Liquid Inside -->
+                        <path d="M 58 95 L 58 174 Q 58 186 70 186 L 150 186 Q 162 186 162 174 L 162 95 Z" fill="${liquidColor}" opacity="0.88"/>
+                        <!-- Measurement Lines -->
+                        <line x1="65" y1="75" x2="85" y2="75" stroke="#ffffff" stroke-width="2" opacity="0.6"/>
+                        <line x1="65" y1="115" x2="90" y2="115" stroke="#ffffff" stroke-width="2" opacity="0.6"/>
+                        <line x1="65" y1="155" x2="85" y2="155" stroke="#ffffff" stroke-width="2" opacity="0.6"/>
+                        <text x="110" y="148" text-anchor="middle" font-family="Lexend, sans-serif" font-weight="900" font-size="16" fill="#ffffff">${indicator === 'reaction' ? 'H₂SO₄ + BaCl₂' : 'pH ' + phVal.toFixed(1)}</text>
+                    </svg>
+                `;
+            }
+
+            selectLabDropper(idx) {
+                if (this.st2Resolved) return;
+                soundFX.playClick();
+                this.st2DropperChoice = idx;
+                document.querySelectorAll('.lab-drop-btn').forEach((b, i) => {
+                    b.className = i === idx
+                        ? "lab-drop-btn w-full text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 font-extrabold text-xs sm:text-sm text-emerald-950 flex items-center gap-2.5 shadow"
+                        : "lab-drop-btn w-full text-left p-3 rounded-xl bg-white hover:bg-emerald-50 border-2 border-slate-200 font-bold text-xs sm:text-sm text-slate-800 flex items-center gap-2.5";
+                });
+            }
+
+            verifyLabMission() {
+                if (this.st2Resolved) return;
+                const m = this.data.labMissions[this.st2TaskIdx];
+                let isCorrect = false;
+
+                if (m.type === 'ph_slider') {
+                    isCorrect = Math.abs(this.st2CurrentPh - m.targetPh) <= m.tolerance;
+                } else {
+                    if (this.st2DropperChoice === null) {
+                        soundFX.playError();
+                        return;
+                    }
+                    isCorrect = (this.st2DropperChoice === m.correctChoice);
+                }
+
+                this.st2Resolved = true;
+                this.topicStats.lab[1]++;
+                document.getElementById('labCheckBtn').classList.add('hidden');
+
+                const fbBox = document.getElementById('st2FeedbackBox');
+                fbBox.classList.remove('hidden');
+
+                if (isCorrect) {
+                    soundFX.playSuccess();
+                    this.score += 100;
+                    this.combo++;
+                    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+                    this.topicStats.lab[0]++;
+                    fbBox.className = "p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-400 space-y-2 animate-pop";
+                    document.getElementById('st2FeedbackTitle').innerHTML =
+                        `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> <span class="text-emerald-800">Thí nghiệm mô phỏng thành công! (+100 điểm)</span>`;
+                } else {
+                    soundFX.playError();
+                    this.combo = 0;
+                    fbBox.className = "p-4 rounded-2xl border-2 bg-amber-50 border-amber-400 space-y-2 animate-pop";
+                    document.getElementById('st2FeedbackTitle').innerHTML =
+                        `<i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i> <span class="text-amber-900">Kết quả thí nghiệm chưa đạt yêu cầu!</span>`;
+                }
+                document.getElementById('st2FeedbackExp').innerText = m.explanation;
+                this.updateScoreUI();
+            }
+
+            renderStation2TrueFalse() {
+                this.st2TfSelections = {};
+                const grid = document.getElementById('st2TfCardsGrid');
+                document.getElementById('st2TfSubmitBtn').classList.remove('hidden');
+
+                grid.innerHTML = this.data.labTrueFalse.map((st, idx) => `
+                    <div id="st2-tf-card-${idx}" class="bg-white rounded-2xl p-4 border-2 border-slate-200 shadow-sm flex flex-col justify-between gap-3">
+                        <p class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold mr-1">${st.label})</span>
+                            ${st.text}
+                        </p>
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                            <button id="st2-tf-${idx}-true" onclick="app.chooseSt2Tf(${idx}, true)"
+                                    class="py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 text-emerald-800 font-heading font-extrabold text-xs cursor-pointer">
+                                ĐÚNG
+                            </button>
+                            <button id="st2-tf-${idx}-false" onclick="app.chooseSt2Tf(${idx}, false)"
+                                    class="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 text-rose-800 font-heading font-extrabold text-xs cursor-pointer">
+                                SAI
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            chooseSt2Tf(idx, val) {
+                soundFX.playClick();
+                this.st2TfSelections[idx] = val;
+                const tBtn = document.getElementById(`st2-tf-${idx}-true`);
+                const fBtn = document.getElementById(`st2-tf-${idx}-false`);
+                if (val === true) {
+                    tBtn.className = "py-2 rounded-xl bg-emerald-600 border-2 border-emerald-700 text-white font-heading font-extrabold text-xs shadow cursor-pointer";
+                    fBtn.className = "py-2 rounded-xl bg-slate-100 border-2 border-slate-200 text-slate-500 font-heading font-bold text-xs cursor-pointer";
+                } else {
+                    fBtn.className = "py-2 rounded-xl bg-rose-600 border-2 border-rose-700 text-white font-heading font-extrabold text-xs shadow cursor-pointer";
+                    tBtn.className = "py-2 rounded-xl bg-slate-100 border-2 border-slate-200 text-slate-500 font-heading font-bold text-xs cursor-pointer";
+                }
+            }
+
+            verifySt2TrueFalse() {
+                const list = this.data.labTrueFalse;
+                if (Object.keys(this.st2TfSelections).length < list.length) {
+                    soundFX.playError();
+                    return;
+                }
+
+                document.getElementById('st2TfSubmitBtn').classList.add('hidden');
+                let right = 0;
+                let expHtml = '';
+
+                list.forEach((st, idx) => {
+                    this.topicStats.lab[1]++;
+                    const isRight = (this.st2TfSelections[idx] === st.correct);
+                    const card = document.getElementById(`st2-tf-card-${idx}`);
+                    if (isRight) {
+                        right++;
+                        this.topicStats.lab[0]++;
+                        card.className = "bg-emerald-50 rounded-2xl p-4 border-2 border-emerald-500 shadow-sm flex flex-col justify-between gap-3";
+                    } else {
+                        card.className = "bg-rose-50 rounded-2xl p-4 border-2 border-rose-500 shadow-sm flex flex-col justify-between gap-3";
+                    }
+                    expHtml += `<p><strong>Ý ${st.label}):</strong> ${st.explanation}</p>`;
+                });
+
+                const earned = right * 50;
+                this.score += earned;
+                if (right >= 3) soundFX.playSuccess();
+                else soundFX.playError();
+
+                const fbBox = document.getElementById('st2FeedbackBox');
+                fbBox.classList.remove('hidden');
+                fbBox.className = "p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-400 space-y-2 animate-pop";
+                document.getElementById('st2FeedbackTitle').innerHTML =
+                    `<i class="fa-solid fa-check-double text-emerald-600 mr-1"></i> Hoàn tất đánh giá: Đạt ${right}/4 ý (+${earned} điểm)`;
+                document.getElementById('st2FeedbackExp').innerHTML = expHtml;
+                this.updateScoreUI();
+            }
+
+            nextStation2Task() {
+                soundFX.playClick();
+                this.st2TaskIdx++;
+                if (this.st2TaskIdx <= this.data.labMissions.length) {
+                    this.renderStation2Task();
+                } else {
+                    if (this.playMode === 'FULL') this.enterStation3();
+                    else this.showFinalSummary();
+                }
+            }
+
+            /* ==========================================================================
+               TRẠM 3: MÁY TÍNH LƯỢNG TỬ & NĂNG LƯỢNG PHÂN TỬ
+               ========================================================================== */
+            enterStation3() {
+                this.hideAllStations();
+                this.highlightStepper(3);
+                document.getElementById('station-3-view').classList.remove('hidden');
+                this.st3StepIdx = 0;
+                this.renderStation3Step();
+            }
+
+            renderStation3Step() {
+                this.st3Resolved = false;
+                document.getElementById('st3FeedbackBox').classList.add('hidden');
+                document.getElementById('st3Badge').innerText = `Bước ${this.st3StepIdx + 1} / 3`;
+
+                if (this.st3StepIdx === 0) {
+                    // Step 1: Quantum Parameter Card Matching
+                    document.getElementById('st3MatchingMode').classList.remove('hidden');
+                    document.getElementById('st3EnergyMode').classList.add('hidden');
+                    document.getElementById('st3Heading').innerText = "Nhiệm vụ 1/3: Ghép nối Tham số cấu trúc & Năng lượng phân tử";
+
+                    this.st3SelectedLeft = null;
+                    this.st3Pairs = {};
+                    document.getElementById('st3MatchVerifyBtn').classList.remove('hidden');
+
+                    const items = this.data.quantumMatching;
+                    const shuffledRight = this.shuffleArray([...items]);
+
+                    document.getElementById('st3LeftCol').innerHTML = items.map(it => `
+                        <div id="st3-l-${it.leftId}" onclick="app.selectSt3Left('${it.leftId}')"
+                             class="q-match-card p-3.5 rounded-2xl bg-white border-2 border-slate-200 font-bold text-xs sm:text-sm text-slate-800 shadow-sm">
+                            ${it.leftText}
+                        </div>
+                    `).join('');
+
+                    document.getElementById('st3RightCol').innerHTML = shuffledRight.map(it => `
+                        <div id="st3-r-${it.rightId}" onclick="app.selectSt3Right('${it.rightId}')"
+                             class="q-match-card p-3.5 rounded-2xl bg-white border-2 border-slate-200 font-semibold text-xs sm:text-sm text-slate-700 shadow-sm">
+                            ${it.rightText}
+                        </div>
+                    `).join('');
+                } else {
+                    // Steps 2 & 3: Energy Diagram Analysis
+                    document.getElementById('st3MatchingMode').classList.add('hidden');
+                    document.getElementById('st3EnergyMode').classList.remove('hidden');
+
+                    const eIdx = this.st3StepIdx - 1;
+                    const challenge = this.data.energyChallenges[eIdx];
+                    document.getElementById('st3Heading').innerText = `Nhiệm vụ ${this.st3StepIdx + 1}/3: Phân tích Biểu đồ Năng lượng Lượng tử`;
+                    document.getElementById('energyDeltaTag').innerText = challenge.deltaLabel;
+                    document.getElementById('st3EnergyQuestion').innerText = challenge.question;
+
+                    this.renderEnergyDiagramSvg(challenge.diagramType);
+
+                    const letters = ['A', 'B', 'C', 'D'];
+                    document.getElementById('st3EnergyOptions').innerHTML = challenge.options.map((opt, idx) => `
+                        <button id="st3-eopt-${idx}" onclick="app.verifyEnergyChoice(${idx})"
+                                class="w-full text-left p-3.5 rounded-xl bg-white hover:bg-indigo-50 border-2 border-slate-200 hover:border-indigo-500 font-bold text-xs sm:text-sm text-slate-800 flex items-start gap-2.5 cursor-pointer transition">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[idx]}</span>
+                            <span class="pt-0.5">${opt}</span>
+                        </button>
+                    `).join('');
+                }
+            }
+
+            selectSt3Left(leftId) {
+                soundFX.playClick();
+                document.querySelectorAll('#st3LeftCol .q-match-card').forEach(el => el.classList.remove('selected'));
+                const el = document.getElementById(`st3-l-${leftId}`);
+                if (el && !el.classList.contains('matched')) {
+                    el.classList.add('selected');
+                    this.st3SelectedLeft = leftId;
+                }
+            }
+
+            selectSt3Right(rightId) {
+                if (!this.st3SelectedLeft) {
+                    soundFX.playError();
+                    return;
+                }
+                soundFX.playClick();
+                this.st3Pairs[this.st3SelectedLeft] = rightId;
+                const lEl = document.getElementById(`st3-l-${this.st3SelectedLeft}`);
+                const rEl = document.getElementById(`st3-r-${rightId}`);
+                lEl.classList.remove('selected');
+                lEl.classList.add('matched');
+                rEl.classList.add('matched');
+                this.st3SelectedLeft = null;
+            }
+
+            verifySt3Matching() {
+                const items = this.data.quantumMatching;
+                if (Object.keys(this.st3Pairs).length < items.length) {
+                    soundFX.playError();
+                    return;
+                }
+
+                document.getElementById('st3MatchVerifyBtn').classList.add('hidden');
+                let right = 0;
+                items.forEach(it => {
+                    this.topicStats.quantum[1]++;
+                    if (this.st3Pairs[it.leftId] === it.rightId) {
+                        right++;
+                        this.topicStats.quantum[0]++;
+                    }
+                });
+
+                const earned = right * 50;
+                this.score += earned;
+                if (right === items.length) soundFX.playSuccess();
+                else soundFX.playError();
+
+                const fbBox = document.getElementById('st3FeedbackBox');
+                fbBox.classList.remove('hidden');
+                fbBox.className = "p-4 rounded-2xl border-2 bg-indigo-50 border-indigo-400 space-y-2 animate-pop";
+                document.getElementById('st3FeedbackTitle').innerHTML =
+                    `<i class="fa-solid fa-check-circle text-indigo-600 mr-1"></i> Đã ghép chính xác ${right}/4 tham số lượng tử (+${earned} điểm)!`;
+                document.getElementById('st3FeedbackExp').innerText =
+                    "Phần mềm tính toán hóa học lượng tử xác định độ dài liên kết, góc liên kết và tối ưu hóa hình học để tìm trạng thái năng lượng bền vững nhất của phân tử.";
+                this.updateScoreUI();
+            }
+
+            renderEnergyDiagramSvg(type) {
+                const box = document.getElementById('energyGraphSvgBox');
+                if (type === 'exothermic') {
+                    box.innerHTML = `
+                        <svg viewBox="0 0 360 210" class="w-full h-full">
+                            <!-- Axes -->
+                            <line x1="40" y1="20" x2="40" y2="185" stroke="#94a3b8" stroke-width="2.5"/>
+                            <line x1="40" y1="185" x2="340" y2="185" stroke="#94a3b8" stroke-width="2.5"/>
+                            <text x="15" y="105" transform="rotate(-90 15 105)" text-anchor="middle" font-size="11" font-weight="bold" fill="#cbd5e1">Năng lượng (H)</text>
+                            <!-- Reactants High Level -->
+                            <line x1="60" y1="65" x2="145" y2="65" stroke="#38bdf8" stroke-width="5"/>
+                            <text x="102" y="54" text-anchor="middle" font-size="12" font-weight="bold" fill="#38bdf8">Chất đầu (H₁)</text>
+                            <!-- Curve -->
+                            <path d="M 145 65 Q 185 25 225 145" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="5 3"/>
+                            <!-- Products Low Level -->
+                            <line x1="225" y1="145" x2="315" y2="145" stroke="#10b981" stroke-width="5"/>
+                            <text x="270" y="134" text-anchor="middle" font-size="12" font-weight="bold" fill="#10b981">Sản phẩm (H₂)</text>
+                            <!-- Delta H Arrow Down -->
+                            <line x1="185" y1="68" x2="185" y2="142" stroke="#f43f5e" stroke-width="3"/>
+                            <polygon points="185,145 179,133 191,133" fill="#f43f5e"/>
+                            <text x="215" y="108" font-size="12" font-weight="900" fill="#fb7185">ΔrH° &lt; 0</text>
+                        </svg>
+                    `;
+                } else {
+                    box.innerHTML = `
+                        <svg viewBox="0 0 360 210" class="w-full h-full">
+                            <line x1="40" y1="20" x2="40" y2="185" stroke="#94a3b8" stroke-width="2.5"/>
+                            <line x1="40" y1="185" x2="340" y2="185" stroke="#94a3b8" stroke-width="2.5"/>
+                            <text x="15" y="105" transform="rotate(-90 15 105)" text-anchor="middle" font-size="11" font-weight="bold" fill="#cbd5e1">Năng lượng (H)</text>
+                            <!-- Reactants Low Level -->
+                            <line x1="60" y1="145" x2="145" y2="145" stroke="#38bdf8" stroke-width="5"/>
+                            <text x="102" y="134" text-anchor="middle" font-size="12" font-weight="bold" fill="#38bdf8">Chất đầu (CaCO₃)</text>
+                            <!-- Curve -->
+                            <path d="M 145 145 Q 190 40 230 60" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="5 3"/>
+                            <!-- Products High Level -->
+                            <line x1="230" y1="60" x2="320" y2="60" stroke="#f43f5e" stroke-width="5"/>
+                            <text x="275" y="48" text-anchor="middle" font-size="12" font-weight="bold" fill="#fb7185">Sản phẩm (CaO+CO₂)</text>
+                            <!-- Delta H Arrow Up -->
+                            <line x1="185" y1="142" x2="185" y2="63" stroke="#fbbf24" stroke-width="3"/>
+                            <polygon points="185,60 179,72 191,72" fill="#fbbf24"/>
+                            <text x="220" y="110" font-size="12" font-weight="900" fill="#fbbf24">ΔrH° &gt; 0</text>
+                        </svg>
+                    `;
+                }
+            }
+
+            verifyEnergyChoice(idx) {
+                if (this.st3Resolved) return;
+                this.st3Resolved = true;
+                const eIdx = this.st3StepIdx - 1;
+                const challenge = this.data.energyChallenges[eIdx];
+                const isCorrect = (idx === challenge.correct);
+                this.topicStats.quantum[1]++;
+
+                document.querySelectorAll('#st3EnergyOptions button').forEach(b => b.disabled = true);
+                const chosenBtn = document.getElementById(`st3-eopt-${idx}`);
+                const correctBtn = document.getElementById(`st3-eopt-${challenge.correct}`);
+
+                const fbBox = document.getElementById('st3FeedbackBox');
+                fbBox.classList.remove('hidden');
+
+                if (isCorrect) {
+                    soundFX.playSuccess();
+                    this.score += 100;
+                    this.combo++;
+                    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+                    this.topicStats.quantum[0]++;
+                    chosenBtn.className = "w-full text-left p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-500 font-bold text-xs sm:text-sm text-emerald-950 flex items-start gap-2.5";
+                    fbBox.className = "p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-400 space-y-2 animate-pop";
+                    document.getElementById('st3FeedbackTitle').innerHTML =
+                        `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> <span class="text-emerald-800">Phân tích chính xác! (+100 điểm)</span>`;
+                } else {
+                    soundFX.playError();
+                    this.combo = 0;
+                    chosenBtn.className = "w-full text-left p-3.5 rounded-xl bg-rose-50 border-2 border-rose-500 font-bold text-xs sm:text-sm text-rose-950 flex items-start gap-2.5 animate-shake";
+                    if (correctBtn) {
+                        correctBtn.className = "w-full text-left p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-500 font-bold text-xs sm:text-sm text-emerald-950 flex items-start gap-2.5";
+                    }
+                    fbBox.className = "p-4 rounded-2xl border-2 bg-amber-50 border-amber-400 space-y-2 animate-pop";
+                    document.getElementById('st3FeedbackTitle').innerHTML =
+                        `<i class="fa-solid fa-lightbulb text-amber-600 mr-1"></i> <span class="text-amber-900">Chưa chính xác! Xem giải thích:</span>`;
+                }
+                document.getElementById('st3FeedbackExp').innerText = challenge.explanation;
+                this.updateScoreUI();
+            }
+
+            nextStation3Step() {
+                soundFX.playClick();
+                this.st3StepIdx++;
+                if (this.st3StepIdx <= 2) {
+                    this.renderStation3Step();
+                } else {
+                    if (this.playMode === 'FULL') this.enterStation4();
+                    else this.showFinalSummary();
+                }
+            }
+
+            /* ==========================================================================
+               TRẠM 4: ĐẤU TRƯỜNG SIÊU TỐC CNTT HÓA HỌC (25s SPRINT)
+               ========================================================================== */
+            enterStation4() {
+                this.hideAllStations();
+                this.highlightStepper(4);
+                document.getElementById('station-4-view').classList.remove('hidden');
+
+                this.st4Idx = 0;
+                this.used5050 = false;
+                this.usedScan = false;
+                document.getElementById('sprint-5050-btn').disabled = false;
+                document.getElementById('sprint-scan-btn').disabled = false;
+
+                this.renderSprintQuestion();
+            }
+
+            renderSprintQuestion() {
+                this.st4Resolved = false;
+                const list = this.data.sprintQuestions;
+                const q = list[this.st4Idx];
+
+                document.getElementById('st4IndexBadge').innerText = `${this.st4Idx + 1}/${list.length}`;
+                document.getElementById('st4TopicLabel').innerText = q.topic;
+                document.getElementById('st4QuestionText').innerText = q.question;
+                document.getElementById('st4AiScanBox').classList.add('hidden');
+                document.getElementById('st4FeedbackBox').classList.add('hidden');
+
+                const comboBadge = document.getElementById('st4ComboBadge');
+                if (this.combo >= 2) {
+                    comboBadge.classList.remove('hidden');
+                    document.getElementById('st4ComboVal').innerText = this.combo;
+                } else {
+                    comboBadge.classList.add('hidden');
+                }
+
+                const letters = ['A', 'B', 'C', 'D'];
+                document.getElementById('st4OptionsGrid').innerHTML = q.options.map((opt, idx) => `
+                    <button id="st4-opt-${idx}" onclick="app.submitSprintChoice(${idx})"
+                            class="w-full text-left p-4 rounded-2xl bg-white hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-500 font-bold text-xs sm:text-sm text-slate-800 flex items-start gap-3 transition cursor-pointer shadow-sm">
+                        <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 font-heading font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
+                        <span class="pt-1 leading-snug">${opt}</span>
+                    </button>
+                `).join('');
+
+                this.startSprintTimer();
+            }
+
+            startSprintTimer() {
+                this.stopSprintTimer();
+                this.st4TimeLeft = 25;
+                document.getElementById('st4TimerText').innerText = `${this.st4TimeLeft}s`;
+                document.getElementById('st4TimerPill').className = "px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-heading font-black text-sm flex items-center gap-1.5";
+
+                this.st4Timer = setInterval(() => {
+                    if (this.st4TimeLeft > 0) {
+                        this.st4TimeLeft--;
+                        document.getElementById('st4TimerText').innerText = `${this.st4TimeLeft}s`;
+                        if (this.st4TimeLeft <= 6) {
+                            document.getElementById('st4TimerPill').className = "px-3.5 py-1.5 rounded-xl bg-rose-600 text-white font-heading font-black text-sm flex items-center gap-1.5 animate-pulse";
+                        }
+                    } else {
+                        this.stopSprintTimer();
+                        if (!this.st4Resolved) {
+                            this.submitSprintChoice(-1);
+                        }
+                    }
+                }, 1000);
+            }
+
+            stopSprintTimer() {
+                if (this.st4Timer) {
+                    clearInterval(this.st4Timer);
+                    this.st4Timer = null;
+                }
+            }
+
+            useSprint5050() {
+                if (this.used5050 || this.st4Resolved) return;
+                soundFX.playClick();
+                this.used5050 = true;
+                document.getElementById('sprint-5050-btn').disabled = true;
+
+                const q = this.data.sprintQuestions[this.st4Idx];
+                const wrong = [0, 1, 2, 3].filter(i => i !== q.correct);
+                this.shuffleArray(wrong).slice(0, 2).forEach(idx => {
+                    const btn = document.getElementById(`st4-opt-${idx}`);
+                    if (btn) {
+                        btn.disabled = true;
+                        btn.classList.add('opacity-25', 'line-through', 'cursor-not-allowed');
+                    }
+                });
+            }
+
+            useSprintScan() {
+                if (this.usedScan || this.st4Resolved) return;
+                soundFX.playClick();
+                this.usedScan = true;
+                document.getElementById('sprint-scan-btn').disabled = true;
+
+                const q = this.data.sprintQuestions[this.st4Idx];
+                document.getElementById('st4AiScanText').innerText = q.hint || "Hãy chú ý thuật ngữ chuyên môn hóa học số!";
+                document.getElementById('st4AiScanBox').classList.remove('hidden');
+            }
+
+            submitSprintChoice(chosenIdx) {
+                if (this.st4Resolved) return;
+                this.st4Resolved = true;
+                this.stopSprintTimer();
+
+                const q = this.data.sprintQuestions[this.st4Idx];
+                const isCorrect = (chosenIdx === q.correct);
+                this.topicStats.sprint[1]++;
+
+                document.querySelectorAll('#st4OptionsGrid button').forEach(b => b.disabled = true);
+                const chosenBtn = chosenIdx >= 0 ? document.getElementById(`st4-opt-${chosenIdx}`) : null;
+                const correctBtn = document.getElementById(`st4-opt-${q.correct}`);
+
+                const fbBox = document.getElementById('st4FeedbackBox');
+                fbBox.classList.remove('hidden');
+
+                if (isCorrect) {
+                    soundFX.playSuccess();
+                    const speedBonus = Math.max(0, this.st4TimeLeft * 2);
+                    const earned = 100 + speedBonus;
+                    this.score += earned;
+                    this.combo++;
+                    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+                    this.topicStats.sprint[0]++;
+
+                    if (chosenBtn) {
+                        chosenBtn.className = "w-full text-left p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 font-bold text-xs sm:text-sm text-emerald-950 flex items-start gap-3";
+                    }
+                    fbBox.className = "p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-400 space-y-2 animate-pop";
+                    document.getElementById('st4FeedbackTitle').innerHTML =
+                        `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> <span class="text-emerald-800">Siêu tốc chính xác! (+${earned} điểm)</span>`;
+                } else {
+                    soundFX.playError();
+                    this.combo = 0;
+                    if (chosenBtn) {
+                        chosenBtn.className = "w-full text-left p-4 rounded-2xl bg-rose-50 border-2 border-rose-500 font-bold text-xs sm:text-sm text-rose-950 flex items-start gap-3 animate-shake";
+                    }
+                    if (correctBtn) {
+                        correctBtn.className = "w-full text-left p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 font-bold text-xs sm:text-sm text-emerald-950 flex items-start gap-3";
+                    }
+                    fbBox.className = "p-4 rounded-2xl border-2 bg-amber-50 border-amber-400 space-y-2 animate-pop";
+                    document.getElementById('st4FeedbackTitle').innerHTML =
+                        `<i class="fa-solid fa-clock text-amber-600 mr-1"></i> <span class="text-amber-900">${chosenIdx === -1 ? 'Hết 25 giây!' : 'Chưa chính xác!'}</span>`;
+                }
+
+                document.getElementById('st4FeedbackExp').innerText = q.explanation;
+                if (this.st4Idx === this.data.sprintQuestions.length - 1) {
+                    document.getElementById('st4NextBtn').innerHTML = `XEM CHỨNG NHẬN TỔNG KẾT <i class="fa-solid fa-award ml-1"></i>`;
+                }
+                this.updateScoreUI();
+            }
+
+            nextSprintQuestion() {
+                soundFX.playClick();
+                this.st4Idx++;
+                if (this.st4Idx < this.data.sprintQuestions.length) {
+                    this.renderSprintQuestion();
+                } else {
+                    this.showFinalSummary();
+                }
+            }
+
+            /* ==========================================================================
+               FINAL SUMMARY & CERTIFICATE DASHBOARD
+               ========================================================================== */
+            showFinalSummary() {
+                this.stopSprintTimer();
+                this.hideAllStations();
+                document.getElementById('stationStepperBar').classList.add('hidden');
+                document.getElementById('screen-summary').classList.remove('hidden');
+
+                let totalC = 0, totalT = 0;
+                Object.values(this.topicStats).forEach(([c, t]) => {
+                    totalC += c;
+                    totalT += t;
+                });
+                const acc = totalT > 0 ? Math.round((totalC / totalT) * 100) : 100;
+
+                document.getElementById('sumFinalScore').innerText = this.score;
+                document.getElementById('sumFinalRatio').innerText = `${totalC}/${totalT}`;
+                document.getElementById('sumFinalAcc').innerText = `${acc}%`;
+                document.getElementById('sumFinalCombo').innerText = this.maxCombo;
+                document.getElementById('sumPlayerSubtitle').innerText =
+                    `Chúc mừng ${this.playerName} đã hoàn thành Chuyên đề 3: Thực hành Hóa học & CNTT!`;
+
+                const badgeName = document.getElementById('sumBadgeName');
+                const recText = document.getElementById('sumRecommendation');
+
+                if (acc >= 85) {
+                    badgeName.innerText = "🏆 BẬC THẦY HÓA HỌC TÍNH TOÁN";
+                    recText.innerText = "Xuất sắc! Bạn đã làm chủ toàn diện kĩ năng vẽ phân tử 2D/3D (ChemSketch, Avogadro), thí nghiệm ảo (PhET, Yenka) và phân tích năng lượng lượng tử.";
+                } else if (acc >= 60) {
+                    badgeName.innerText = "🔬 KỸ SƯ MÔ PHỎNG HÓA HỌC";
+                    recText.innerText = "Kết quả rất tốt! Hãy ôn tập lại các góc liên kết chuẩn VSEPR (H₂O 104,5°, NH₃ 107°) và sự khác biệt giữa thí nghiệm ảo với thí nghiệm thực nhé.";
+                } else {
+                    badgeName.innerText = "⚛️ TÂN BINH HÓA HỌC SỐ";
+                    recText.innerText = "Khởi đầu đầy năng lượng! Hãy trải nghiệm lại từng Trạm thực hành và đọc kĩ phần giải thích sau mỗi bước để nắm vững Chuyên đề 3 nhé.";
+                }
+
+                const barsMeta = [
+                    { key: 'cad', label: 'Bài 1: Vẽ cấu trúc phân tử 2D/3D (Trạm 1)' },
+                    { key: 'lab', label: 'Bài 2: Thí nghiệm hóa học ảo PhET/Yenka (Trạm 2)' },
+                    { key: 'quantum', label: 'Bài 3: Tính toán tham số & Năng lượng (Trạm 3)' },
+                    { key: 'sprint', label: 'Bài 4: Ứng dụng CNTT & Tổng hợp (Trạm 4)' }
+                ];
+
+                document.getElementById('sumTopicBars').innerHTML = barsMeta.map(m => {
+                    const [c, t] = this.topicStats[m.key];
+                    if (t === 0) return '';
+                    const pct = Math.round((c / t) * 100);
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex justify-between font-bold text-slate-700">
+                                <span>${m.label}</span>
+                                <span class="text-indigo-700">${c}/${t} (${pct}%)</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-emerald-500 rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                soundFX.playSuccess();
+                if (window.confetti) {
+                    confetti({ particleCount: 160, spread: 85, origin: { y: 0.6 } });
+                }
+            }
+
+            /* ==========================================================================
+               TEACHER QUESTION BANK MANAGER
+               ========================================================================== */
+            openBankModal() {
+                soundFX.playClick();
+                this.renderBankItemsList();
+                document.getElementById('bankModal').classList.remove('hidden');
+            }
+
+            closeBankModal() {
+                soundFX.playClick();
+                document.getElementById('bankModal').classList.add('hidden');
+            }
+
+            renderBankItemsList() {
+                const container = document.getElementById('bankItemsList');
+                const letters = ['A', 'B', 'C', 'D'];
+                container.innerHTML = this.data.sprintQuestions.map((q, idx) => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">${q.topic}</span>
+                            <p class="font-bold text-xs sm:text-sm text-slate-900">${q.question}</p>
+                            <p class="text-xs font-bold text-emerald-700">Đáp án đúng: ${letters[q.correct]}. ${q.options[q.correct]}</p>
+                        </div>
+                        <button onclick="app.deleteSprintQ(${idx})" class="text-rose-500 hover:text-rose-700 p-1.5 text-xs cursor-pointer" title="Xóa câu hỏi">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            toggleAddSprintForm() {
+                document.getElementById('addSprintForm').classList.toggle('hidden');
+            }
+
+            saveNewSprintQuestion() {
+                const question = document.getElementById('newSprintQ').value.trim();
+                const optA = document.getElementById('newSprintA').value.trim();
+                const optB = document.getElementById('newSprintB').value.trim();
+                const optC = document.getElementById('newSprintC').value.trim();
+                const optD = document.getElementById('newSprintD').value.trim();
+                const correct = parseInt(document.getElementById('newSprintCorrect').value);
+                const exp = document.getElementById('newSprintExp').value.trim() || "Đáp án chính xác theo Chuyên đề 3 Hóa học 10.";
+
+                if (!question || !optA || !optB || !optC || !optD) return;
+
+                this.data.sprintQuestions.push({
+                    id: Date.now(),
+                    topic: "Chuyên đề 3: Hóa học & CNTT",
+                    question,
+                    options: [optA, optB, optC, optD],
+                    correct,
+                    hint: "Vận dụng kiến thức phần mềm và mô phỏng Hóa học 10.",
+                    explanation: exp
+                });
+
+                this.saveData();
+                this.toggleAddSprintForm();
+                this.renderBankItemsList();
+            }
+
+            deleteSprintQ(idx) {
+                if (this.data.sprintQuestions.length <= 2) return;
+                this.data.sprintQuestions.splice(idx, 1);
+                this.saveData();
+                this.renderBankItemsList();
+            }
+
+            resetDefaultBank() {
+                this.data = JSON.parse(JSON.stringify(DEFAULT_TOPIC3_DATA));
+                this.saveData();
+                this.renderBankItemsList();
+            }
+
+            shuffleArray(arr) {
+                const a = [...arr];
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+        }
+
+        // Launch Application on Window Load
+        let app;
+        window.onload = function () {
+            app = new ChemTechUniverseApp();
+            app.init();
+        };
+    </script>
+</body>
+</html>

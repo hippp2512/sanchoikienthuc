@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Câu cá dữ liệu – Ôn tập giữa kì Tin học 10</title>
+<style>
+:root{--bg1:#e6f7ff;--bg2:#efe8ff;--ink:#0f2547;--card:#fff;--line:#bcd8f5;--neon:#0891b2;--pri:#7c3aed;--lime:#16a34a;--bad:#e11d48;--water:rgba(14,165,233,.14);--grid:rgba(14,116,144,.09);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#071226;--bg2:#1a0f3a;--ink:#e8f6ff;--card:#0f2040;--line:#27508a;--neon:#22e5ff;--pri:#a78bfa;--lime:#4ade80;--bad:#fb7185;--water:rgba(34,229,255,.07);--grid:rgba(34,229,255,.07)}}
+:root[data-theme="dark"]{--bg1:#071226;--bg2:#1a0f3a;--ink:#e8f6ff;--card:#0f2040;--line:#27508a;--neon:#22e5ff;--pri:#a78bfa;--lime:#4ade80;--bad:#fb7185;--water:rgba(34,229,255,.07);--grid:rgba(34,229,255,.07)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+#grid{position:fixed;inset:0;z-index:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:36px 36px}
+.bin{position:fixed;top:-120px;z-index:0;font:700 16px monospace;color:var(--neon);opacity:.28;writing-mode:vertical-rl;animation:rain linear infinite}
+@keyframes rain{to{transform:translateY(120vh)}}
+#app{position:relative;z-index:1;min-height:100%;max-width:900px;margin:0 auto;padding:14px 14px 22px;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column}.screen.on{display:flex;animation:pop .45s ease}
+@keyframes pop{from{transform:scale(.93);opacity:0}to{transform:none;opacity:1}}
+.btn{font:inherit;font-weight:800;font-size:clamp(18px,4.6vw,24px);border:0;border-radius:16px;padding:16px 30px;min-height:60px;cursor:pointer;color:#fff;background:linear-gradient(90deg,#06b6d4,#7c3aed);box-shadow:0 0 22px rgba(124,58,237,.45),0 6px 0 #4c1d95;transition:transform .12s,filter .2s}
+.btn:hover{filter:brightness(1.12)}
+.btn:active{transform:translateY(4px);box-shadow:0 0 14px rgba(124,58,237,.4),0 2px 0 #4c1d95}
+.btn.alt{background:linear-gradient(90deg,#16a34a,#06b6d4);box-shadow:0 0 22px rgba(6,182,212,.4),0 6px 0 #0f766e}
+#home{justify-content:center;align-items:center;text-align:center;gap:14px}
+.hero{font-size:clamp(64px,18vw,104px);animation:float 2.4s ease-in-out infinite;filter:drop-shadow(0 0 18px var(--neon))}
+@keyframes float{50%{transform:translateY(-12px)}}
+h1{margin:0;font-size:clamp(34px,9vw,64px);font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,var(--neon),var(--pri));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(34,229,255,.35))}
+.sub{font-weight:800;font-size:clamp(16px,4vw,22px);margin:0;color:var(--pri)}
+.story{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 18px;max-width:520px;font-weight:600;font-size:clamp(15px,3.6vw,18px);box-shadow:0 0 18px var(--grid)}
+.icons{font-size:30px;letter-spacing:8px}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;font-size:clamp(14px,3.6vw,18px)}
+.snd{font-size:22px;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:50%;width:44px;height:44px}
+.prog{margin-top:10px;height:16px;border-radius:999px;background:var(--card);border:2px solid var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#06b6d4,#a78bfa,#4ade80);box-shadow:0 0 14px var(--neon);transition:width .6s}
+.plabel{font:700 13px monospace;color:var(--neon);margin:4px 4px 0;display:flex;justify-content:space-between}
+.qcard{background:var(--card);border:2px solid var(--neon);border-radius:20px;padding:16px 18px;margin-top:10px;box-shadow:0 0 20px var(--grid),inset 0 0 22px var(--grid)}
+.tag{display:inline-block;background:linear-gradient(90deg,#06b6d4,#7c3aed);color:#fff;border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px}
+.q{font-size:clamp(19px,4.8vw,27px);font-weight:800;line-height:1.3;margin:10px 0 0}
+.water{position:relative;margin-top:12px;padding:14px;border-radius:20px;background:var(--water);border:2px dashed var(--line);overflow:hidden}
+.water::before{content:"🤖🎣";position:absolute;top:-4px;right:12px;font-size:26px;opacity:.9}
+#hook{position:absolute;font-size:26px;left:50%;top:-40px;opacity:0;z-index:3;transition:left .45s,top .45s,opacity .2s;pointer-events:none}
+.fishes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+@media(max-width:620px){.fishes{grid-template-columns:1fr}}
+.fish{font:inherit;font-weight:700;font-size:clamp(16px,4vw,20px);text-align:left;display:flex;gap:10px;align-items:center;min-height:76px;padding:10px 14px;border-radius:40px 18px 18px 40px;border:3px solid var(--c);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 0 14px var(--c);animation:bob 2.8s ease-in-out infinite alternate;transition:filter .2s,box-shadow .2s}
+.fish:nth-child(1){--c:#06b6d4}.fish:nth-child(2){--c:#d946ef;animation-delay:-.7s}.fish:nth-child(3){--c:#22c55e;animation-delay:-1.4s}.fish:nth-child(4){--c:#f59e0b;animation-delay:-2.1s}
+@keyframes bob{to{transform:translateY(-7px)}}
+.fish:hover{filter:brightness(1.12);box-shadow:0 0 26px var(--c)}
+.fish:active{transform:scale(.97)}
+.fish .num{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-style:normal;font-weight:900;font-size:19px}
+.fish .ico{flex:none;font-size:30px;display:inline-block;transform:scaleX(-1)}
+.fish.ok{animation:catch .8s forwards;border-color:var(--lime);background:rgba(34,197,94,.22);box-shadow:0 0 34px var(--lime)}
+.fish.bad{animation:glitch .45s;border-color:var(--bad);background:rgba(225,29,72,.2);box-shadow:0 0 26px var(--bad)}
+.fish.dim{opacity:.5;animation:none}
+@keyframes catch{40%{transform:translateY(-26px) scale(1.07)}100%{transform:translateY(-8px) scale(1.03)}}
+@keyframes glitch{20%{transform:translateX(-9px) skewX(6deg)}40%{transform:translateX(9px) skewX(-6deg)}60%{transform:translateX(-6px)}}
+.toast{text-align:center;font-weight:800;font-size:clamp(18px,4.6vw,24px);min-height:30px;margin-top:10px}
+.next{margin-top:14px;align-self:center;display:none}.next.on{display:block;animation:pop .3s}
+#end{justify-content:center;align-items:center;text-align:center;gap:12px}
+.medal{font-size:clamp(80px,22vw,130px);animation:float 2s ease-in-out infinite;filter:drop-shadow(0 0 20px var(--neon))}
+.score{font-size:clamp(28px,7.5vw,44px);font-weight:900}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.conf{position:fixed;top:-40px;font-size:26px;z-index:5;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style></head>
+<body>
+<div id="grid"></div>
+<script>for(let i=0;i<7;i++){const s=document.createElement('span');s.className='bin';s.textContent=Array.from({length:12},()=>Math.round(Math.random())).join('');s.style.left=(6+i*14)+'%';s.style.animationDuration=(9+Math.random()*8)+'s';s.style.animationDelay=(-Math.random()*12)+'s';document.body.appendChild(s)}</script>
+<div id="app">
+<section id="home" class="screen on">
+<div class="hero">🤖🎣</div>
+<h1>CÂU CÁ DỮ LIỆU</h1>
+<p class="sub">Ôn tập giữa kì · Tin học 10</p>
+<div class="story">📡 Mạng đang nhiễu! Câu đúng con cá mang đáp án để tải đủ dữ liệu.</div>
+<div class="icons">💻⌨️🖱️🌐🔒☁️</div>
+<button class="btn" id="play">▶ BẮT ĐẦU</button>
+</section>
+<section id="game" class="screen">
+<div class="top"><span class="chip" id="cnt"></span><span class="chip" id="sc"></span><span class="chip" id="st"></span><button class="snd" id="snd" aria-label="Âm thanh">🔊</button></div>
+<div class="prog"><i id="pb"></i></div><div class="plabel"><span>TẢI DỮ LIỆU</span><span id="pp">0%</span></div>
+<div class="qcard"><span class="tag" id="tag"></span><p class="q" id="q"></p></div>
+<div class="water" id="water"><div id="hook">🪝</div><div class="fishes" id="fishes"></div></div>
+<div class="toast" id="toast"></div>
+<button class="btn alt next" id="next">Tiếp tục ➜</button>
+</section>
+<section id="end" class="screen">
+<div class="medal" id="medal"></div><div class="score" id="fs"></div><p id="msg" style="font-weight:700;font-size:20px;margin:0"></p>
+<div class="row"><button class="btn" id="again">🔁 Chơi lại</button><button class="btn alt" id="redo">📝 Ôn câu sai</button></div>
+</section>
+</div>
+<script>
+const Q=[
+["Định nghĩa nào về Byte là đúng?",["Là một kí tự","Là đơn vị dữ liệu 8 bit","Là đơn vị đo tốc độ của máy tính","Là một dãy 8 chữ số"],1],
+["Trong các thiết bị dưới đây, thiết bị nào không phải là thiết bị số?",["Thẻ nhớ","Bộ thu phát wifi","Máy tính xách tay","Đĩa hát"],3],
+["Quá trình xử lí thông tin/dữ liệu bằng máy tính gồm mấy bước?",["3","4","5","6"],0],
+["Thiết bị nào sau đây không phải là thiết bị thông minh?",["Đồng hồ lịch vạn niên","Điện thoại thông minh","Camera kết nối Internet","Máy tính bảng"],0],
+["Cuộc cách mạng công nghiệp nào đã đánh dấu máy tính hỗ trợ con người trong hoạt động trí tuệ và tin học làm thay đổi cuộc sống?",["CMCN lần thứ nhất.","CMCN lần thứ hai.","CMCN lần thứ ba.","CMCN lần thứ tư."],2],
+["Chọn phát biểu đúng về IoT?",["IoT là mạng kết nối các thiết bị thông minh thông qua mạng Internet nhằm thu thập dữ liệu trên phạm vi toàn cầu.","IoT là mạng của các thiết bị thông minh nhằm thu thập và xử lý dữ liệu tự động.","IoT là mạng của các thiết bị tiếp nhận tín hiệu.","IoT là mạng của các máy tính, nhằm trao đổi dữ liệu với nhau."],0],
+["Trong bảng mã Unicode Tiếng Việt, mỗi kí tự được biểu diễn bởi bao nhiêu byte?",["1 byte.","2 byte.","Từ 1 đến 4 byte.","3 byte."],2],
+["Tại sao cần có Unicode?",["Để đảm bảo bình đẳng cho mọi quốc gia trong ứng dụng tin học.","Bảng mã ASCII mã hóa mỗi kí tự bởi 1 byte. Giá thành thiết bị lưu trữ ngày càng rẻ nên không cần sử dụng các bộ kí tự mã hóa bởi 1 byte.","Dùng một bảng mã chung cho mọi quốc gia, giải quyết vấn đề thiếu vị trí cho bộ kí tự của một số quốc gia, đáp ứng nhu cầu dùng nhiều ngôn ngữ đồng thời trong cùng một ứng dụng.","Dùng cho quốc gia sử dụng chữ tượng hình."],2],
+["Việc mã hóa thông tin thành dữ liệu nhị phân được gọi là gì?",["Sao chép thông tin.","Biểu diễn thông tin.","Chuyển hóa thông tin.","Biến đổi thông tin."],1],
+["Hệ nhị phân dùng những chữ số nào?",["0 và 1.","1 và 2.","2 và 3.","0 và -1."],0],
+["Số 13₁₀ phân tích sang hệ nhị phân thành các lũy thừa của 2 như thế nào?",["1×2³ + 1×2² + 0×2¹ + 1×2⁰.","0×2³ + 0×2² + 1×2¹ + 1×2⁰.","1×2³ + 1×2² + 1×2¹ + 1×2⁰.","1×2³ + 0×2² + 1×2¹ + 1×2⁰."],0],
+["Số biểu diễn trong hệ nhị phân 10011₂ có giá trị thập phân là:",["17.","18.","19.","20."],2],
+["Theo qui tắc cộng 2 số nhị phân, thì 0+0=?",["0","1","11","10"],0],
+["Để biểu diễn các giá trị lôgic “Đúng” và “Sai” tương ứng là?",["1 và 0","0 và 1","1 và 2","0 và 2"],0],
+["Chọn phát biểu sai?",["p AND q chỉ đúng khi cả p và q đều đúng","p OR q là đúng khi ít nhất một trong p hoặc q đúng","p XOR q chỉ đúng khi p và q có giá trị như nhau","NOT p cho giá trị đúng nếu p sai và cho giá trị sai nếu p đúng"],2],
+["Phương án nào có kết quả sai?",["p = 0, q = 1; p XOR NOT q = 0","p = 1, q = 0; p XOR NOT q = 1","p = 0, q = 0; p XOR NOT q = 1","p = 1, q = 1; p XOR NOT q = 1"],1],
+["Cho mệnh đề p là “Hùng khéo tay”, q là “Hùng chăm chỉ”. Em hãy diễn giải bằng lời mệnh đề “p OR q”?",["Hùng khéo tay nhưng không chăm chỉ","Hùng khéo tay và chăm chỉ","Hùng khéo tay hoặc chăm chỉ","Hùng không khéo tay nhưng chăm chỉ"],2],
+["Âm thanh được truyền đi bằng sóng gì?",["Sóng siêu âm","Sóng âm","Sóng hạ âm","Sóng vô tuyến"],1],
+["Có bao nhiêu phương pháp chính làm giảm kích thước tệp?",["4","5","3","2"],3],
+["Hình ảnh hiển thị trên màn hình máy tính sử dụng hệ màu nào?",["Đỏ-Lam-Vàng (RBY)","Đỏ-Lục-Lam (RGB)","Xanh lơ-Hồng sẫm-Vàng (CMY)","Xanh lơ-Hồng sẫm-Vàng-Đen (CMYK)"],1],
+["Độ sâu bit của ảnh thể hiện điều gì?",["Độ lớn của ảnh.","Độ chi tiết các thành phần của ảnh khi hiển thị.","Độ tinh tế về màu của ảnh.","Độ trung thực của ảnh."],2],
+["Điều nào sai khi nói về ảnh định dạng “.PNG”?",["Kích thước tệp nhỏ, giảm được chi phí lưu trữ.","Kích thước tệp nhỏ nên khi dùng với web tải về nhanh hơn.","Tuy kích thước giảm đáng kể so với ảnh bitmap nhưng chất lượng ảnh đủ tốt.","Công nghệ web không dùng được với các định dạng ảnh khác “.PNG”."],3],
+["Kết nối nào không phải là kết nối phổ biến trên các PDA hiện nay?",["Wifi","Bluetooth","Hồng ngoại","USB"],2],
+["Về cơ bản điện thoại thông minh có giao diện và cách thức sử dụng tương tự như thiết bị nào?",["Máy tính để bàn","Laptop","Máy tính bảng","Điện thoại thường"],2],
+["Trong điện toán đám mây, thuật ngữ Nền tảng như là dịch vụ được viết tắt là gì?",["IaaS","NaaS","PaaS","CaaS"],2],
+["Trong điện toán đám mây, IaaS có nghĩa là gì?",["Cơ sở hạ tầng như là dịch vụ","Nền tảng như là dịch vụ","Phần mềm như là dịch vụ","Giao tiếp như là dịch vụ"],0],
+["Đâu không phải là sản phẩm của Internet vạn vật?",["Chăn nuôi thông minh","Nhà thông minh","Thành phố thông minh","Nhà cao tầng"],3],
+["Trong các thiết bị sau đây, thiết bị nào không phải là thiết bị mạng?",["Vỉ mạng","Hub","Môdem","Webcam"],3]];
+const IC=['🐟','🐠','🐡','🦈'],$=id=>document.getElementById(id);
+let list,pos,score,streak,wrong,locked,snd=true,AC;
+function tone(f,d,t,delay){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+(delay||0);o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(.16,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const sCast=()=>{tone(300,.12,'square');tone(500,.1,'square',.08)},sOK=()=>{tone(700,.12,'triangle');tone(1000,.12,'triangle',.1);tone(1400,.25,'triangle',.2)},sBAD=()=>{tone(220,.12,'sawtooth');tone(150,.3,'sawtooth',.1)},sWIN=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',i*.15));
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function groupOf(i){return i<4?'💻 Thiết bị số':i<6?'🌐 CMCN & IoT':i<14?'🔢 Mã hóa & nhị phân':i<17?'🧠 Logic':i<22?'🎨 Âm thanh & ảnh':'☁️ Mạng & đám mây'}
+function bar(){const p=Math.round(pos/list.length*100);$('pb').style.width=p+'%';$('pp').textContent=p+'%'}
+function start(ids){list=ids;pos=0;score=0;streak=0;wrong=[];show('game');ask()}
+function ask(){locked=false;const i=list[pos],q=Q[i];$('cnt').textContent='Câu '+(pos+1)+'/'+list.length;$('sc').textContent='⭐ '+score;$('st').textContent=streak>1?'⚡ x'+streak:'';bar();
+$('tag').textContent=groupOf(i);$('q').textContent=q[0];$('toast').textContent='';$('next').classList.remove('on');$('hook').style.opacity=0;$('hook').style.top='-40px';
+const ord=[0,1,2,3].sort(()=>Math.random()-.5);
+$('fishes').innerHTML='';ord.forEach((k,j)=>{const b=document.createElement('button');b.className='fish';b.innerHTML='<i class="num">'+(j+1)+'</i><span class="ico">'+IC[j]+'</span><span></span>';b.lastChild.textContent=q[1][k];b.dataset.c=k===q[2]?1:0;b.onclick=()=>pick(b,k===q[2]);$('fishes').appendChild(b)})}
+function pick(b,ok){if(locked)return;locked=true;sCast();
+const w=$('water').getBoundingClientRect(),r=b.getBoundingClientRect(),h=$('hook');
+h.style.opacity=1;h.style.left=(r.left-w.left+r.width/2-12)+'px';h.style.top=(r.top-w.top+r.height/2-14)+'px';
+setTimeout(()=>{document.querySelectorAll('.fish').forEach(o=>{if(o.dataset.c==1)o.classList.add('ok');else if(o!==b)o.classList.add('dim')});
+if(ok){score+=10+Math.min(streak,5)*2;streak++;$('toast').textContent=streak>2?'COMBO! ⚡🔥':['Câu được rồi! 🎣','Chính xác! ✨','Quá đỉnh! 🚀'][pos%3];sOK();h.style.top='-40px'}
+else{b.classList.add('bad');streak=0;wrong.push(list[pos]);$('toast').textContent='Trượt rồi, con cá xanh mới đúng! 💥';sBAD();h.style.opacity=0}
+$('sc').textContent='⭐ '+score;$('st').textContent=streak>1?'⚡ x'+streak:'';
+pos++;bar();pos--;
+$('next').textContent=pos+1<list.length?'Tiếp tục ➜':'Xem kết quả 🏆';$('next').classList.add('on')},480)}
+$('next').onclick=()=>{pos++;pos<list.length?ask():finish()};
+function finish(){pos=list.length;bar();const n=list.length,c=n-wrong.length,p=c/n;
+$('medal').textContent=p>=.9?'🏆':p>=.7?'🥈':p>=.5?'🥉':'🔰';
+$('fs').textContent=c+'/'+n+' câu đúng · '+score+' điểm';
+$('msg').textContent=p>=.9?'Hacker huyền thoại! Dữ liệu tải 100% 💾':p>=.7?'Lập trình viên giỏi, thêm chút nữa là đỉnh! 💻':p>=.5?'Khá ổn, ôn thêm vài câu nhé! 🔧':'Đừng nản, khởi động lại hệ thống nào! 🚀';
+$('redo').style.display=wrong.length?'':'none';show('end');sWIN();
+for(let i=0;i<(p>=.5?32:8);i++){const e=document.createElement('span');e.className='conf';e.textContent=['💾','✨','🤖','⚡'][i%4];e.style.left=Math.random()*100+'vw';e.style.animationDuration=(2+Math.random()*2.5)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),5000)}}
+$('play').onclick=$('again').onclick=()=>start(Q.map((_,i)=>i));
+$('redo').onclick=()=>start(wrong.slice());
+$('snd').onclick=()=>{snd=!snd;$('snd').textContent=snd?'🔊':'🔇'};
+</script></body></html>

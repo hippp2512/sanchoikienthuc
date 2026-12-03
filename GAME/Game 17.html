@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Vượt chướng ngại vật – Hệ thức lượng trong tam giác</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaf4ff;--card:#fff;--ink:#16233f;--ink2:#566384;--line:#cddcf5;--blue:#3b5bdb;--cyan:#0ea5c6;--amber:#f59e0b;--ok:#16a34a;--bad:#dc2626;--sky1:#7cc8ff;--sky2:#d9f1ff;--ground:#4cc38a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1630;--card:#16224a;--ink:#eef2ff;--ink2:#a9b6e0;--line:#2f4083;--sky1:#1d3b7a;--sky2:#31559d;--ground:#2a8a63}}
+:root[data-theme="dark"]{--bg:#0d1630;--card:#16224a;--ink:#eef2ff;--ink2:#a9b6e0;--line:#2f4083;--sky1:#1d3b7a;--sky2:#31559d;--ground:#2a8a63}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:clamp(1.4rem,4.5vw,2rem);margin:6px 0 2px;line-height:1.2}
+.sub{color:var(--ink2);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:12px;padding:13px 22px;font-weight:800;font-size:1.05rem;color:#fff;background:linear-gradient(135deg,var(--blue),var(--cyan));min-height:48px}
+.btn.alt{background:var(--amber);color:#2b1a00}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.rules{margin:0;padding-left:20px}.rules li{margin:4px 0}
+.formulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:10px}
+.formulas div{background:var(--bg);border-radius:10px;padding:8px 12px;font-size:.95rem}
+.formulas b{display:block;color:var(--blue)}
+@media(prefers-color-scheme:dark){.formulas b{color:#9db4ff}}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:600}
+.stat span{font-weight:800;color:var(--blue)}
+@media(prefers-color-scheme:dark){.stat span{color:#9db4ff}}
+.track{position:relative;height:150px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,var(--sky1),var(--sky2) 72%);margin-bottom:12px}
+.track::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:var(--ground)}
+.sun{position:absolute;right:8%;top:10px;font-size:2rem}
+.runner,.ob,.goal{position:absolute;bottom:26px;font-size:2.3rem;line-height:1;z-index:2}
+.runner{transition:left .6s ease;z-index:3}
+.ob{font-size:1.9rem;transition:opacity .3s}.ob.done{opacity:.35}
+.goal{right:1.5%;font-size:2.4rem}
+.runner.jump{animation:jump .6s ease}
+.runner.fall{animation:fall .7s ease}
+@keyframes jump{0%,100%{transform:translateY(0)}45%{transform:translateY(-70px) rotate(-8deg)}}
+@keyframes fall{0%{transform:none}35%{transform:translateY(-12px) rotate(-30deg)}70%{transform:translateY(6px) rotate(80deg)}100%{transform:none}}
+.q{font-size:1.15rem;font-weight:800;margin:0 0 12px}
+.tag{display:inline-block;background:var(--bg);border-radius:8px;padding:2px 10px;font-size:.8rem;font-weight:600;color:var(--ink2);margin-bottom:8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px;font-weight:600;min-height:52px}
+.opt i{font-style:normal;font-weight:800;background:var(--blue);color:#fff;border-radius:8px;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center}
+.opt:hover:not(:disabled){border-color:var(--cyan)}
+.opt.right{background:#dcfce7;border-color:var(--ok);color:#14532d}
+.opt.wrong{background:#fee2e2;border-color:var(--bad);color:#7f1d1d}
+.opt.dim{opacity:.45}
+.fb{margin-top:12px;padding:10px 12px;border-radius:10px;font-weight:600}
+.fb.ok{background:#dcfce7;color:#14532d}.fb.no{background:#fee2e2;color:#7f1d1d}
+.end{text-align:center}.end .big{font-size:3rem}.end .score{font-size:2.2rem;font-weight:800;color:var(--blue)}
+@media(prefers-color-scheme:dark){.end .score{color:#9db4ff}}
+.hide{display:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mute{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;min-height:40px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>🏃 Vượt chướng ngại vật</h1>
+      <p class="sub">Toán 10 · Hệ thức lượng trong tam giác</p>
+    </div>
+    <button class="mute" id="mute" type="button">🔊 Âm thanh</button>
+  </div>
+
+  <section id="start" class="card">
+    <h2 style="margin-top:0">Luật chơi</h2>
+    <ul class="rules">
+      <li>Nhân vật chạy qua <b>10 chướng ngại vật</b> 🚧. Trước mỗi chướng ngại có một câu hỏi.</li>
+      <li>Trả lời <b>đúng</b>: nhảy qua chướng ngại, <b>+10 điểm</b>. Trả lời <b>sai</b>: vấp ngã, mất <b>1 mạng</b> ❤️ và gặp câu hỏi khác.</li>
+      <li>Có <b>3 mạng</b>. Về đích an toàn được thưởng thêm <b>20 điểm</b>.</li>
+    </ul>
+    <div class="formulas">
+      <div><b>Định lí côsin</b>a² = b² + c² − 2bc·cosA</div>
+      <div><b>Định lí sin</b>a/sinA = b/sinB = c/sinC = 2R</div>
+      <div><b>Diện tích</b>S = ½·bc·sinA = abc/(4R) = pr</div>
+      <div><b>Công thức Heron</b>S = √[p(p−a)(p−b)(p−c)], p = (a+b+c)/2</div>
+      <div><b>Trung tuyến</b>mₐ² = (2b² + 2c² − a²)/4</div>
+      <div><b>Góc A</b>cosA = (b² + c² − a²)/(2bc)</div>
+    </div>
+    <p style="text-align:center;margin:16px 0 0"><button class="btn alt" id="go" type="button">▶ Bắt đầu chạy</button></p>
+  </section>
+
+  <section id="game" class="hide">
+    <div class="hud">
+      <div class="stat">Chướng ngại <span id="hPos">0</span>/10</div>
+      <div class="stat">Mạng <span id="hLife">❤️❤️❤️</span></div>
+      <div class="stat">Điểm <span id="hScore">0</span></div>
+    </div>
+    <div class="track" id="track" aria-hidden="true"><span class="sun">☀️</span></div>
+    <div class="card" id="qbox"></div>
+  </section>
+
+  <section id="end" class="card end hide"></section>
+</div>
+
+<script>
+"use strict";
+const POOL=[
+["Định lí côsin trong tam giác ABC: a² bằng","b² + c² − 2bc·cosA",["b² + c² + 2bc·cosA","b² − c² − 2bc·cosA","2bc·cosA − b² − c²"],"Cạnh a đối diện góc A nên a² = b² + c² − 2bc·cosA."],
+["Cho tam giác ABC có b = 3, c = 5, A = 60°. Cạnh a bằng","√19",["√34","√49","4"],"a² = 3² + 5² − 2·3·5·cos60° = 9 + 25 − 15 = 19."],
+["Định lí sin: a/sinA = b/sinB = c/sinC bằng","2R",["R","R/2","4R"],"R là bán kính đường tròn ngoại tiếp tam giác."],
+["Tam giác ABC có a = 6, A = 30°. Bán kính đường tròn ngoại tiếp R bằng","6",["3","12","6√3"],"2R = a/sinA = 6 : ½ = 12, suy ra R = 6."],
+["Cho b = 4, c = 6, A = 30°. Diện tích tam giác bằng","6",["12","6√3","24"],"S = ½·bc·sinA = ½·4·6·½ = 6."],
+["Tam giác ABC có a = 5, b = 3, c = 4. Số đo góc A bằng","90°",["60°","45°","30°"],"cosA = (9 + 16 − 25)/(2·3·4) = 0 nên A = 90°."],
+["Tam giác có ba cạnh 13, 14, 15. Diện tích (công thức Heron) bằng","84",["168","42","91"],"p = 21, S = √(21·8·7·6) = √7056 = 84."],
+["Tam giác vuông có các cạnh 3, 4, 5. Bán kính đường tròn nội tiếp r bằng","1",["2","1,5","0,5"],"S = 6, p = 6 nên r = S/p = 1."],
+["Độ dài đường trung tuyến mₐ thỏa: mₐ² bằng","(2b² + 2c² − a²)/4",["(b² + c² − a²)/2","(2b² + 2c² + a²)/4","(b² + c²)/4 − a²"],"Công thức trung tuyến kẻ từ đỉnh A xuống cạnh a."],
+["Tam giác ABC có A = 45°, B = 60°, a = √2. Cạnh b bằng","√3",["√6","1","2√3"],"b = a·sinB/sinA = √2·(√3/2)/(√2/2) = √3."],
+["Tam giác đều cạnh 6 có bán kính đường tròn ngoại tiếp R bằng","2√3",["3√3","6","3"],"2R = 6/sin60° = 6/(√3/2) = 4√3, suy ra R = 2√3."],
+["Tam giác ABC có AB = 5, AC = 8, A = 60°. Cạnh BC bằng","7",["√89","√129","9"],"BC² = 25 + 64 − 2·5·8·½ = 49 nên BC = 7."],
+["Góc A của tam giác ABC là góc tù khi và chỉ khi","a² > b² + c²",["a² < b² + c²","a² = b² + c²","a > b + c"],"Góc tù ⇔ cosA < 0 ⇔ b² + c² − a² < 0."],
+["Diện tích tam giác ABC (p là nửa chu vi) còn tính bằng","S = p·r",["S = p/r","S = r/p","S = 2pr"],"r là bán kính đường tròn nội tiếp, p = (a+b+c)/2."],
+["cosA trong tam giác ABC bằng","(b² + c² − a²)/(2bc)",["(a² + b² − c²)/(2bc)","(b² + c² + a²)/(2bc)","(b² + c² − a²)/(bc)"],"Suy ra từ định lí côsin a² = b² + c² − 2bc·cosA."]
+];
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let AC=null,sound=true;
+function beep(f,d,t,when){if(!sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+(when||0);o.type=t||"sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.18,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+d+.05)}catch(e){}}
+const sfx={ok(){[523,659,784].forEach((f,i)=>beep(f,.15,"triangle",i*.09))},bad(){beep(220,.3,"sawtooth")},win(){[392,523,659,784,1047].forEach((f,i)=>beep(f,.25,"triangle",i*.12))}};
+$("#mute").onclick=e=>{sound=!sound;e.currentTarget.textContent=sound?"🔊 Âm thanh":"🔇 Tắt tiếng"};
+
+const N=10;let pos,lives,score,deck,cur,locked;
+function buildTrack(){
+  const t=$("#track");t.querySelectorAll(".runner,.ob,.goal").forEach(x=>x.remove());
+  for(let i=0;i<N;i++){const o=document.createElement("span");o.className="ob";o.id="ob"+i;o.textContent="🚧";o.style.left=(14+i*8.2)+"%";t.appendChild(o)}
+  const g=document.createElement("span");g.className="goal";g.textContent="🏁";t.appendChild(g);
+  const r=document.createElement("span");r.className="runner";r.id="runner";r.textContent="🏃";t.appendChild(r);
+}
+function place(){$("#runner").style.left=(3+pos*8.2)+"%"}
+function hud(){$("#hPos").textContent=pos;$("#hLife").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);$("#hScore").textContent=score}
+function show(id){["start","game","end"].forEach(k=>$("#"+k).classList.toggle("hide",k!==id))}
+function start(){pos=0;lives=3;score=0;deck=[];buildTrack();place();hud();show("game");next()}
+function draw(){if(!deck.length)deck=shuffle(POOL);return deck.pop()}
+function next(){
+  locked=false;const p=draw(),opts=shuffle([p[1]].concat(p[2]));
+  cur={right:p[1],e:p[3]};
+  $("#qbox").innerHTML='<span class="tag">Trước chướng ngại số '+(pos+1)+'</span><p class="q">'+p[0]+'</p><div class="opts">'+
+    opts.map((o,i)=>'<button class="opt" type="button" data-v="'+o.replace(/"/g,"&quot;")+'"><i>'+"ABCD"[i]+'</i><span>'+o+'</span></button>').join("")+'</div><div id="fb"></div>';
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b));
+}
+function anim(cls){const r=$("#runner");r.classList.remove("jump","fall");void r.offsetWidth;r.classList.add(cls)}
+function answer(b){
+  if(locked)return;locked=true;
+  const ok=b.dataset.v===cur.right;
+  document.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.v===cur.right)x.classList.add("right");else if(x===b)x.classList.add("wrong");else x.classList.add("dim")});
+  let last=false;
+  if(ok){score+=10;anim("jump");sfx.ok();$("#ob"+pos).classList.add("done");$("#ob"+pos).textContent="✔";pos++;place();if(pos>=N)last=true}
+  else{lives--;anim("fall");sfx.bad();if(lives<=0)last=true}
+  hud();
+  const label=last?"Xem kết quả":"Chạy tiếp";
+  $("#fb").innerHTML='<div class="fb '+(ok?"ok":"no")+'">'+(ok?"🦘 Nhảy qua chướng ngại! ":"🤕 Vấp ngã! Đáp án đúng: "+cur.right+". ")+cur.e+'</div><p style="text-align:center;margin:12px 0 0"><button class="btn" id="nx" type="button">'+label+'</button></p>';
+  $("#nx").focus();
+  $("#nx").onclick=()=>last?finish():next();
+}
+function finish(){
+  const win=pos>=N;if(win){score+=20;sfx.win()}
+  $("#end").innerHTML='<div class="big">'+(win?"🏆":"🎯")+'</div><h2>'+(win?"Về đích an toàn!":"Hết mạng rồi!")+'</h2><p>'+
+   (win?"Bạn vượt cả 10 chướng ngại, còn "+lives+" mạng và nhận thêm 20 điểm thưởng.":"Bạn vượt được "+pos+"/10 chướng ngại. Ôn lại các công thức rồi thử lại nhé.")+
+   '</p><div class="score">'+score+' điểm</div><p style="margin-top:14px"><button class="btn alt" id="again" type="button">🔄 Chơi lại</button></p>';
+  show("end");$("#again").onclick=start;
+}
+$("#go").onclick=start;
+</script>
+</body>
+</html>

@@ -1,0 +1,909 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Chinh Phục Tri Thức Lịch Sử</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* =====================================================================
+   GIAO DIỆN – Muốn đổi màu sắc, chỉ cần sửa các biến ở khối :root bên dưới.
+   Bố cục: một cột hẹp, canh trái; thẻ sáng trên nền xanh đồng (màu gỉ đồng
+   của trống đồng), điểm nhấn màu đồng.
+   ===================================================================== */
+:root {
+  font-size: 16px;
+  --bg: #EAF1EE;          /* nền trang */
+  --surface: #F8FBF9;     /* nền thẻ */
+  --ink: #14302E;         /* chữ chính */
+  --muted: #47615D;       /* chữ phụ */
+  --line: #BCCFC9;        /* đường viền */
+  --primary: #1B6B64;     /* màu nút chính */
+  --on-primary: #FFFFFF;  /* chữ trên nút chính */
+  --primary-soft: #D3E7E2;
+  --primary-strong: #12514B;
+  --bronze: #8A5A12;      /* màu đồng: tiêu đề phụ, họa tiết */
+  --gold: #C98A1B;        /* màu sao */
+  --ok: #14703F;  --ok-bg: #DAF0E3;     /* đúng */
+  --bad: #A92B28; --bad-bg: #F8E0DE;    /* sai */
+  --warn: #98500A; --warn-bg: #FBEBD3;  /* sắp hết giờ / lưu ý */
+  --focus: #8A5A12;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1E1D; --surface: #132A28; --ink: #E8F1EE; --muted: #A3BBB6; --line: #2C4A46;
+    --primary: #4CC2B4; --on-primary: #05201D; --primary-soft: #1D423E; --primary-strong: #9DE6DC;
+    --bronze: #E7B25A; --gold: #E7B25A;
+    --ok: #6FDDA2; --ok-bg: #133A2A; --bad: #FF908A; --bad-bg: #47201F;
+    --warn: #F2B35F; --warn-bg: #44300F; --focus: #FFD98A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C1E1D; --surface: #132A28; --ink: #E8F1EE; --muted: #A3BBB6; --line: #2C4A46;
+  --primary: #4CC2B4; --on-primary: #05201D; --primary-soft: #1D423E; --primary-strong: #9DE6DC;
+  --bronze: #E7B25A; --gold: #E7B25A;
+  --ok: #6FDDA2; --ok-bg: #133A2A; --bad: #FF908A; --bad-bg: #47201F;
+  --warn: #F2B35F; --warn-bg: #44300F; --focus: #FFD98A;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* đảm bảo phần tử bị ẩn thật sự biến mất */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 1rem; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 40px;
+}
+.app { max-width: 760px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.screen { display: flex; flex-direction: column; gap: 16px; animation: fadeIn .25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .screen { animation: none; }
+  * { transition: none !important; }
+}
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.card > * + * { margin-top: 12px; }
+.eyebrow { color: var(--bronze); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.lead { color: var(--muted); }
+
+/* ---------- Nút bấm ---------- */
+.btn {
+  font: inherit; font-weight: 700; letter-spacing: .04em; min-height: 48px; padding: 10px 24px;
+  border-radius: 12px; border: 2px solid var(--primary); background: var(--primary); color: var(--on-primary); cursor: pointer;
+}
+.btn:hover:not(:disabled) { filter: brightness(1.08); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--primary); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ---------- Màn hình 1: khởi động ---------- */
+.hero { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; padding-block: 8px; }
+.drum { width: 128px; height: 128px; color: var(--bronze); }
+.hero h1 { font-size: clamp(1.7rem, 6vw, 2.6rem); letter-spacing: .01em; }
+.hero .eyebrow { margin-bottom: 6px; }
+.hero .lead { margin-top: 10px; }
+@media (max-width: 520px) { .hero { grid-template-columns: 1fr; gap: 12px; } .drum { width: 96px; height: 96px; } }
+.field label { display: block; font-weight: 700; margin-bottom: 6px; }
+.field input {
+  font: inherit; width: 100%; min-height: 48px; padding: 8px 14px; border-radius: 12px;
+  border: 2px solid var(--line); background: var(--bg); color: var(--ink);
+}
+.field input:focus { border-color: var(--primary); }
+.field-error { color: var(--bad); font-weight: 600; margin-top: 6px; }
+.field-error:empty { display: none; }
+.notice { background: var(--warn-bg); color: var(--ink); border: 1px solid var(--warn); border-radius: var(--radius); padding: 14px 16px; }
+.notice strong { color: var(--warn); }
+.rules { margin: 0; padding-left: 1.25em; display: grid; gap: 6px; }
+.rules li::marker { color: var(--bronze); }
+
+/* ---------- Màn hình 2: chơi ---------- */
+.hud { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px; font-weight: 600; }
+.hud .name { color: var(--bronze); overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 560px) { .hud .name { flex-basis: 100%; } }
+.timer { font-variant-numeric: tabular-nums; font-weight: 700; padding: 2px 12px; border-radius: 99px; background: var(--primary-soft); color: var(--primary-strong); }
+.timer.warn { background: var(--warn-bg); color: var(--warn); outline: 2px solid var(--warn); }
+.bar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--primary); transition: width .3s ease; }
+.bar.time { height: 6px; }
+.bar.time > i { background: var(--bronze); transition: width .2s linear; }
+.bar.time.warn > i { background: var(--warn); }
+.qcard h2 { font-size: clamp(1.2rem, 3.6vw, 1.5rem); outline: none; }
+.qno { color: var(--bronze); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.opts { display: grid; gap: 12px; }
+.opt {
+  display: grid; grid-template-columns: 40px 1fr 28px; align-items: center; gap: 12px;
+  width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--bg);
+  border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 56px; cursor: pointer;
+}
+.opt .key {
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 700; background: var(--primary-soft); color: var(--primary-strong);
+}
+.opt:hover:not(:disabled) { border-color: var(--primary); }
+.opt:disabled { cursor: default; color: var(--ink); }
+.opt .mark { font-weight: 800; font-size: 1.25rem; text-align: center; }
+.opt.correct { border-color: var(--ok); background: var(--ok-bg); }
+.opt.correct .mark { color: var(--ok); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.opt.wrong .mark { color: var(--bad); }
+.feedback { border-radius: 12px; padding: 14px 16px; border: 1px solid var(--line); background: var(--bg); }
+.feedback:empty { display: none; }
+.feedback .verdict { font-weight: 700; display: block; margin-bottom: 4px; }
+.feedback.ok { border-color: var(--ok); background: var(--ok-bg); }
+.feedback.ok .verdict { color: var(--ok); }
+.feedback.bad { border-color: var(--bad); background: var(--bad-bg); }
+.feedback.bad .verdict { color: var(--bad); }
+.feedback.timeout { border-color: var(--warn); background: var(--warn-bg); }
+.feedback.timeout .verdict { color: var(--warn); }
+
+/* ---------- Màn hình 3: tổng kết ---------- */
+.result h2 { font-size: clamp(1.5rem, 5vw, 2rem); overflow-wrap: anywhere; }
+.stars { display: flex; gap: 6px; align-items: center; }
+.stars svg { width: 40px; height: 40px; }
+.stars .count { font-weight: 700; margin-left: 6px; }
+.bigscore { font-family: var(--font-display); font-size: clamp(2rem, 8vw, 3rem); line-height: 1.1; }
+.bigscore small { font-size: .5em; color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+@media (min-width: 640px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.stats div { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.stats dt { color: var(--muted); }
+.stats dd { margin: 0; font-weight: 700; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.review { display: flex; flex-direction: column; gap: 12px; }
+.review h2 { font-size: 1.4rem; }
+.review-item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 8px; }
+.review-item h3 { font-size: 1.1rem; }
+.review-item .yours { color: var(--bad); font-weight: 600; }
+.review-item .right { color: var(--ok); font-weight: 600; }
+.review-item .why { color: var(--muted); }
+.review-empty { background: var(--ok-bg); border: 1px solid var(--ok); border-radius: var(--radius); padding: 16px 18px; font-weight: 600; }
+</style>
+
+<main class="app">
+
+  <!-- ============ MÀN HÌNH 1: KHỞI ĐỘNG ============ -->
+  <section id="screen-start" class="screen" aria-labelledby="gameTitle">
+    <div class="hero">
+      <svg id="drum" class="drum" viewBox="0 0 200 200" role="img" aria-label="Họa tiết mặt trống đồng"></svg>
+      <div>
+        <p class="eyebrow" id="gameSubtitle"></p>
+        <h1 id="gameTitle"></h1>
+        <p class="lead" id="gameIntro"></p>
+      </div>
+    </div>
+
+    <div class="notice" id="sampleNotice" hidden></div>
+    <div class="notice" id="dataError" role="alert" hidden></div>
+
+    <form class="card" id="startForm" novalidate>
+      <div class="field">
+        <label for="playerName">Tên hoặc biệt danh của bạn</label>
+        <input id="playerName" name="playerName" type="text" autocomplete="nickname" placeholder="Ví dụ: Lan Anh 10A2" aria-describedby="nameError">
+        <p class="field-error" id="nameError" role="alert"></p>
+      </div>
+      <button class="btn" id="startBtn" type="submit">BẮT ĐẦU</button>
+    </form>
+
+    <div class="card">
+      <h2>Luật chơi</h2>
+      <ul class="rules" id="rulesList"></ul>
+    </div>
+  </section>
+
+  <!-- ============ MÀN HÌNH 2: CHƠI GAME ============ -->
+  <section id="screen-play" class="screen" hidden aria-label="Màn hình chơi">
+    <div class="hud">
+      <span class="name" id="hudName"></span>
+      <span id="hudCount"></span>
+      <span id="hudScore"></span>
+      <span class="timer" id="hudTimer"></span>
+    </div>
+    <div class="bar" id="progressBar" role="progressbar" aria-label="Tiến độ hoàn thành" aria-valuemin="0" aria-valuenow="0"><i id="progressFill"></i></div>
+    <div class="bar time" id="timeBar" aria-hidden="true"><i id="timeFill"></i></div>
+
+    <article class="card qcard">
+      <p class="qno" id="questionNo"></p>
+      <h2 id="questionText" tabindex="-1"></h2>
+      <div class="opts" id="options" role="group" aria-labelledby="questionText"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="actions">
+        <button class="btn" id="nextBtn" type="button" hidden>CÂU TIẾP THEO</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ MÀN HÌNH 3: TỔNG KẾT ============ -->
+  <section id="screen-result" class="screen" hidden aria-label="Kết quả">
+    <div class="card result">
+      <p class="eyebrow">Kết quả của</p>
+      <h2 id="resName"></h2>
+      <div class="stars" id="resStars" role="img"></div>
+      <p class="bigscore" id="resScore"></p>
+      <p id="resComment"></p>
+      <dl class="stats">
+        <div><dt>Câu đúng</dt><dd id="resCorrect"></dd></div>
+        <div><dt>Sai hoặc chưa xong</dt><dd id="resWrong"></dd></div>
+        <div><dt>Tỷ lệ đúng</dt><dd id="resPercent"></dd></div>
+        <div><dt>Thời gian</dt><dd id="resTime"></dd></div>
+      </dl>
+      <div class="actions">
+        <button class="btn ghost" id="reviewBtn" type="button" aria-expanded="false" aria-controls="reviewBox">XEM LẠI CÂU SAI</button>
+        <button class="btn" id="againBtn" type="button">CHƠI LẠI</button>
+      </div>
+    </div>
+    <section class="review" id="reviewBox" hidden aria-label="Các câu cần xem lại"></section>
+  </section>
+
+</main>
+
+<script>
+/* =====================================================================
+   HƯỚNG DẪN NHANH CHO GIÁO VIÊN
+   1) Đổi tên game, thời gian, điểm số, xếp sao  → sửa đối tượng CONFIG.
+   2) Đổi câu hỏi                                → sửa mảng quizData.
+   3) Đổi màu sắc                                → sửa biến CSS trong khối :root.
+   ===================================================================== */
+
+/* ============ 1. CẤU HÌNH GAME ============ */
+const CONFIG = {
+  gameTitle: "CHINH PHỤC TRI THỨC LỊCH SỬ",   // Tên game
+  gameSubtitle: "Ôn tập Lịch sử THPT",          // Dòng nhỏ phía trên tên game
+  gameIntro: "Trả lời nhanh các câu trắc nghiệm, đọc lời giải thích sau mỗi câu và chinh phục thật nhiều sao kiến thức!",
+  secondsPerQuestion: 25,   // Thời gian tối đa cho mỗi câu (giây)
+  warnAtSeconds: 5,         // Còn bao nhiêu giây thì đồng hồ chuyển sang cảnh báo
+  pointsPerCorrect: 5,      // Điểm cho mỗi câu đúng (câu sai/hết giờ = 0 điểm, không trừ điểm)
+  // Xếp sao theo % điểm tối đa (từ cao xuống thấp). Với 20 câu x 5 điểm = 100 thì % chính là điểm.
+  starThresholds: [
+    { minPercent: 90, stars: 3 },
+    { minPercent: 70, stars: 2 },
+    { minPercent: 50, stars: 1 }
+  ],
+  maxNameLength: 20,        // Độ dài tối đa của tên người chơi
+  shuffleQuestions: false,  // true: xáo trộn thứ tự câu hỏi mỗi lượt chơi
+  shuffleOptions: true,     // true: xáo trộn thứ tự phương án A-D (đáp án đúng vẫn được theo dõi chính xác)
+  showSampleNotice: true,   // Đặt false khi giáo viên đã kiểm chứng xong bộ câu hỏi
+  sampleNotice: "Đây là bộ 20 câu hỏi MẪU về Lịch sử Việt Nam. Giáo viên cần kiểm chứng với sách giáo khoa trước khi dùng chính thức."
+};
+
+/* ============ 2. DỮ LIỆU CÂU HỎI ============
+   Mỗi câu gồm:
+     question    : nội dung câu hỏi
+     options     : đúng 4 phương án (A, B, C, D)
+     answer      : chỉ số đáp án đúng (0 = A, 1 = B, 2 = C, 3 = D)
+     explanation : lời giải thích ngắn gọn (1–3 câu)
+   Có thể thêm hoặc bớt câu: tổng số câu và điểm tối đa được tính tự động.
+   LƯU Ý: toàn bộ 20 câu dưới đây là câu MẪU, cần giáo viên kiểm chứng. */
+const quizData = [
+  {
+    question: "Nhà nước Âu Lạc do An Dương Vương đứng đầu đặt kinh đô ở đâu?",
+    options: ["Phong Châu", "Hoa Lư", "Cổ Loa", "Thăng Long"],
+    answer: 2,
+    explanation: "An Dương Vương xây thành Cổ Loa (nay thuộc Đông Anh, Hà Nội) làm kinh đô của nhà nước Âu Lạc. Phong Châu là kinh đô của nhà nước Văn Lang trước đó."
+  },
+  {
+    question: "Năm 938, ai lãnh đạo nhân dân ta đánh tan quân Nam Hán trên sông Bạch Đằng?",
+    options: ["Ngô Quyền", "Đinh Bộ Lĩnh", "Lê Hoàn", "Trần Hưng Đạo"],
+    answer: 0,
+    explanation: "Ngô Quyền dùng kế cắm cọc nhọn dưới lòng sông Bạch Đằng để đánh tan quân Nam Hán năm 938. Chiến thắng này chấm dứt hơn một nghìn năm Bắc thuộc."
+  },
+  {
+    question: "Năm 1010, vua Lý Thái Tổ (Lý Công Uẩn) quyết định dời kinh đô từ Hoa Lư về đâu?",
+    options: ["Phú Xuân", "Cổ Loa", "Phong Châu", "Đại La (sau đổi tên là Thăng Long)"],
+    answer: 3,
+    explanation: "Năm 1010, Lý Công Uẩn ban Chiếu dời đô, chuyển kinh đô từ Hoa Lư ra thành Đại La. Sau đó thành được đổi tên là Thăng Long."
+  },
+  {
+    question: "Ba lần kháng chiến chống quân xâm lược Mông – Nguyên (thế kỉ XIII) diễn ra dưới triều đại nào?",
+    options: ["Nhà Lý", "Nhà Trần", "Nhà Hồ", "Nhà Lê sơ"],
+    answer: 1,
+    explanation: "Dưới sự lãnh đạo của vua tôi nhà Trần, trong đó có Trần Hưng Đạo, quân dân ta ba lần đánh bại quân Mông – Nguyên vào các năm 1258, 1285 và 1287 – 1288."
+  },
+  {
+    question: "Cuộc khởi nghĩa Lam Sơn (1418 – 1427) chống quân Minh do ai lãnh đạo?",
+    options: ["Nguyễn Trãi", "Lê Lai", "Lê Lợi", "Trần Quý Khoáng"],
+    answer: 2,
+    explanation: "Lê Lợi dựng cờ khởi nghĩa ở Lam Sơn (Thanh Hóa) năm 1418, với sự giúp sức của nhiều tướng lĩnh như Nguyễn Trãi. Cuộc khởi nghĩa giành thắng lợi năm 1427."
+  },
+  {
+    question: "Bộ Quốc triều hình luật (Luật Hồng Đức) được ban hành dưới thời vua nào?",
+    options: ["Lê Thánh Tông", "Lê Thái Tổ", "Lý Thái Tông", "Trần Thái Tông"],
+    answer: 0,
+    explanation: "Bộ Quốc triều hình luật được ban hành dưới thời vua Lê Thánh Tông (niên hiệu Hồng Đức), nên còn gọi là Luật Hồng Đức. Đây là bộ luật tiêu biểu của nhà nước phong kiến Việt Nam."
+  },
+  {
+    question: "Năm 1789, Nguyễn Huệ chỉ huy quân Tây Sơn đại phá quân xâm lược nào trong chiến thắng Ngọc Hồi – Đống Đa?",
+    options: ["Quân Xiêm", "Quân Thanh", "Quân Minh", "Quân Mông – Nguyên"],
+    answer: 1,
+    explanation: "Đầu năm 1789, Nguyễn Huệ (vua Quang Trung) tiến quân ra Bắc và đại phá quân Thanh ở Ngọc Hồi – Đống Đa. Quân Xiêm bị đánh bại trước đó, năm 1785, ở Rạch Gầm – Xoài Mút."
+  },
+  {
+    question: "Vị vua đầu tiên của nhà Nguyễn (thành lập năm 1802) là ai?",
+    options: ["Minh Mạng", "Tự Đức", "Quang Trung", "Gia Long (Nguyễn Ánh)"],
+    answer: 3,
+    explanation: "Năm 1802, Nguyễn Ánh lên ngôi hoàng đế, lấy niên hiệu Gia Long, lập ra triều Nguyễn và đóng đô ở Phú Xuân (Huế)."
+  },
+  {
+    question: "Ngày 1-9-1858, thực dân Pháp nổ súng tấn công nơi nào, mở đầu cuộc xâm lược Việt Nam?",
+    options: ["Gia Định", "Đà Nẵng", "Hà Nội", "Cửa Thuận An"],
+    answer: 1,
+    explanation: "Ngày 1-9-1858, liên quân Pháp – Tây Ban Nha nổ súng tấn công Đà Nẵng, mở đầu cuộc xâm lược Việt Nam. Gia Định bị đánh chiếm vào đầu năm 1859."
+  },
+  {
+    question: "Theo Hiệp ước Nhâm Tuất (1862), triều đình nhà Nguyễn nhượng cho Pháp ba tỉnh nào?",
+    options: [
+      "Gia Định, Định Tường, Biên Hòa",
+      "Vĩnh Long, An Giang, Hà Tiên",
+      "Hà Nội, Hải Phòng, Nam Định",
+      "Quảng Nam, Quảng Ngãi, Bình Định"
+    ],
+    answer: 0,
+    explanation: "Hiệp ước Nhâm Tuất (1862) nhượng cho Pháp ba tỉnh miền Đông Nam Kỳ là Gia Định, Định Tường và Biên Hòa. Ba tỉnh miền Tây (Vĩnh Long, An Giang, Hà Tiên) bị Pháp chiếm năm 1867."
+  },
+  {
+    question: "Chiếu Cần vương (1885) kêu gọi văn thân, sĩ phu và nhân dân đứng lên chống Pháp do vị vua nào ban ra?",
+    options: ["Duy Tân", "Thành Thái", "Hàm Nghi", "Đồng Khánh"],
+    answer: 2,
+    explanation: "Sau cuộc phản công thất bại ở kinh thành Huế (7-1885), vua Hàm Nghi rời kinh thành và xuống Chiếu Cần vương, mở đầu phong trào Cần vương."
+  },
+  {
+    question: "Phong trào Đông du (đầu thế kỉ XX) đưa thanh niên Việt Nam sang Nhật Bản học tập do ai khởi xướng?",
+    options: ["Phan Châu Trinh", "Nguyễn Ái Quốc", "Lương Văn Can", "Phan Bội Châu"],
+    answer: 3,
+    explanation: "Phan Bội Châu khởi xướng phong trào Đông du (1905 – 1908) nhằm đào tạo nhân tài, chuẩn bị cho cuộc đấu tranh giành độc lập. Phan Châu Trinh chủ trương cải cách, dựa vào dân chủ."
+  },
+  {
+    question: "Đảng Cộng sản Việt Nam được thành lập vào ngày nào?",
+    options: ["19-5-1941", "3-2-1930", "2-9-1945", "7-5-1954"],
+    answer: 1,
+    explanation: "Ngày 3-2-1930, Hội nghị hợp nhất các tổ chức cộng sản do Nguyễn Ái Quốc chủ trì tại Hương Cảng (Trung Quốc) đã thành lập Đảng Cộng sản Việt Nam."
+  },
+  {
+    question: "Ngày 2-9-1945, Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập, khai sinh nước Việt Nam Dân chủ Cộng hòa, tại đâu?",
+    options: ["Quảng trường Ba Đình (Hà Nội)", "Tân Trào (Tuyên Quang)", "Nhà hát Lớn (Hà Nội)", "Dinh Độc Lập (Sài Gòn)"],
+    answer: 0,
+    explanation: "Tại Quảng trường Ba Đình (Hà Nội), Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập, tuyên bố thành lập nước Việt Nam Dân chủ Cộng hòa. Tân Trào là nơi họp Quốc dân Đại hội trước đó."
+  },
+  {
+    question: "Hiệp định Giơ-ne-vơ chấm dứt cuộc kháng chiến chống thực dân Pháp ở Đông Dương được ký kết vào năm nào?",
+    options: ["1946", "1973", "1954", "1975"],
+    answer: 2,
+    explanation: "Hiệp định Giơ-ne-vơ được ký ngày 21-7-1954, sau chiến thắng Điện Biên Phủ. Hiệp định Pa-ri về chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam được ký năm 1973."
+  },
+  {
+    question: "Ai là người chỉ huy Chiến dịch Điện Biên Phủ (1954)?",
+    options: ["Nguyễn Chí Thanh", "Văn Tiến Dũng", "Hoàng Văn Thái", "Đại tướng Võ Nguyên Giáp"],
+    answer: 3,
+    explanation: "Đại tướng Võ Nguyên Giáp, Tổng tư lệnh Quân đội nhân dân Việt Nam, trực tiếp chỉ huy Chiến dịch Điện Biên Phủ. Ông quyết định chuyển phương châm từ “đánh nhanh, thắng nhanh” sang “đánh chắc, tiến chắc”."
+  },
+  {
+    question: "Chiến dịch cuối cùng của cuộc Tổng tiến công và nổi dậy mùa Xuân 1975, kết thúc bằng việc giải phóng Sài Gòn, mang tên gì?",
+    options: ["Chiến dịch Tây Nguyên", "Chiến dịch Hồ Chí Minh", "Chiến dịch Huế – Đà Nẵng", "Chiến dịch Đường 9 – Nam Lào"],
+    answer: 1,
+    explanation: "Chiến dịch Hồ Chí Minh bắt đầu ngày 26-4-1975 và kết thúc thắng lợi ngày 30-4-1975, giải phóng hoàn toàn miền Nam."
+  },
+  {
+    question: "Quốc hội quyết định đặt tên nước là Cộng hòa xã hội chủ nghĩa Việt Nam vào năm nào?",
+    options: ["1976", "1975", "1986", "1945"],
+    answer: 0,
+    explanation: "Tháng 7-1976, Quốc hội khóa VI của nước Việt Nam thống nhất quyết định tên nước là Cộng hòa xã hội chủ nghĩa Việt Nam, hoàn thành việc thống nhất đất nước về mặt nhà nước."
+  },
+  {
+    question: "Đường lối Đổi mới (1986) được đề ra tại Đại hội đại biểu toàn quốc lần thứ mấy của Đảng Cộng sản Việt Nam?",
+    options: ["Lần thứ IV", "Lần thứ V", "Lần thứ VI", "Lần thứ VII"],
+    answer: 2,
+    explanation: "Đại hội VI của Đảng (tháng 12-1986) đề ra đường lối Đổi mới toàn diện đất nước, mở đầu công cuộc đổi mới ở Việt Nam."
+  },
+  {
+    question: "Việt Nam trở thành thành viên chính thức của Hiệp hội các quốc gia Đông Nam Á (ASEAN) vào năm nào?",
+    options: ["1986", "1991", "2007", "1995"],
+    answer: 3,
+    explanation: "Ngày 28-7-1995, Việt Nam chính thức gia nhập ASEAN, trở thành thành viên thứ bảy của tổ chức này. Việt Nam gia nhập Tổ chức Thương mại thế giới (WTO) năm 2007."
+  }
+];
+
+/* ============ 3. TRẠNG THÁI & TIỆN ÍCH (thường không cần sửa) ============ */
+const LETTERS = ["A", "B", "C", "D"];
+let state = null;   // trạng thái của lượt chơi hiện tại; null khi chưa chơi
+
+function $(id) { return document.getElementById(id); }
+
+/** Xáo trộn mảng theo thuật toán Fisher–Yates (trả về mảng mới). */
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** Kiểm tra dữ liệu quizData, trả về danh sách lỗi (rỗng nếu hợp lệ). */
+function validateQuizData(data) {
+  const errors = [];
+  if (!Array.isArray(data) || data.length === 0) return ["quizData đang trống."];
+  data.forEach((q, i) => {
+    const n = i + 1;
+    if (!q || typeof q.question !== "string" || !q.question.trim()) errors.push("Câu " + n + ": thiếu nội dung câu hỏi.");
+    if (!q || !Array.isArray(q.options) || q.options.length !== 4) errors.push("Câu " + n + ": cần đúng 4 phương án.");
+    if (!q || !Number.isInteger(q.answer) || q.answer < 0 || q.answer > 3) errors.push("Câu " + n + ": answer phải là số 0, 1, 2 hoặc 3.");
+    if (!q || typeof q.explanation !== "string" || !q.explanation.trim()) errors.push("Câu " + n + ": thiếu lời giải thích.");
+  });
+  return errors;
+}
+
+/** Tạo danh sách câu hỏi cho một lượt chơi (không làm thay đổi quizData gốc). */
+function buildPlaylist() {
+  let items = quizData.map((q, i) => {
+    // Gắn kèm cờ "đúng" cho từng phương án để xáo trộn mà vẫn biết đáp án đúng.
+    let opts = q.options.map((text, k) => ({ text: text, correct: k === q.answer }));
+    if (CONFIG.shuffleOptions) opts = shuffleArray(opts);
+    return {
+      id: i,
+      question: q.question,
+      options: opts.map(o => o.text),
+      answer: opts.findIndex(o => o.correct),
+      explanation: q.explanation
+    };
+  });
+  if (CONFIG.shuffleQuestions) items = shuffleArray(items);
+  return items;
+}
+
+/** Hiển thị đúng một màn hình: "start", "play" hoặc "result". */
+function showScreen(name) {
+  ["start", "play", "result"].forEach(s => { $("screen-" + s).hidden = (s !== name); });
+  window.scrollTo(0, 0);
+}
+
+/** Đổi số giây thành chuỗi "x phút y giây". */
+function formatDuration(ms) {
+  const total = Math.max(0, Math.round(ms / 1000));
+  const m = Math.floor(total / 60), s = total % 60;
+  return m + " phút " + s + " giây";
+}
+
+/** Tính số sao theo % điểm tối đa (dùng phép nhân/chia số nguyên để tránh sai số). */
+function calcStars(score, maxScore) {
+  if (maxScore <= 0) return 0;
+  const percent = (score * 100) / maxScore;
+  for (const t of CONFIG.starThresholds) {
+    if (percent >= t.minPercent) return t.stars;
+  }
+  return 0;
+}
+
+/** Nhận xét khích lệ theo số sao. */
+function getComment(stars) {
+  if (stars === 3) return "Xuất sắc! Bạn nắm rất vững kiến thức của bài học. Hãy tiếp tục phát huy nhé!";
+  if (stars === 2) return "Rất tốt! Bạn đã nắm được phần lớn kiến thức. Xem lại vài câu còn lại là bạn sẽ đạt kết quả cao hơn.";
+  if (stars === 1) return "Khá ổn! Bạn đã có nền tảng tốt. Hãy xem lại các câu chưa đúng và thử sức thêm một lượt nữa.";
+  return "Bạn đã hoàn thành lượt chơi, đó là bước khởi đầu tốt! Hãy đọc lại các lời giải thích bên dưới rồi thử lại, mỗi lượt chơi sẽ giúp bạn nhớ lâu hơn.";
+}
+
+/* ============ 4. MÀN HÌNH KHỞI ĐỘNG ============ */
+
+/** Vẽ họa tiết mặt trống đồng bằng SVG (không dùng ảnh ngoài). */
+function drawDrum() {
+  let s = '<g fill="none" stroke="currentColor">';
+  [[94, 3], [88, 1.5], [62, 1.5], [40, 1.5]].forEach(r => {
+    s += '<circle cx="100" cy="100" r="' + r[0] + '" stroke-width="' + r[1] + '"/>';
+  });
+  s += "</g><g fill=\"currentColor\">";
+  for (let i = 0; i < 36; i++) {                       // vòng tam giác
+    s += '<path d="M100 17 l6 14 h-12 z" transform="rotate(' + (i * 10) + ' 100 100)"/>';
+  }
+  for (let i = 0; i < 18; i++) {                       // vòng chấm tròn
+    const a = (i * 20 * Math.PI) / 180;
+    s += '<circle cx="' + (100 + 51 * Math.sin(a)).toFixed(1) + '" cy="' + (100 - 51 * Math.cos(a)).toFixed(1) + '" r="2.6"/>';
+  }
+  let pts = [];                                        // ngôi sao 14 cánh ở tâm
+  for (let i = 0; i < 28; i++) {
+    const r = i % 2 === 0 ? 36 : 17, a = (i * Math.PI) / 14;
+    pts.push((100 + r * Math.sin(a)).toFixed(1) + "," + (100 - r * Math.cos(a)).toFixed(1));
+  }
+  s += '<polygon points="' + pts.join(" ") + '"/></g>';
+  $("drum").innerHTML = s;
+}
+
+/** Điền nội dung màn hình khởi động từ CONFIG. */
+function setupStartScreen() {
+  document.title = CONFIG.gameTitle;
+  $("gameTitle").textContent = CONFIG.gameTitle;
+  $("gameSubtitle").textContent = CONFIG.gameSubtitle;
+  $("gameIntro").textContent = CONFIG.gameIntro;
+  $("playerName").maxLength = CONFIG.maxNameLength;
+
+  const total = quizData.length, maxScore = total * CONFIG.pointsPerCorrect;
+  const rules = [
+    "Mỗi lượt chơi gồm " + total + " câu trắc nghiệm, mỗi câu có 4 phương án và chỉ 1 phương án đúng.",
+    "Mỗi câu có tối đa " + CONFIG.secondsPerQuestion + " giây. Hết giờ, câu đó tính là chưa hoàn thành.",
+    "Trả lời đúng được " + CONFIG.pointsPerCorrect + " điểm; sai hoặc hết giờ được 0 điểm, không bị trừ điểm. Điểm tối đa là " + maxScore + ".",
+    "Sau mỗi câu, hãy đọc lời giải thích rồi tự bấm “CÂU TIẾP THEO” khi sẵn sàng.",
+    "Đạt từ " + CONFIG.starThresholds[0].minPercent + "% điểm tối đa trở lên để nhận " + CONFIG.starThresholds[0].stars + " sao.",
+    "Dùng bàn phím: phím A–D hoặc 1–4 để chọn đáp án, phím Enter để sang câu tiếp."
+  ];
+  const ul = $("rulesList");
+  ul.textContent = "";
+  rules.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+
+  if (CONFIG.showSampleNotice) {
+    const box = $("sampleNotice");
+    box.textContent = "";
+    const b = document.createElement("strong");
+    b.textContent = "Lưu ý: ";
+    box.appendChild(b);
+    box.appendChild(document.createTextNode(CONFIG.sampleNotice));
+    box.hidden = false;
+  }
+
+  const errors = validateQuizData(quizData);
+  if (errors.length) {
+    const box = $("dataError");
+    box.textContent = "Dữ liệu câu hỏi chưa hợp lệ: " + errors.join(" ");
+    box.hidden = false;
+    $("startBtn").disabled = true;
+  }
+}
+
+/** Xử lý khi người chơi bấm BẮT ĐẦU. */
+function handleStart(event) {
+  event.preventDefault();
+  const name = $("playerName").value.replace(/\s+/g, " ").trim().slice(0, CONFIG.maxNameLength);
+  if (!name) {
+    $("nameError").textContent = "Hãy nhập tên hoặc biệt danh của bạn trước khi bắt đầu nhé!";
+    $("playerName").focus();
+    return;
+  }
+  if (validateQuizData(quizData).length) return;
+  $("nameError").textContent = "";
+  startGame(name);
+}
+
+/* ============ 5. MÀN HÌNH CHƠI GAME ============ */
+
+/** Bắt đầu một lượt chơi mới: khởi tạo toàn bộ trạng thái về ban đầu. */
+function startGame(name) {
+  stopTimer();
+  state = {
+    name: name,
+    items: buildPlaylist(),
+    index: 0,
+    score: 0,
+    results: [],        // mỗi phần tử: { item, chosen (null nếu hết giờ), status: "correct" | "wrong" | "timeout" }
+    locked: false,      // true sau khi đã trả lời hoặc hết giờ ở câu hiện tại
+    phase: "playing",   // "playing" | "done"
+    startedAt: Date.now(),
+    finishedAt: null,
+    timerId: null,
+    deadline: 0
+  };
+  $("hudName").textContent = "Người chơi: " + name;   // dùng textContent để tránh chèn mã HTML
+  $("reviewBox").hidden = true;
+  showScreen("play");
+  renderQuestion();
+}
+
+/** Hiển thị câu hỏi hiện tại và bắt đầu đồng hồ. */
+function renderQuestion() {
+  const item = state.items[state.index];
+  const total = state.items.length;
+  state.locked = false;
+
+  $("hudCount").textContent = "Câu " + (state.index + 1) + "/" + total;
+  $("hudScore").textContent = "Điểm: " + state.score;
+  $("questionNo").textContent = "Câu " + (state.index + 1);
+  $("questionText").textContent = item.question;
+  setProgress(state.index, total);
+
+  const box = $("options");
+  box.textContent = "";
+  item.options.forEach((text, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt";
+    btn.dataset.index = String(i);
+
+    const key = document.createElement("span");
+    key.className = "key";
+    key.textContent = LETTERS[i];
+    const label = document.createElement("span");
+    label.className = "label";
+    label.textContent = text;
+    const mark = document.createElement("span");
+    mark.className = "mark";
+    mark.setAttribute("aria-hidden", "true");
+
+    btn.append(key, label, mark);
+    btn.addEventListener("click", () => selectOption(i));
+    box.appendChild(btn);
+  });
+
+  const fb = $("feedback");
+  fb.textContent = "";
+  fb.className = "feedback";
+  const next = $("nextBtn");
+  next.hidden = true;
+  next.textContent = (state.index + 1 >= total) ? "XEM KẾT QUẢ" : "CÂU TIẾP THEO";
+
+  window.scrollTo(0, 0);
+  $("questionText").focus({ preventScroll: true });
+  startTimer();
+}
+
+/** Cập nhật thanh tiến độ (số câu đã hoàn thành / tổng số câu). */
+function setProgress(done, total) {
+  $("progressFill").style.width = (total ? (done * 100) / total : 0) + "%";
+  const bar = $("progressBar");
+  bar.setAttribute("aria-valuemax", String(total));
+  bar.setAttribute("aria-valuenow", String(done));
+}
+
+/* ----- Đồng hồ đếm ngược (chỉ có tối đa một bộ đếm chạy tại một thời điểm) ----- */
+function startTimer() {
+  stopTimer();
+  state.deadline = Date.now() + CONFIG.secondsPerQuestion * 1000;
+  tick();
+  if (!state.locked) state.timerId = setInterval(tick, 200);
+}
+function stopTimer() {
+  if (state && state.timerId !== null) { clearInterval(state.timerId); state.timerId = null; }
+}
+function tick() {
+  if (!state || state.phase !== "playing" || state.locked) { stopTimer(); return; }
+  const msLeft = state.deadline - Date.now();
+  if (msLeft <= 0) { updateTimerUI(0, 0); timeUp(); return; }
+  updateTimerUI(Math.ceil(msLeft / 1000), msLeft);
+}
+function updateTimerUI(seconds, msLeft) {
+  const warn = seconds <= CONFIG.warnAtSeconds;
+  const t = $("hudTimer");
+  t.textContent = (warn ? "⚠ " : "⏱ ") + seconds + " giây";
+  t.classList.toggle("warn", warn);
+  $("timeBar").classList.toggle("warn", warn);
+  $("timeFill").style.width = Math.max(0, (msLeft * 100) / (CONFIG.secondsPerQuestion * 1000)) + "%";
+}
+
+/* ----- Xử lý trả lời ----- */
+
+/** Người chơi chọn phương án thứ i (0–3). */
+function selectOption(i) {
+  if (!state || state.phase !== "playing" || state.locked) return;   // chống chọn nhiều lần
+  state.locked = true;
+  stopTimer();
+  const item = state.items[state.index];
+  const correct = (i === item.answer);
+  if (correct) state.score += CONFIG.pointsPerCorrect;
+  state.results.push({ item: item, chosen: i, status: correct ? "correct" : "wrong" });
+  afterAnswer(correct ? "correct" : "wrong", i);
+}
+
+/** Hết giờ mà chưa trả lời. */
+function timeUp() {
+  if (!state || state.phase !== "playing" || state.locked) return;
+  state.locked = true;
+  stopTimer();
+  const item = state.items[state.index];
+  state.results.push({ item: item, chosen: null, status: "timeout" });
+  afterAnswer("timeout", null);
+}
+
+/** Việc chung sau khi trả lời hoặc hết giờ: khóa phương án, tô màu, hiện giải thích. */
+function afterAnswer(status, chosen) {
+  const item = state.items[state.index];
+  const total = state.items.length;
+
+  document.querySelectorAll("#options .opt").forEach((btn, i) => {
+    btn.disabled = true;
+    const mark = btn.querySelector(".mark");
+    if (i === item.answer) {
+      btn.classList.add("correct");
+      mark.textContent = "✓";
+      addHiddenNote(btn, " (đáp án đúng)");
+    } else if (i === chosen) {
+      btn.classList.add("wrong");
+      mark.textContent = "✗";
+      addHiddenNote(btn, " (bạn đã chọn, chưa đúng)");
+    }
+  });
+
+  const fb = $("feedback");
+  fb.textContent = "";
+  const verdict = document.createElement("strong");
+  verdict.className = "verdict";
+  const correctText = LETTERS[item.answer] + ". " + item.options[item.answer];
+  if (status === "correct") {
+    fb.className = "feedback ok";
+    verdict.textContent = "✓ Chính xác! +" + CONFIG.pointsPerCorrect + " điểm";
+  } else if (status === "wrong") {
+    fb.className = "feedback bad";
+    verdict.textContent = "✗ Chưa đúng. Đáp án đúng là " + correctText;
+  } else {
+    fb.className = "feedback timeout";
+    verdict.textContent = "⏰ Hết giờ! Đáp án đúng là " + correctText;
+  }
+  const why = document.createElement("span");
+  why.textContent = item.explanation;
+  fb.append(verdict, why);
+
+  $("hudScore").textContent = "Điểm: " + state.score;
+  setProgress(state.index + 1, total);
+  if (status === "timeout") updateTimerUI(0, 0);
+
+  const next = $("nextBtn");
+  next.hidden = false;
+  next.focus({ preventScroll: true });
+  fb.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+/** Thêm chú thích chỉ dành cho trình đọc màn hình (không dựa vào màu sắc). */
+function addHiddenNote(btn, text) {
+  const s = document.createElement("span");
+  s.className = "sr-only";
+  s.textContent = text;
+  btn.querySelector(".label").appendChild(s);
+}
+
+/** Sang câu tiếp theo, hoặc sang màn hình tổng kết nếu đã hết câu hỏi. */
+function goNext() {
+  if (!state || state.phase !== "playing" || !state.locked) return;  // chống bấm liên tục
+  if (state.index + 1 >= state.items.length) {
+    finishGame();
+  } else {
+    state.index++;
+    renderQuestion();
+  }
+}
+
+/* ============ 6. MÀN HÌNH TỔNG KẾT ============ */
+function finishGame() {
+  stopTimer();
+  state.phase = "done";
+  state.finishedAt = Date.now();
+  renderResult();
+  showScreen("result");
+}
+
+function renderResult() {
+  const total = state.items.length;
+  const maxScore = total * CONFIG.pointsPerCorrect;
+  const correct = state.results.filter(r => r.status === "correct").length;
+  const wrong = total - correct;
+  const percent = total ? Math.round((correct * 100) / total) : 0;
+  const stars = calcStars(state.score, maxScore);
+
+  $("resName").textContent = state.name;
+  $("resScore").textContent = "";
+  $("resScore").append(document.createTextNode(state.score), Object.assign(document.createElement("small"), { textContent: " / " + maxScore + " điểm" }));
+  $("resCorrect").textContent = correct + "/" + total;
+  $("resWrong").textContent = String(wrong);
+  $("resPercent").textContent = percent + "%";
+  $("resTime").textContent = formatDuration(state.finishedAt - state.startedAt);
+  $("resComment").textContent = getComment(stars);
+
+  const starBox = $("resStars");
+  starBox.textContent = "";
+  starBox.setAttribute("aria-label", "Đạt " + stars + " trên 3 sao");
+  for (let i = 0; i < 3; i++) starBox.appendChild(starIcon(i < stars));
+  const cnt = document.createElement("span");
+  cnt.className = "count";
+  cnt.setAttribute("aria-hidden", "true");
+  cnt.textContent = stars + "/3 sao";
+  starBox.appendChild(cnt);
+
+  const rb = $("reviewBtn");
+  rb.setAttribute("aria-expanded", "false");
+  $("reviewBox").hidden = true;
+  renderReview();
+}
+
+/** Tạo biểu tượng ngôi sao (đầy nếu đạt, rỗng nếu chưa đạt). */
+function starIcon(filled) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS(ns, "path");
+  p.setAttribute("d", "M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z");
+  p.setAttribute("stroke", "var(--gold)");
+  p.setAttribute("stroke-width", "1.6");
+  p.setAttribute("stroke-linejoin", "round");
+  p.setAttribute("fill", filled ? "var(--gold)" : "none");
+  svg.appendChild(p);
+  return svg;
+}
+
+/** Dựng danh sách câu sai / chưa hoàn thành. */
+function renderReview() {
+  const box = $("reviewBox");
+  box.textContent = "";
+  const wrongs = state.results.map((r, i) => ({ r: r, no: i + 1 })).filter(x => x.r.status !== "correct");
+
+  const h = document.createElement("h2");
+  h.textContent = "Các câu cần xem lại";
+  box.appendChild(h);
+
+  if (!wrongs.length) {
+    const p = document.createElement("p");
+    p.className = "review-empty";
+    p.textContent = "Tuyệt vời! Bạn đã trả lời đúng tất cả các câu hỏi, không có câu nào cần xem lại.";
+    box.appendChild(p);
+    return;
+  }
+  wrongs.forEach(x => {
+    const item = x.r.item;
+    const card = document.createElement("article");
+    card.className = "review-item";
+
+    const q = document.createElement("h3");
+    q.textContent = "Câu " + x.no + ". " + item.question;
+    const yours = document.createElement("p");
+    yours.className = "yours";
+    yours.textContent = x.r.chosen === null
+      ? "Bạn chưa trả lời (hết giờ)."
+      : "Bạn đã chọn: " + LETTERS[x.r.chosen] + ". " + item.options[x.r.chosen];
+    const right = document.createElement("p");
+    right.className = "right";
+    right.textContent = "Đáp án đúng: " + LETTERS[item.answer] + ". " + item.options[item.answer];
+    const why = document.createElement("p");
+    why.className = "why";
+    why.textContent = item.explanation;
+
+    card.append(q, yours, right, why);
+    box.appendChild(card);
+  });
+}
+
+/** Bật/tắt danh sách xem lại câu sai. */
+function toggleReview() {
+  const box = $("reviewBox");
+  box.hidden = !box.hidden;
+  $("reviewBtn").setAttribute("aria-expanded", String(!box.hidden));
+  if (!box.hidden) box.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+/** Chơi lại: xóa toàn bộ trạng thái cũ và về màn hình khởi động (giữ sẵn tên đã nhập). */
+function playAgain() {
+  stopTimer();
+  state = null;
+  $("reviewBox").hidden = true;
+  $("nameError").textContent = "";
+  showScreen("start");
+  $("playerName").focus({ preventScroll: true });
+}
+
+/* ============ 7. PHÍM TẮT ============ */
+document.addEventListener("keydown", function (e) {
+  if (!state || state.phase !== "playing") return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const map = { a: 0, b: 1, c: 2, d: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
+  const key = e.key.toLowerCase();
+  if (!state.locked && Object.prototype.hasOwnProperty.call(map, key)) {
+    e.preventDefault();
+    selectOption(map[key]);
+  } else if (state.locked && key === "enter") {
+    // Nếu đang focus vào một nút thì để nút tự xử lý, tránh chạy hai lần.
+    const el = document.activeElement;
+    if (el && el.tagName === "BUTTON") return;
+    e.preventDefault();
+    goNext();
+  }
+});
+
+/* ============ 8. KHỞI TẠO ============ */
+$("startForm").addEventListener("submit", handleStart);
+$("nextBtn").addEventListener("click", goNext);
+$("reviewBtn").addEventListener("click", toggleReview);
+$("againBtn").addEventListener("click", playAgain);
+$("playerName").addEventListener("input", function () { $("nameError").textContent = ""; });
+drawDrum();
+setupStartScreen();
+</script>
+
+</body></html>

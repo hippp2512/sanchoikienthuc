@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bài 10: Năng lượng tái tạo và một số công nghệ thu năng lượng tái tạo – video 3D 45 giây</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#06030f;--ink:#f4efff;--g:#3fd18a;--y:#ffd36e;--b:#4aa8ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',system-ui,'Segoe UI',sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;max-height:100vh;overflow:hidden;background:#0a0620;container-type:inline-size}
+canvas{display:block;width:100%;height:100%}
+.lb{position:absolute;transform:translate(-50%,-100%);font-size:1.5cqw;font-weight:600;padding:.3cqw 1.1cqw;border-radius:99px;background:rgba(8,4,24,.8);border:1px solid currentColor;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .5s}
+#chip{position:absolute;left:3cqw;top:3cqw;font-size:1.6cqw;font-weight:600;padding:.6cqw 1.5cqw;border-radius:99px;background:rgba(8,4,24,.72);border:1px solid currentColor;opacity:0;transition:opacity .5s,color .5s;max-width:72%}
+#title{position:absolute;left:3cqw;top:3cqw;font-weight:700;font-size:3.4cqw;line-height:1.2;transition:opacity 1s;text-shadow:0 0 2cqw #000;max-width:82%}
+#title small{display:block;font-weight:400;font-size:1.6cqw;opacity:.85;margin-top:.5cqw}
+#sub{position:absolute;left:50%;bottom:5cqw;transform:translateX(-50%);width:86%;text-align:center;font-size:1.9cqw;line-height:1.45;font-weight:600;padding:.6cqw 1.5cqw;border-radius:1cqw;background:rgba(6,3,15,.8);opacity:0;transition:opacity .35s}
+#bar{position:absolute;left:0;bottom:0;height:.6cqw;width:0;background:linear-gradient(90deg,var(--y),var(--b),var(--g))}
+#ctl{position:absolute;right:2cqw;bottom:1.4cqw}
+button{font:inherit;color:var(--ink);background:rgba(10,4,24,.7);border:1px solid rgba(244,239,255,.4);border-radius:99px;padding:.4cqw 1.4cqw;font-size:1.4cqw;cursor:pointer}
+button:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqw;background:rgba(6,3,15,.55);text-align:center;padding:0 6cqw}
+#start h1{margin:0;font-size:3.4cqw}
+#start p{margin:0;font-size:1.8cqw;opacity:.85}
+#start button{font-size:2.2cqw;padding:1cqw 3cqw;background:var(--g);color:#032010;border:0;font-weight:700}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="title">Năng lượng tái tạo và một số công nghệ thu năng lượng tái tạo<small>Chuyên đề 3 · Bài 10 · Vật lí 10</small></div>
+  <div id="chip"></div>
+  <div id="sub"></div>
+  <div id="bar"></div>
+  <div id="ctl"><button id="mute" aria-label="Bật hoặc tắt nhạc">Tắt nhạc</button></div>
+  <div id="start">
+    <h1>Khai thác năng lượng tái tạo như thế nào?</h1>
+    <p>Video 3D · 45 giây · có phụ đề tiếng Việt và nhạc nền</p>
+    <button id="play">Phát video</button>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const DUR=45,$=id=>document.getElementById(id),stage=$('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.insertBefore(renderer.domElement,stage.firstChild);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a0620);
+const cam=new THREE.PerspectiveCamera(42,16/9,.1,600);
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+scene.add(new THREE.AmbientLight(0xaaa0ff,.8));
+const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(10,20,15);scene.add(dl);
+const sp=new Float32Array(1800*3);
+for(let i=0;i<1800;i++){const r=90+Math.random()*60,a=Math.random()*6.28,e=Math.random()*3.14;sp[i*3]=120+r*2*Math.sin(e)*Math.cos(a);sp[i*3+1]=r*Math.cos(e);sp[i*3+2]=-60-Math.abs(r*Math.sin(e)*Math.sin(a))}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xe8dcff,size:.6,transparent:true,opacity:.8})));
+
+const M=(c,e,o)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:e==null?.15:e,roughness:.7,transparent:o!=null,opacity:o==null?1:o,side:THREE.DoubleSide});
+const bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d),cy=(r,h,s)=>new THREE.CylinderGeometry(r,r,h,s||16),sph=r=>new THREE.SphereGeometry(r,14,14);
+const Mesh=(g,c,x,y,z,e,o,par)=>{const m=new THREE.Mesh(g,M(c,e,o));m.position.set(x,y,z);(par||scene).add(m);return m};
+const grp=X=>{const g=new THREE.Group();g.position.x=X;scene.add(g);return g};
+const LB=[],U=[];
+function lab(t,x,y,z,a,b,c){const e=document.createElement('div');e.className='lb';e.style.color=c;e.textContent=t;stage.appendChild(e);LB.push({e,p:new THREE.Vector3(x,y,z),a,b})}
+const lerp=(a,b,t)=>a+(b-a)*t,sm3=x=>x*x*(3-2*x),c01=x=>Math.min(1,Math.max(0,x));
+const rotor=(par,x,y,z,col,len)=>{const r=new THREE.Group();r.position.set(x,y,z);par.add(r);for(let k=0;k<3;k++){const pv=new THREE.Group();pv.rotation.z=k*2.094;r.add(pv);Mesh(bx(.22,len,.06),col,0,len/2,0,.3,null,pv)}Mesh(sph(.18),0xdfe6f5,0,0,0,.3,null,r);return r};
+
+// ===== I. Phân loại nguồn năng lượng (x = 0) =====
+{const g=grp(0),P=(geo,c,x,y,z,e,o)=>Mesh(geo,c,x,y,z,e,o,g);
+ P(sph(.9),0xffa23e,0,0,0,.9);P(sph(.7),0xe0524a,-5,0,0,.6);P(sph(.7),0x3fd18a,5,0,0,.6);
+ const link=(a,b,c)=>g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]),new THREE.LineBasicMaterial({color:c})));
+ link([0,0,0],[-5,0,0],0xe0524a);link([0,0,0],[5,0,0],0x3fd18a);
+ lab('Nguồn năng lượng',0,1.9,0,5.2,11,'#ffa23e');lab('Không tái tạo',-5,1.6,0,5.6,11,'#ff7a6e');lab('Tái tạo',5,1.6,0,5.6,11,'#3fd18a');
+ const IT=[['Nhiên liệu hoá thạch',-9.5,2.4,0x30303c],['Nhiên liệu hạt nhân',-9.5,-2.4,0xffd33e],['Năng lượng sinh học',11,4.5,0x3fd18a],['Bức xạ mặt trời',11,3,0xffd33e],['Gió',11,1.5,0xdfe6f5],['Nước chảy',11,0,0x2a8cff],['Địa nhiệt',11,-1.5,0xc07a3a],['Nhiệt đại dương',11,-3,0x4adcc0],['Hydrogen',11,-4.5,0xffffff]];
+ const its=IT.map((d,i)=>{const m=P(i%2?new THREE.OctahedronGeometry(.5):bx(.7,.7,.7),d[3],d[1],d[2],0,.5);const s=d[1]>0?5:-5;
+  link([s,0,0],[d[1],d[2],0],d[3]);lab(d[0],d[1]+(d[1]>0?3.4:0),d[2]+.6,0,5.8+.35*i,11,i<2?'#ff9a8f':'#9ff0c8');return m});
+ U.push(t=>its.forEach((m,i)=>{m.scale.setScalar(Math.max(.001,sm3(c01((t-5.4-.35*i)/.6))));m.rotation.y=t*.8}))}
+
+// ===== IV.1 Thuỷ điện (x = 40) =====
+{const X=40,g=grp(X),P=(geo,c,x,y,z,e,o)=>Mesh(geo,c,x,y,z,e,o,g);
+ P(bx(16,.5,8),0x3a3566,0,-.25,0,.1);P(bx(4.5,3.4,5.5),0x2a8cff,-5,1.2,0,.3,.85);P(bx(.9,3.8,5.5),0x9a9fb5,-2.5,1.4,0,.2);
+ const a=[-2,2.6],b=[1.6,1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),pp=P(cy(.3,L,10),0x6a708a,(a[0]+b[0])/2,(a[1]+b[1])/2,0,.2);pp.rotation.z=Math.atan2(b[1]-a[1],b[0]-a[0])-Math.PI/2;
+ const tb=new THREE.Group();tb.position.set(2,.8,0);g.add(tb);for(let k=0;k<6;k++){const pv=new THREE.Group();pv.rotation.z=k*1.047;tb.add(pv);Mesh(bx(.15,.8,.5),0x4adcc0,0,.5,0,.4,null,pv)}
+ P(bx(1.2,1.1,1.1),0xe0524a,4,.55,0,.4);P(bx(4,.1,1.4),0x2a8cff,6,.05,0,.4,.9);
+ const dr=[...Array(16)].map(()=>P(sph(.12),0x9fe0ff,0,0,0,.8));
+ U.push(t=>{tb.rotation.z=-t*4;dr.forEach((d,i)=>{const u=(t*.5+i/16)%1;d.position.set(lerp(a[0],b[0],u),lerp(a[1],b[1],u),Math.sin(i*5)*.2)})});
+ lab('Thế năng của nước',X-5.5,4.4,0,11.4,16,'#9fe0ff');lab('Động năng làm quay tuabin',X+.5,3.1,0,12.4,16,'#4adcc0');lab('Máy phát điện (cảm ứng điện từ)',X+6.5,2.4,0,13.4,16,'#ffd36e')}
+
+// ===== IV.2 Nhiên liệu sinh học (x = 80) =====
+{const X=80,g=grp(X),P=(geo,c,x,y,z,e,o)=>Mesh(geo,c,x,y,z,e,o,g);
+ P(bx(16,.5,8),0x3a3566,0,-.25,0,.1);P(bx(1.8,.9,.8),0xf2f2f2,-6,1,0,.2);P(bx(.6,.6,.6),0xf2f2f2,-4.9,1.2,0,.2);[-6.6,-5.4].forEach(x=>[-.25,.25].forEach(z=>P(bx(.15,.6,.15),0x2a2a34,x,.35,z,.1)));
+ const dome=P(new THREE.SphereGeometry(2,24,12,0,6.283,0,Math.PI/2),0x7a8a5a,0,0,0,.3,.55);
+ P(cy(.12,3.2,8),0xdfe6f5,0,0,0,0);P(cy(.1,3.2,8),0xb0b8d0,2.9,1.3,0,.2).rotation.z=Math.PI/2;
+ P(bx(1.6,1.6,1.2),0xe0524a,5.2,.8,0,.4);const bulb=P(sph(.35),0xffe14a,5.2,2.4,0,1);
+ const dung=[...Array(6)].map(()=>P(sph(.15),0x6b4a2b,0,0,0,.2)),bub=[...Array(10)].map(()=>P(sph(.12),0xb9ff8a,0,0,0,.9)),gas=[...Array(6)].map(()=>P(sph(.1),0xd8ff5a,0,0,0,1));
+ U.push(t=>{dung.forEach((d,i)=>{const u=(t*.4+i/6)%1;d.position.set(lerp(-5.8,-1,u),lerp(.5,.2,u),.45)});
+  bub.forEach((b,i)=>{const u=(t*.5+i*.31)%1;b.position.set(Math.sin(i*7)*1,.3+u*1.2,Math.cos(i*5)*.8)});
+  gas.forEach((d,i)=>{const u=(t*.5+i/6)%1;d.position.set(lerp(1.2,4.4,u),1.3,0)});bulb.scale.setScalar(.9+.2*Math.sin(t*8))});
+ lab('Phân thải, chất hữu cơ',X-5,2.9,0,16.4,21,'#d9b38c');lab('Hầm biogas: khí methane',X,3.5,0,17.4,21,'#b9ff8a');lab('Máy phát điện biogas',X+5.2,3.1,0,18.4,21,'#ffd36e')}
+
+// ===== IV.3 Năng lượng mặt trời (x = 120) =====
+{const X=120,g=grp(X),P=(geo,c,x,y,z,e,o)=>Mesh(geo,c,x,y,z,e,o,g);
+ P(bx(16,.5,8),0x3a3566,0,-.25,0,.1);const sun=P(sph(1.2),0xffd36e,0,9,-2,1);
+ const rays=[-4.5,0,4.5].map(x=>{const r=P(cy(.05,8,6),0xffd36e,x/2,4.8,-1,1,.5);r.rotation.z=Math.atan2(x,8)*-1;return r});
+ const bowl=P(new THREE.SphereGeometry(1.3,28,14,0,6.283,0,1.15),0xcfd6e6,-4.5,1.3,0,.3);bowl.rotation.x=-.5;
+ const pot=P(cy(.22,.3,12),0x2a2a34,-4.5,1.95,-.35,.2),glow=P(sph(.2),0xff8a2a,-4.5,2.2,-.35,1);
+ const tg=new THREE.Group();tg.position.set(0,1.1,.3);tg.rotation.x=-.85;g.add(tg);for(let k=-2;k<=2;k++)Mesh(cy(.12,2.2,10),0xbfe6ff,k*.45,0,0,.3,.6,tg);
+ const tank=P(cy(.45,2.4,16),0x4aa8ff,0,2.3,-.7,.3);tank.rotation.z=Math.PI/2;
+ const pv=P(bx(2.4,.1,1.6),0x1f4fa8,4.5,1.2,0,.5);pv.rotation.x=-.6;[-.6,0,.6].forEach(x=>{const l=Mesh(bx(.03,.12,1.6),0xbfd6ff,x,.01,0,.6,null,pv)});P(cy(.08,1.2,8),0x9a9fb5,4.5,.5,.3,.2);
+ const c0=new THREE.Color(0x4aa8ff),c1=new THREE.Color(0xff5a3a);
+ U.push(t=>{rays.forEach((r,i)=>r.material.opacity=.3+.3*Math.sin(t*4+i));glow.scale.setScalar(.8+.5*Math.abs(Math.sin(t*6)));
+  tank.material.color.copy(c0).lerp(c1,sm3(c01((t-23)/4)));tank.material.emissive.copy(tank.material.color)});
+ lab('Bếp mặt trời: tới 200 °C',X-4.5,3.8,0,21.6,28,'#ffb066');lab('Máy nước nóng: đối lưu nhiệt',X,4.8,0,23,28,'#9fe0ff');lab('Pin quang điện: 50–200 W',X+4.5,3.6,0,24.5,28,'#8fb0ff')}
+
+// ===== IV.4 Năng lượng gió (x = 160) =====
+{const X=160,g=grp(X),P=(geo,c,x,y,z,e,o)=>Mesh(geo,c,x,y,z,e,o,g);
+ P(bx(18,.5,8),0x3a3566,0,-.25,0,.1);
+ const rs=[[-5,4.5],[0,5.5],[5,4.5]].map((d,i)=>{P(cy(.12,d[1],10),0xdfe6f5,d[0],d[1]/2,0,.2);P(bx(.5,.4,.8),0xdfe6f5,d[0],d[1],-.1,.2);return rotor(g,d[0],d[1],.4,0xffffff,2.2)});
+ const ws=[...Array(24)].map(()=>{const w=P(cy(.03,.9,6),0xcfe9ff,0,0,0,.8,.7);w.rotation.z=Math.PI/2;return w});
+ U.push(t=>{rs.forEach((r,i)=>r.rotation.z=-t*(2.4+i*.4));ws.forEach((w,i)=>w.position.set(-9+((t*3+i*1.7)%18),1+(i*.37)%5.5,-1.5+(i*.53)%3.5))});
+ lab('Gió làm quay cánh quạt',X-5,6.4,0,28.4,33,'#cfe9ff');lab('Cánh quạt → tuabin → điện năng',X,8,0,29.4,33,'#ffd36e');lab('Trụ cao đón gió mạnh, ít gió bất thường',X+5,6.4,0,30.4,33,'#9ff0c8')}
+
+// ===== IV.5 Năng lượng đại dương (x = 200) =====
+{const X=200,g=grp(X),P=(geo,c,x,y,z,e,o)=>Mesh(geo,c,x,y,z,e,o,g);
+ P(bx(16,.5,8),0x1a2a5a,0,-3.7,0,.1);
+ const wg=new THREE.PlaneGeometry(15,8,30,16);wg.rotateX(-Math.PI/2);const sea=new THREE.Mesh(wg,M(0x2a8cff,.35,.85));g.add(sea);
+ const pa=wg.attributes.position,wy=(x,z,t)=>.25*Math.sin(x*.8+t*2)+.15*Math.sin(z*1.1+t*1.5);
+ const buoy=P(sph(.45),0xff8a45,-4,0,0,.6);
+ P(cy(.15,2.6,8),0x9a9fb5,0,-2.4,0,.2);const tr=rotor(g,0,-1.2,.3,0x4adcc0,1.1);
+ P(bx(.9,1.6,.9),0xff6a5a,5,-.2,0,.5,.8);P(bx(.9,2.4,.9),0x2a5ad0,5,-2.2,0,.5,.8);
+ U.push(t=>{for(let i=0;i<pa.count;i++)pa.setY(i,wy(pa.getX(i),pa.getZ(i),t));pa.needsUpdate=true;buoy.position.y=wy(-4,0,t)+.2;tr.rotation.z=-t*3});
+ lab('Sóng: động năng và thế năng',X-4,2,0,33.5,38,'#ffb066');lab('Thuỷ triều: dòng nước quay tuabin',X,3.1,0,34.5,38,'#4adcc0');lab('Nhiệt đại dương: chênh lệch nhiệt độ',X+5,2.2,0,35.5,38,'#ff9a8f');
+ lab('Chưa triển khai rộng rãi do chi phí đầu tư tốn kém',X,5,0,36.5,38,'#ffd36e')}
+
+// ===== IV.6 Năng lượng địa nhiệt (x = 240) =====
+{const X=240,g=grp(X),P=(geo,c,x,y,z,e,o)=>Mesh(geo,c,x,y,z,e,o,g);
+ P(bx(16,4,6),0x5a3a2a,0,-2,0,.1,.5);[-4,-1,2,5].forEach((x,i)=>P(bx(2.2,.8,3),0xff5a2a,x,-3.5,0,.8+.2*i*0));
+ P(cy(.25,3.8,10),0xdfe6f5,-2,-1.4,0,.2);const hp=P(cy(.2,2,10),0xdfe6f5,-1,.6,0,.2);hp.rotation.z=Math.PI/2;
+ P(bx(2.2,1.5,1.6),0x8a8fa8,1.2,.75,0,.2);P(cy(.1,3.5,6),0x9a9fb5,5,1.7,0,.2);P(bx(1.6,.1,.1),0x9a9fb5,5,3.2,0,.2);
+ const pt=[...Array(20)].map(()=>P(sph(.13),0xffb066,0,0,0,1)),pl=[...Array(8)].map(()=>P(sph(.4),0xffffff,0,0,0,.3,.6));
+ U.push(t=>{pt.forEach((p,i)=>{const u=(t*.3+i/20)%1;if(u<.6)p.position.set(-2,lerp(-3.3,.6,u/.6),0);else p.position.set(lerp(-2,.2,(u-.6)/.4),.6,0);p.material.color.setHex(u<.6?0xffb066:0xffffff);p.material.emissive.copy(p.material.color)});
+  pl.forEach((p,i)=>{const u=(t*.35+i/8)%1;p.position.set(1.2+Math.sin(i*3)*.3,1.7+u*2.2,0);p.scale.setScalar(.6+u);p.material.opacity=(1-u)*.5})});
+ lab('Nhiệt từ đá nóng dưới lòng đất',X-4,-1.2,0,38.4,45,'#ffb066');lab('Hơi nước quay tuabin',X+1.2,3.9,0,39.8,45,'#ffffff');lab('Krafla (Iceland): nhà máy địa nhiệt từ năm 1977',X+3,5.2,0,41.2,45,'#3fd18a')}
+
+const CK=[[0,-6,5,28,2,0,0],[5,2,2,24,2,0,0],[11,2,2,24,2,0,0],[12.6,40,6,15,40,1.5,0],[16,40,6,15,40,1.5,0],[17.6,81,6,15,81,1,0],[21,81,6,15,81,1,0],[22.6,120,6,16,120,1.5,0],[28,120,6,16,120,1.5,0],[29.6,160,6,17,160,3,0],[33,160,6,17,160,3,0],[34.6,200,6,15,200,0,0],[38,200,6,15,200,0,0],[39.6,240,5,15,240,-.5,0],[45,241,5.5,16,240,-.5,0]];
+function camAt(t){let i=0;while(i<CK.length-2&&t>CK[i+1][0])i++;const a=CK[i],b=CK[i+1],u=sm3(c01((t-a[0])/(b[0]-a[0]))),v=j=>lerp(a[j],b[j],u);
+ cam.position.set(v(1),v(2),v(3));cam.lookAt(v(4),v(5),v(6));cam.updateMatrixWorld()}
+const CHIP=[[0,'I. Năng lượng tái tạo và không tái tạo','#3fd18a'],[11,'IV. Công nghệ thu năng lượng tái tạo · 1. Thuỷ điện','#4aa8ff'],[16,'IV. Công nghệ · 2. Nhiên liệu sinh học','#b9ff8a'],[21,'IV. Công nghệ · 3. Năng lượng mặt trời','#ffd36e'],[28,'IV. Công nghệ · 4. Năng lượng gió','#cfe9ff'],[33,'IV. Công nghệ · 5. Năng lượng đại dương','#4adcc0'],[38,'IV. Công nghệ · 6. Năng lượng địa nhiệt','#ffb066']];
+const subs=[[0,5,'Làm thế nào để khai thác được nguồn năng lượng tái tạo thay thế năng lượng hoá thạch?'],
+[5,11,'Năng lượng tái tạo đến từ các nguồn vô hạn như Mặt Trời, gió, mưa, thuỷ triều, sóng và địa nhiệt. Than đá, dầu mỏ, hạt nhân là năng lượng không tái tạo.'],
+[11,16,'Thuỷ điện: dòng nước từ đập chảy xuống làm quay tuabin máy phát điện, nhờ hiện tượng cảm ứng điện từ.'],
+[16,21,'Nhiên liệu sinh học: khí sinh học (biogas) là methane tạo ra từ quá trình phân huỷ chất thải của động vật và chất hữu cơ.'],
+[21,28,'Năng lượng mặt trời: bếp dùng gương cầu lõm hội tụ ánh nắng, máy nước nóng dựa trên đối lưu nhiệt, pin quang điện biến đổi trực tiếp năng lượng mặt trời thành điện năng.'],
+[28,33,'Năng lượng gió: tuabin gió đặt trên trụ cao, cánh quạt quay làm quay máy phát điện.'],
+[33,38,'Năng lượng đại dương gồm thuỷ triều, sóng và nhiệt đại dương, nhưng chưa được triển khai rộng rãi do chi phí đầu tư tốn kém.'],
+[38,45,'Năng lượng địa nhiệt lấy từ đá nóng, nước nóng dưới lòng đất. Năng lượng tái tạo có tiềm năng thay thế nhiên liệu hoá thạch và tránh hậu quả có hại cho môi trường.']];
+const sub=$('sub'),chip=$('chip'),title=$('title'),bar=$('bar');
+function frame(t){
+ U.forEach(f=>f(t));camAt(t);
+ LB.forEach(l=>{const q=l.p.clone().project(cam);l.e.style.left=(q.x*.5+.5)*100+'%';l.e.style.top=(-q.y*.5+.5)*100+'%';l.e.style.opacity=(t>=l.a&&t<l.b)?1:0});
+ let ci=0;CHIP.forEach((c,i)=>{if(t>=c[0])ci=i});
+ chip.textContent=CHIP[ci][1];chip.style.color=CHIP[ci][2];chip.style.opacity=t>=5?1:0;
+ title.style.opacity=t<5?1:0;
+ const s=subs.find(x=>t>=x[0]&&t<x[1]);
+ if(s){if(sub.textContent!==s[2])sub.textContent=s[2];sub.style.opacity=1}else sub.style.opacity=0;
+ bar.style.width=(t/DUR*100)+'%';
+ renderer.render(scene,cam);
+}
+
+let ac,master,muted=false;
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function music(){
+ ac=new (window.AudioContext||window.webkitAudioContext)();
+ master=ac.createGain();master.connect(ac.destination);
+ const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;lp.connect(master);
+ const dly=ac.createDelay();dly.delayTime.value=.375;const fb=ac.createGain();fb.gain.value=.4;dly.connect(fb);fb.connect(dly);dly.connect(lp);
+ const t0=ac.currentTime+.1,lv=muted?0:.5;
+ master.gain.setValueAtTime(0,t0);master.gain.linearRampToValueAtTime(lv,t0+3);
+ master.gain.setValueAtTime(lv,t0+DUR-3);master.gain.linearRampToValueAtTime(0,t0+DUR);
+ const ch=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],cl2=5.625;
+ function note(ty,f,st,d,v,dst){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;
+  g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(v,st+Math.min(.6,d*.3));g.gain.exponentialRampToValueAtTime(.0001,st+d);
+  o.connect(g);g.connect(dst);o.start(st);o.stop(st+d+.05)}
+ for(let i=0;i<8;i++){const c=ch[i%4],st=t0+i*cl2;
+  c.forEach(n=>{note('sawtooth',mtof(n),st,cl2+.8,.05,lp);note('sawtooth',mtof(n)*1.004,st,cl2+.8,.04,lp)});
+  note('sine',mtof(c[0]-24),st,cl2,.22,lp);
+  for(let j=0;j<12;j++){const n=c[j%3]+(j%6>=3?12:0)+12,s2=st+j*.46875;
+   if(s2<t0+DUR-1){note('triangle',mtof(n),s2,.4,.07,lp);note('triangle',mtof(n),s2,.4,.05,dly)}}}}
+
+let playing=false,t0ms=0;
+function loop(){if(!playing)return;const t=Math.min(DUR,(performance.now()-t0ms)/1000);frame(t);
+ if(t>=DUR){playing=false;$('play').textContent='Phát lại';$('start').style.display='flex';return}
+ requestAnimationFrame(loop)}
+$('play').onclick=()=>{if(ac){try{ac.close()}catch(e){}}try{music()}catch(e){}
+ $('start').style.display='none';playing=true;t0ms=performance.now();loop()};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Bật nhạc':'Tắt nhạc';
+ if(ac&&master){master.gain.cancelScheduledValues(ac.currentTime);master.gain.value=muted?0:.5}};
+frame(0);
+})();
+</script>
+</body>
+</html>

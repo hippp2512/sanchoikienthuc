@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NUCLEAR LAB: GIẢI MÃ PHÒNG THÍ NGHIỆM HẠT NHÂN - VẬT LÝ 12</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter & Fira Code -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Inter:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        nuke: {
+                            dark: '#080c14',
+                            card: '#0f172a',
+                            border: '#1e293b',
+                            amber: '#ffb703',
+                            amberGlow: '#ffaa00',
+                            cyan: '#00f0ff',
+                            red: '#ef4444',
+                            green: '#10b981',
+                            purple: '#a855f7'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #080c14;
+            color: #f1f5f9;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Glassmorphism & Glow Effects */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 183, 3, 0.2);
+        }
+        .glow-amber {
+            box-shadow: 0 0 18px rgba(255, 183, 3, 0.35), inset 0 0 8px rgba(255, 183, 3, 0.15);
+        }
+        .glow-cyan {
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.35), inset 0 0 8px rgba(0, 240, 255, 0.15);
+        }
+        .text-glow-amber {
+            text-shadow: 0 0 10px rgba(255, 183, 3, 0.7);
+        }
+        .text-glow-cyan {
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.7);
+        }
+
+        /* Sci-Fi Buttons */
+        .nuke-btn {
+            position: relative;
+            transition: all 0.2s ease;
+            clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+        }
+        .nuke-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.25);
+        }
+        .nuke-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Shake animation for incorrect answer */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.45s ease-in-out;
+        }
+
+        /* Particle Canvas */
+        #atom-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Formula display styling */
+        .formula-box {
+            background-color: #030712;
+            border-left: 4px solid #ffb703;
+            font-family: 'Fira Code', monospace;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative bg-nuke-dark text-slate-100">
+
+    <!-- Atom Particle Background -->
+    <canvas id="atom-canvas"></canvas>
+
+    <!-- Main Content Wrapper -->
+    <div class="relative z-10 min-h-screen flex flex-col justify-between max-w-5xl mx-auto w-full p-4 sm:p-6">
+        
+        <!-- HEADER / NAVBAR -->
+        <header class="flex justify-between items-center py-3 border-b border-nuke-border/80 mb-4 glass-panel px-4 rounded-xl">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-nuke-amber to-nuke-cyan flex items-center justify-center font-bold text-nuke-dark text-xl shadow-lg glow-amber">
+                    <i class="fa-solid fa-atom"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-nuke-amber to-nuke-cyan">
+                        NUCLEAR LAB ESCAPE
+                    </h1>
+                    <p class="text-xs text-slate-400">Vật lý 12 • GDPT 2018: Vật lý Hạt nhân</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <button id="sound-toggle" onclick="toggleSound()" class="px-3 py-1.5 rounded-md bg-nuke-card border border-nuke-border hover:border-nuke-amber text-xs flex items-center space-x-2 transition">
+                    <i id="sound-icon" class="fa-solid fa-volume-high text-nuke-amber"></i>
+                    <span id="sound-text" class="hidden sm:inline">Âm thanh: BẬT</span>
+                </button>
+                <button onclick="openTeacherModal()" class="px-3 py-1.5 rounded-md bg-nuke-card border border-nuke-border hover:border-nuke-cyan text-xs flex items-center space-x-2 text-nuke-cyan transition">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span class="hidden sm:inline">Chế độ Giáo viên</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN SCREEN CONTAINER -->
+        <main class="flex-1 flex flex-col justify-center my-auto">
+            
+            <!-- 1. START SCREEN -->
+            <section id="screen-start" class="w-full max-w-3xl mx-auto text-center py-6">
+                <div class="inline-block px-4 py-1.5 rounded-full bg-nuke-amber/10 border border-nuke-amber/40 text-nuke-amber text-xs font-semibold mb-6 tracking-widest uppercase glow-amber">
+                    <i class="fa-solid fa-shield-halved mr-2"></i>Thử thách Escape Room & Lab Mô Phỏng
+                </div>
+                
+                <h2 class="text-4xl sm:text-6xl font-black mb-4 tracking-tight leading-none text-white">
+                    GIẢI MÃ PHÒNG THÍ NGHIỆM <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-nuke-amber via-amber-300 to-nuke-cyan text-glow-amber">
+                        HẠT NHÂN 12
+                    </span>
+                </h2>
+                
+                <p class="text-slate-300 max-w-xl mx-auto text-sm sm:text-base mb-8 font-light leading-relaxed">
+                    Hệ thống lò phản ứng nguyên tử gặp sự cố phong tỏa! Hãy vượt qua 3 Trạm giải mã kiến thức Vật lý hạt nhân (Độ hụt khối, Phản ứng hạt nhân, Bán rã) để kích hoạt mã giải nhiệt an toàn.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <button onclick="startGame()" class="nuke-btn w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-nuke-amber to-amber-600 text-nuke-dark font-black text-lg tracking-wider hover:from-amber-300 shadow-lg shadow-nuke-amber/20">
+                        <i class="fa-solid fa-radiation mr-2"></i> BẮT ĐẦU GIẢI MÃ
+                    </button>
+                    <button onclick="showScreen('instructions')" class="nuke-btn w-full sm:w-auto px-6 py-4 bg-nuke-card border border-nuke-border hover:border-nuke-cyan text-slate-200 font-bold text-base">
+                        <i class="fa-solid fa-book-bookmark mr-2 text-nuke-cyan"></i> HƯỚNG DẪN CHƠI
+                    </button>
+                </div>
+
+                <!-- Station Preview Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mt-10 text-xs text-left">
+                    <div class="glass-panel p-3 rounded-lg border-l-4 border-nuke-amber">
+                        <div class="font-bold text-nuke-amber mb-1"><i class="fa-solid fa-circle-1 mr-1"></i> Trạm 1</div>
+                        <div class="text-white font-semibold">Cấu tạo & Độ hụt khối</div>
+                        <div class="text-slate-400 text-[11px] mt-0.5">Tính toán Δm, E_lk, A, Z</div>
+                    </div>
+                    <div class="glass-panel p-3 rounded-lg border-l-4 border-nuke-cyan">
+                        <div class="font-bold text-nuke-cyan mb-1"><i class="fa-solid fa-circle-2 mr-1"></i> Trạm 2</div>
+                        <div class="text-white font-semibold">Định luật Bảo toàn</div>
+                        <div class="text-slate-400 text-[11px] mt-0.5">Cân bằng phản ứng hạt nhân</div>
+                    </div>
+                    <div class="glass-panel p-3 rounded-lg border-l-4 border-nuke-purple">
+                        <div class="font-bold text-nuke-purple mb-1"><i class="fa-solid fa-circle-3 mr-1"></i> Trạm 3</div>
+                        <div class="text-white font-semibold">Tỏa/Thu Năng lượng & Bán rã</div>
+                        <div class="text-slate-400 text-[11px] mt-0.5">Mô phỏng N(t) = N₀·2^(-t/T)</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. INSTRUCTIONS SCREEN -->
+            <section id="screen-instructions" class="hidden w-full max-w-3xl mx-auto glass-panel p-6 sm:p-8 rounded-xl glow-amber">
+                <div class="flex items-center justify-between border-b border-nuke-border pb-4 mb-6">
+                    <h3 class="text-xl font-bold text-nuke-amber flex items-center">
+                        <i class="fa-solid fa-scroll mr-3"></i> LUẬT CHƠI & MỤC TIÊU SƯ PHẠM
+                    </h3>
+                    <button onclick="showScreen('start')" class="text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-4 text-sm text-slate-300">
+                    <div class="p-4 rounded-lg bg-nuke-dark/80 border border-nuke-border">
+                        <h4 class="font-bold text-nuke-amber mb-1 flex items-center">
+                            <i class="fa-solid fa-key mr-2"></i> Thử thách Escape Room
+                        </h4>
+                        <p class="text-xs sm:text-sm text-slate-400">
+                            Bạn cần hoàn thành lần lượt 10 bài toán hạt nhân chia làm 3 Trạm giải mã. Mỗi câu trả lời đúng sẽ cung cấp điểm năng lượng để kích hoạt mã khóa phòng Lab.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-lg bg-nuke-dark/80 border border-nuke-border">
+                            <h4 class="font-bold text-nuke-cyan mb-2 flex items-center">
+                                <i class="fa-solid fa-calculator mr-2"></i> Công thức & Đơn vị
+                            </h4>
+                            <ul class="list-disc list-inside space-y-1 text-xs text-slate-400">
+                                <li>Độ hụt khối: <span class="text-nuke-cyan font-mono">Δm = [Z·mₚ + (A-Z)·mₙ] - m_X</span></li>
+                                <li>Năng lượng liên kết: <span class="text-nuke-cyan font-mono">E_lk = Δm · c²</span></li>
+                                <li>Quy đổi: <span class="text-nuke-amber font-mono">1 u = 931.5 MeV/c²</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="p-4 rounded-lg bg-nuke-dark/80 border border-nuke-border">
+                            <h4 class="font-bold text-nuke-red mb-2 flex items-center">
+                                <i class="fa-solid fa-heart-pulse mr-2"></i> Năng lượng Core (HP)
+                            </h4>
+                            <ul class="list-disc list-inside space-y-1 text-xs text-slate-400">
+                                <li>Hệ thống có <span class="text-nuke-red font-bold">3 HP Core</span>. Trả lời sai mất 1 HP.</li>
+                                <li>Combo đúng liên tiếp nhân đôi điểm thưởng.</li>
+                                <li>Có lời giải chi tiết giúp nắm vững kiến thức sau mỗi câu.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center">
+                    <button onclick="startGame()" class="nuke-btn px-8 py-3 bg-gradient-to-r from-nuke-amber to-nuke-cyan text-nuke-dark font-black tracking-wider text-base">
+                        VÀO PHÒNG THÍ NGHIỆM
+                    </button>
+                </div>
+            </section>
+
+            <!-- 3. GAMEPLAY SCREEN -->
+            <section id="screen-gameplay" class="hidden w-full max-w-4xl mx-auto">
+                <!-- HUD TOP BAR -->
+                <div class="glass-panel rounded-xl p-4 mb-4 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <!-- Station & Question Count -->
+                        <div class="flex items-center space-x-3">
+                            <span id="hud-station-tag" class="px-3 py-1 bg-nuke-amber/20 border border-nuke-amber text-nuke-amber font-mono font-bold text-xs rounded">
+                                TRẠM 1: CẤU TẠO HẠT NHÂN
+                            </span>
+                            <span id="hud-q-count" class="text-xs text-slate-300 font-semibold">
+                                Câu 1/10
+                            </span>
+                        </div>
+
+                        <!-- HP Cores -->
+                        <div class="flex items-center space-x-1.5" id="hud-hp-container">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <!-- Score & Streak -->
+                        <div class="flex items-center space-x-4">
+                            <div class="text-right">
+                                <div class="text-[10px] text-slate-400 uppercase tracking-widest">ĐIỂM NĂNG LƯỢNG</div>
+                                <div id="hud-score" class="text-xl font-black font-mono text-nuke-amber text-glow-amber">0</div>
+                            </div>
+                            <div class="text-right border-l border-nuke-border pl-4">
+                                <div class="text-[10px] text-slate-400 uppercase tracking-widest">COMBO</div>
+                                <div id="hud-streak" class="text-xl font-black font-mono text-nuke-cyan">x1.0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Countdown Bar -->
+                    <div class="mt-3 w-full bg-nuke-dark/90 h-2 rounded-full overflow-hidden border border-nuke-border">
+                        <div id="hud-timer-bar" class="h-full bg-gradient-to-r from-nuke-amber to-nuke-cyan transition-all duration-200 w-full"></div>
+                    </div>
+                </div>
+
+                <!-- MAIN QUESTION CARD -->
+                <div class="glass-panel rounded-xl p-5 sm:p-7 shadow-2xl relative border border-nuke-border">
+                    
+                    <!-- Topic & Level Badge -->
+                    <div class="flex items-center justify-between mb-3">
+                        <span id="q-topic" class="text-xs font-semibold uppercase tracking-wider text-nuke-cyan">
+                            <i class="fa-solid fa-atom mr-1.5"></i> Độ hụt khối & Năng lượng liên kết
+                        </span>
+                        <span id="q-timer-text" class="text-xs font-mono text-slate-400">
+                            Thời gian: <span id="timer-seconds" class="text-nuke-amber font-bold">30</span>s
+                        </span>
+                    </div>
+
+                    <!-- Question Text -->
+                    <h3 id="q-text" class="text-base sm:text-lg font-bold text-slate-100 mb-4 leading-relaxed">
+                        Hạt nhân Helium $^{4}_{2}He$ có khối lượng 4.0015 u. Biết $m_p = 1.0073\,u$, $m_n = 1.0087\,u$. Độ hụt khối $\Delta m$ của hạt nhân Helium là bao nhiêu?
+                    </h3>
+
+                    <!-- Physics Formula / Math Display Box -->
+                    <div id="q-code-block" class="formula-box p-4 rounded-md mb-6 hidden">
+                        <div id="q-code" class="text-xs sm:text-sm text-amber-300 font-mono overflow-x-auto leading-relaxed"></div>
+                    </div>
+
+                    <!-- Answer Options -->
+                    <div id="q-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Options generated dynamically -->
+                    </div>
+
+                    <!-- Hint area -->
+                    <div id="q-hint-container" class="mt-5 pt-3 border-t border-nuke-border/60 hidden">
+                        <p class="text-xs text-slate-400 flex items-center">
+                            <i class="fa-solid fa-lightbulb text-nuke-amber mr-2"></i>
+                            <span id="q-hint-text">Gợi ý: Sử dụng công thức Δm = Z·m_p + (A - Z)·m_n - m_He</span>
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. FEEDBACK MODAL -->
+            <div id="modal-feedback" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
+                <div id="feedback-card" class="bg-nuke-card border-2 border-nuke-amber w-full max-w-lg rounded-xl p-6 shadow-2xl transition-all transform">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div id="fb-icon-bg" class="w-12 h-12 rounded-full bg-nuke-amber/20 flex items-center justify-center text-2xl text-nuke-amber">
+                            <i id="fb-icon" class="fa-solid fa-check"></i>
+                        </div>
+                        <div>
+                            <h4 id="fb-title" class="text-xl font-black text-nuke-amber">MÃ GIẢI TẮT CHÍNH XÁC!</h4>
+                            <p id="fb-subtitle" class="text-xs text-slate-300">+150 Điểm năng lượng</p>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Explanation Box -->
+                    <div class="bg-nuke-dark/90 border border-nuke-border rounded-lg p-4 mb-6">
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
+                            <i class="fa-solid fa-graduation-cap text-nuke-cyan mr-1"></i> BƯỚC GIẢI & LÝ THUYẾT
+                        </div>
+                        <p id="fb-explanation" class="text-xs sm:text-sm text-slate-300 leading-relaxed font-mono">
+                            Δm = Z·m_p + (A-Z)·m_n - m_X = 2·1.0073 + 2·1.0087 - 4.0015 = 0.0305 u.
+                        </p>
+                    </div>
+
+                    <button id="fb-next-btn" onclick="nextQuestion()" class="nuke-btn w-full py-3 bg-gradient-to-r from-nuke-amber to-amber-600 text-nuke-dark font-black tracking-wider text-sm">
+                        CÂU TIẾP THEO <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5. RESULTS / VICTORY SCREEN -->
+            <section id="screen-results" class="hidden w-full max-w-3xl mx-auto glass-panel p-6 sm:p-8 rounded-xl shadow-2xl">
+                <div class="text-center mb-6">
+                    <div id="res-badge-icon" class="w-20 h-20 mx-auto rounded-full bg-gradient-to-tr from-nuke-amber to-nuke-cyan p-1 mb-3 glow-amber">
+                        <div class="w-full h-full bg-nuke-dark rounded-full flex items-center justify-center text-3xl text-nuke-amber">
+                            <i id="res-icon" class="fa-solid fa-radiation"></i>
+                        </div>
+                    </div>
+                    <h3 id="res-title" class="text-3xl font-black text-white tracking-tight">ĐÃ GIẢI MÃ LÒ PHẢN ỨNG!</h3>
+                    <p id="res-rank" class="text-sm font-bold text-nuke-amber mt-1">Danh hiệu: Chuyên gia Vật lý Hạt nhân 12</p>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                    <div class="bg-nuke-dark/80 border border-nuke-border p-3 rounded-lg text-center">
+                        <div class="text-[10px] text-slate-400 uppercase">TỔNG ĐIỂM</div>
+                        <div id="res-score" class="text-xl font-mono font-bold text-nuke-amber">1,850</div>
+                    </div>
+                    <div class="bg-nuke-dark/80 border border-nuke-border p-3 rounded-lg text-center">
+                        <div class="text-[10px] text-slate-400 uppercase">ĐÚNG / TỔNG</div>
+                        <div id="res-accuracy-count" class="text-xl font-mono font-bold text-nuke-green">9/10</div>
+                    </div>
+                    <div class="bg-nuke-dark/80 border border-nuke-border p-3 rounded-lg text-center">
+                        <div class="text-[10px] text-slate-400 uppercase">TỶ LỆ CHÍNH XÁC</div>
+                        <div id="res-accuracy-percent" class="text-xl font-mono font-bold text-nuke-cyan">90%</div>
+                    </div>
+                    <div class="bg-nuke-dark/80 border border-nuke-border p-3 rounded-lg text-center">
+                        <div class="text-[10px] text-slate-400 uppercase">COMBO CAO NHẤT</div>
+                        <div id="res-max-streak" class="text-xl font-mono font-bold text-nuke-purple">5x</div>
+                    </div>
+                </div>
+
+                <!-- Pedagogical Learning Analysis -->
+                <div class="bg-nuke-dark/90 border border-nuke-border rounded-lg p-4 mb-6">
+                    <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2 flex items-center">
+                        <i class="fa-solid fa-chart-pie text-nuke-cyan mr-2"></i> Đánh giá kiến thức & Khuyên đọc SGK
+                    </h4>
+                    <div id="res-analysis-list" class="space-y-2 text-xs text-slate-300">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="startGame()" class="nuke-btn flex-1 py-3 bg-gradient-to-r from-nuke-amber to-amber-600 text-nuke-dark font-black tracking-wider text-sm">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> THỬ LẠI PHÒNG LAB
+                    </button>
+                    <button onclick="toggleAnswerReviewModal()" class="nuke-btn flex-1 py-3 bg-nuke-dark border border-nuke-cyan text-nuke-cyan hover:bg-nuke-cyan/10 font-bold text-sm">
+                        <i class="fa-solid fa-list-check mr-2"></i> XEM ĐÁP ÁN & BƯỚC GIẢI
+                    </button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="text-center py-3 border-t border-nuke-border/50 text-xs text-slate-500 mt-6">
+            <p>Ứng dụng Escape Room Vật lý 12 • Chương trình GDPT 2018 (Chủ đề Vật lý Hạt nhân)</p>
+        </footer>
+    </div>
+
+    <!-- TEACHER MODE MODAL -->
+    <div id="modal-teacher" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
+        <div class="bg-nuke-card border border-nuke-cyan w-full max-w-2xl rounded-xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-nuke-border pb-3 mb-4">
+                <h3 class="text-lg font-bold text-nuke-cyan flex items-center">
+                    <i class="fa-solid fa-sliders mr-2"></i> CÀI ĐẶT DẠY HỌC - BẢNG GIÁO VIÊN
+                </h3>
+                <button onclick="closeTeacherModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Thời gian mỗi câu (giây):</label>
+                        <select id="cfg-time" class="w-full bg-nuke-dark border border-nuke-border rounded p-2 text-xs text-slate-200 outline-none focus:border-nuke-amber">
+                            <option value="20">20 Giây (Thi đấu nhanh)</option>
+                            <option value="40" selected>40 Giây (Tiêu chuẩn tính toán)</option>
+                            <option value="60">60 Giây (Học sinh giải chậm)</option>
+                            <option value="0">Không giới hạn</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Số lượng bài tập trong lượt:</label>
+                        <select id="cfg-qcount" class="w-full bg-nuke-dark border border-nuke-border rounded p-2 text-xs text-slate-200 outline-none focus:border-nuke-amber">
+                            <option value="5">5 Bài tập ngắn</option>
+                            <option value="10" selected>10 Bài tập (Trọn bộ 3 Trạm)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Hiển thị Gợi ý (Hint):</label>
+                        <select id="cfg-hints" class="w-full bg-nuke-dark border border-nuke-border rounded p-2 text-xs text-slate-200 outline-none focus:border-nuke-amber">
+                            <option value="true" selected>Cho phép xem gợi ý</option>
+                            <option value="false">Tắt gợi ý (Kiểm tra nghiêm ngặt)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Năng lượng Core HP:</label>
+                        <select id="cfg-hp" class="w-full bg-nuke-dark border border-nuke-border rounded p-2 text-xs text-slate-200 outline-none focus:border-nuke-amber">
+                            <option value="3" selected>3 Mạng (Mặc định)</option>
+                            <option value="5">5 Mạng (Ôn luyện)</option>
+                            <option value="1">1 Mạng (Thử thách sinh tồn)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-nuke-border">
+                    <h4 class="text-xs font-bold text-nuke-amber uppercase tracking-wider mb-2">
+                        Ngân hàng 10 Bài tập Vật lý 12 Hạt nhân chuẩn GDPT 2018
+                    </h4>
+                    <div id="teacher-qbank-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 text-right">
+                <button onclick="saveTeacherConfig()" class="nuke-btn px-6 py-2.5 bg-nuke-amber text-nuke-dark font-black text-xs rounded">
+                    LƯU CÀI ĐẶT & LÀM MỚI GAME
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ANSWER REVIEW MODAL -->
+    <div id="modal-answer-review" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
+        <div class="bg-nuke-card border border-nuke-amber w-full max-w-3xl rounded-xl p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-nuke-border pb-3 mb-4">
+                <h3 class="text-lg font-bold text-nuke-amber flex items-center">
+                    <i class="fa-solid fa-list-check mr-2"></i> CHI TIẾT LỜI GIẢI VẬT LÝ HẠT NHÂN
+                </h3>
+                <button onclick="toggleAnswerReviewModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div id="review-list-container" class="space-y-4 text-xs sm:text-sm">
+                <!-- Generated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT SECTION -->
+    <script>
+        /* ==========================================================================
+           1. QUESTION BANK - VẬT LÝ 12: CHỦ ĐỀ HẠT NHÂN NGUYÊN TỬ (GDPT 2018)
+           ========================================================================== */
+        const QUESTION_BANK = [
+            {
+                id: 1,
+                station: "Trạm 1: Cấu tạo Hạt nhân",
+                level: "Nhận biết",
+                topic: "Cấu tạo hạt nhân & Thành phần Proton, Neutron",
+                question: "Hạt nhân Uranium ²³⁸₉₂U có bao nhiêu hạt proton và bao nhiêu hạt neutron?",
+                code: "Ký hiệu hạt nhân: ²³⁸₉₂U\nZ = Số proton, A = Số nuclôn",
+                options: [
+                    "Z = 92 proton, N = 146 neutron",
+                    "Z = 146 proton, N = 92 neutron",
+                    "Z = 92 proton, N = 238 neutron",
+                    "Z = 238 proton, N = 92 neutron"
+                ],
+                correct: 0,
+                explanation: "Số proton Z = 92. Số neutron N = A - Z = 238 - 92 = 146 neutron.",
+                hint: "Số neutron N được tính bằng số khối A trừ đi số hiệu nguyên tử Z (N = A - Z)."
+            },
+            {
+                id: 2,
+                station: "Trạm 1: Cấu tạo Hạt nhân",
+                level: "Thông hiểu",
+                topic: "Độ hụt khối Δm",
+                question: "Hạt nhân Helium ⁴₂He có m_He = 4.0015 u. Cho m_p = 1.0073 u, m_n = 1.0087 u. Độ hụt khối Δm của hạt nhân này là bao nhiêu?",
+                code: "Δm = Z·m_p + (A - Z)·m_n - m_X",
+                options: [
+                    "0.0305 u",
+                    "0.0145 u",
+                    "0.0450 u",
+                    "0.0030 u"
+                ],
+                correct: 0,
+                explanation: "Δm = 2·m_p + 2·m_n - m_He = 2(1.0073) + 2(1.0087) - 4.0015 = 2.0146 + 2.0174 - 4.0015 = 0.0305 u.",
+                hint: "Thay Z = 2 proton và N = 2 neutron vào công thức độ hụt khối Δm."
+            },
+            {
+                id: 3,
+                station: "Trạm 1: Cấu tạo Hạt nhân",
+                level: "Vận dụng",
+                topic: "Năng lượng liên kết E_lk",
+                question: "Biết độ hụt khối của hạt nhân ⁴₂He là Δm = 0.0305 u. Lấy 1 u = 931.5 MeV/c². Năng lượng liên kết E_lk của hạt nhân Helium là bao nhiêu?",
+                code: "E_lk = Δm · c² = Δm · 931.5 (MeV)",
+                options: [
+                    "28.41 MeV",
+                    "14.20 MeV",
+                    "7.10 MeV",
+                    "32.50 MeV"
+                ],
+                correct: 0,
+                explanation: "E_lk = Δm · 931.5 = 0.0305 · 931.5 ≈ 28.41 MeV.",
+                hint: "Năng lượng liên kết E_lk = Δm (u) × 931.5 (MeV/u)."
+            },
+            {
+                id: 4,
+                station: "Trạm 2: Phản ứng Hạt nhân",
+                level: "Thông hiểu",
+                topic: "Định luật bảo toàn số khối A và điện tích Z",
+                question: "Cho phản ứng hạt nhân: ¹₄₇N + ⁴₂He → ¹₇₈O + X. Hạt X là hạt gì?",
+                code: "Bảo toàn số khối A: 14 + 4 = 17 + A_X\nBảo toàn điện tích Z: 7 + 2 = 8 + Z_X",
+                options: [
+                    "Proton (¹₁p)",
+                    "Neutron (¹₀n)",
+                    "Electron (⁰₋₁e)",
+                    "Alpha (⁴₂He)"
+                ],
+                correct: 0,
+                explanation: "A_X = 14 + 4 - 17 = 1. Z_X = 7 + 2 - 8 = 1. Hạt có A=1, Z=1 chính là proton (¹₁p).",
+                hint: "Cân bằng tổng số khối (A) và tổng điện tích (Z) hai bên vế phản ứng."
+            },
+            {
+                id: 5,
+                station: "Trạm 2: Phản ứng Hạt nhân",
+                level: "Vận dụng",
+                topic: "Phân rã Alpha α và Beta- β⁻",
+                question: "Hạt nhân ²³⁸₉₂U biến đổi thành ²₀₆₈₂Pb sau một chuỗi phân rã α và β⁻. Chuỗi phân rã gồm bao nhiêu hạt α và bao nhiêu hạt β⁻?",
+                code: "²³⁸₉₂U → ²₀₆₈₂Pb + x·⁴₂α + y·⁰₋₁β⁻",
+                options: [
+                    "8 hạt α và 6 hạt β⁻",
+                    "6 hạt α và 8 hạt β⁻",
+                    "4 hạt α và 2 hạt β⁻",
+                    "10 hạt α và 4 hạt β⁻"
+                ],
+                correct: 0,
+                explanation: "Bảo toàn A: 238 = 206 + 4x ⇒ 4x = 32 ⇒ x = 8 hạt α. Bảo toàn Z: 92 = 82 + 8(2) + y(-1) ⇒ 92 = 98 - y ⇒ y = 6 hạt β⁻.",
+                hint: "Tính x từ bảo toàn số khối A trước, sau đó thay x vào bảo toàn điện tích Z để tìm y."
+            },
+            {
+                id: 6,
+                station: "Trạm 2: Phản ứng Hạt nhân",
+                level: "Vận dụng cao",
+                topic: "Năng lượng tỏa/thu trong phản ứng",
+                question: "Cho phản ứng: A + B → C + D. Biết tổng khối lượng các hạt trước phản ứng m_trước = 37.950 u và sau phản ứng m_sau = 37.930 u. Phản ứng này tỏa hay thu bao nhiêu năng lượng?",
+                code: "ΔE = (m_trước - m_sau) · c²\n1 u = 931.5 MeV/c²",
+                options: [
+                    "Tỏa năng lượng 18.63 MeV",
+                    "Thu năng lượng 18.63 MeV",
+                    "Tỏa năng lượng 9.31 MeV",
+                    "Thu năng lượng 9.31 MeV"
+                ],
+                correct: 0,
+                explanation: "Vì m_trước > m_sau nên phản ứng TỎA năng lượng. ΔE = (37.950 - 37.930) · 931.5 = 0.020 · 931.5 = 18.63 MeV.",
+                hint: "m_trước > m_sau ⇒ Tỏa năng lượng. Lấy độ chênh lệch khối lượng nhân với 931.5."
+            },
+            {
+                id: 7,
+                station: "Trạm 3: Chu kỳ Bán rã",
+                level: "Thông hiểu",
+                topic: "Định luật phóng xạ & Chu kỳ bán rã T",
+                question: "Một chất phóng xạ có chu kỳ bán rã T = 5 ngày. Sau 15 ngày, lượng chất phóng xạ còn lại bằng bao nhiêu phần trăm lượng ban đầu?",
+                code: "N(t) = N₀ · 2^(-t / T)",
+                options: [
+                    "12.5%",
+                    "25%",
+                    "50%",
+                    "6.25%"
+                ],
+                correct: 0,
+                explanation: "Số chu kỳ t/T = 15/5 = 3. Tỷ lệ còn lại = (1/2)³ = 1/8 = 12.5%.",
+                hint: "15 ngày tương ứng với 3 chu kỳ bán rã. Mỗi chu kỳ giảm đi một nửa."
+            },
+            {
+                id: 8,
+                station: "Trạm 3: Chu kỳ Bán rã",
+                level: "Vận dụng",
+                topic: "Tính khối lượng chất phóng xạ bị phân rã",
+                question: "Ban đầu có 100g chất phóng xạ I-131 có chu kỳ bán rã 8 ngày. Khối lượng I-131 BỊ PHÂN RÃ (mất đi) sau 24 ngày là bao nhiêu?",
+                code: "Δm = m₀ · [1 - 2^(-t/T)]",
+                options: [
+                    "87.5 g",
+                    "12.5 g",
+                    "75.0 g",
+                    "50.0 g"
+                ],
+                correct: 0,
+                explanation: "t/T = 24/8 = 3. Khối lượng còn lại m = 100 · (1/2)³ = 12.5g. Khối lượng BỊ PHÂN RÃ = 100 - 12.5 = 87.5g.",
+                hint: "Chú ý câu hỏi hỏi khối lượng BỊ PHÂN RÃ (Δm = m₀ - m_còn_lại)."
+            },
+            {
+                id: 9,
+                station: "Trạm 3: Chu kỳ Bán rã",
+                level: "Vận dụng cao",
+                topic: "Phản ứng nhiệt hạch & Phân hạch",
+                question: "Phát biểu nào sau đây về phản ứng phân hạch và phản ứng nhiệt hạch là ĐÚNG?",
+                code: "So sánh Phân hạch (Fission) & Nhiệt hạch (Fusion)",
+                options: [
+                    "Tính theo cùng một đơn vị khối lượng nhiên liệu, phản ứng nhiệt hạch tỏa ra năng lượng lớn hơn phản ứng phân hạch.",
+                    "Phản ứng phân hạch xảy ra ở nhiệt độ cực cao hàng chục triệu độ K.",
+                    "Phản ứng nhiệt hạch là sự kết hợp của hai hạt nhân rất nặng thành một hạt nhân nhẹ hơn.",
+                    "Phản ứng phân hạch không tạo ra bất kỳ chất thải phóng xạ nào."
+                ],
+                correct: 0,
+                explanation: "Tính trên 1 đơn vị khối lượng (1 kg), phản ứng nhiệt hạch (tổng hợp hạt nhân nhẹ) tỏa ra năng lượng lớn hơn nhiều so với phân hạch (bẻ gãy hạt nhân nặng).",
+                hint: "Nhiệt hạch sử dụng nhiên liệu hydro/deuterium tỏa ra năng lượng rất lớn trên mỗi gram nhiên liệu."
+            },
+            {
+                id: 10,
+                station: "Trạm 3: Chu kỳ Bán rã",
+                level: "Vận dụng cao",
+                topic: "Năng lượng liên kết riêng E_lkr",
+                question: "Cho ba hạt nhân X, Y, Z có năng lượng liên kết riêng lần lượt là 7.1 MeV/nuclôn, 8.5 MeV/nuclôn và 7.6 MeV/nuclôn. Hạt nhân nào BỀN VỮNG NHẤT?",
+                code: "E_lkr = E_lk / A (Năng lượng liên kết riêng)",
+                options: [
+                    "Hạt nhân Y",
+                    "Hạt nhân X",
+                    "Hạt nhân Z",
+                    "Cả ba hạt nhân bền vững như nhau"
+                ],
+                correct: 0,
+                explanation: "Năng lượng liên kết riêng E_lkr đặc trưng cho mức độ bền vững của hạt nhân. E_lkr càng lớn thì hạt nhân càng bền vững. Y có E_lkr = 8.5 MeV/nuclôn lớn nhất nên bền vững nhất.",
+                hint: "Hạt nhân có năng lượng liên kết riêng (E_lk / A) càng LỚN thì càng BỀN VỮNG."
+            }
+        ];
+
+        /* ==========================================================================
+           2. AUDIO SYNTHESIZER (WEB AUDIO API)
+           ========================================================================== */
+        class SoundManager {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+            }
+
+            playTone(freq = 440, duration = 0.1, type = 'sine') {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch(e) {}
+            }
+
+            playCorrect() {
+                if (!this.enabled) return;
+                this.playTone(440, 0.1, 'triangle'); // A4
+                setTimeout(() => this.playTone(554.37, 0.1, 'triangle'), 80); // C#5
+                setTimeout(() => this.playTone(659.25, 0.25, 'triangle'), 160); // E5
+            }
+
+            playWrong() {
+                if (!this.enabled) return;
+                this.playTone(200, 0.15, 'sawtooth');
+                setTimeout(() => this.playTone(150, 0.25, 'sawtooth'), 120);
+            }
+
+            playClick() {
+                this.playTone(750, 0.04, 'sine');
+            }
+
+            playVictory() {
+                if (!this.enabled) return;
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((n, i) => {
+                    setTimeout(() => this.playTone(n, 0.2, 'triangle'), i * 110);
+                });
+            }
+        }
+
+        const sound = new SoundManager();
+
+        function toggleSound() {
+            sound.enabled = !sound.enabled;
+            const icon = document.getElementById('sound-icon');
+            const text = document.getElementById('sound-text');
+            if (sound.enabled) {
+                icon.className = 'fa-solid fa-volume-high text-nuke-amber';
+                text.textContent = 'Âm thanh: BẬT';
+                sound.playClick();
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-500';
+                text.textContent = 'Âm thanh: TẮT';
+            }
+        }
+
+        /* ==========================================================================
+           3. GAME STATE MANAGEMENT
+           ========================================================================== */
+        const gameState = {
+            activeQuestions: [],
+            currentIndex: 0,
+            score: 0,
+            streak: 0,
+            maxStreak: 0,
+            hp: 3,
+            maxHp: 3,
+            timePerQuestion: 40,
+            showHints: true,
+            timer: null,
+            timeLeft: 40,
+            userAnswers: [],
+            startTime: 0
+        };
+
+        /* ==========================================================================
+           4. NAVIGATION & SCREEN LOGIC
+           ========================================================================== */
+        function showScreen(screenId) {
+            sound.playClick();
+            const screens = ['start', 'instructions', 'gameplay', 'results'];
+            screens.forEach(id => {
+                const el = document.getElementById(`screen-${id}`);
+                if (el) {
+                    if (id === screenId) el.classList.remove('hidden');
+                    else el.classList.add('hidden');
+                }
+            });
+        }
+
+        function startGame() {
+            const qCount = parseInt(document.getElementById('cfg-qcount').value) || 10;
+            gameState.timePerQuestion = parseInt(document.getElementById('cfg-time').value);
+            gameState.showHints = document.getElementById('cfg-hints').value === 'true';
+            gameState.maxHp = parseInt(document.getElementById('cfg-hp').value) || 3;
+            
+            gameState.hp = gameState.maxHp;
+            gameState.score = 0;
+            gameState.streak = 0;
+            gameState.maxStreak = 0;
+            gameState.currentIndex = 0;
+            gameState.userAnswers = [];
+            
+            const shuffled = [...QUESTION_BANK].sort(() => 0.5 - Math.random());
+            gameState.activeQuestions = shuffled.slice(0, qCount);
+
+            showScreen('gameplay');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (gameState.currentIndex >= gameState.activeQuestions.length || gameState.hp <= 0) {
+                endGame();
+                return;
+            }
+
+            const q = gameState.activeQuestions[gameState.currentIndex];
+            gameState.startTime = Date.now();
+
+            // HUD updates
+            document.getElementById('hud-station-tag').textContent = q.station.toUpperCase();
+            document.getElementById('hud-q-count').textContent = `Câu ${gameState.currentIndex + 1}/${gameState.activeQuestions.length}`;
+            document.getElementById('hud-score').textContent = gameState.score.toLocaleString();
+            
+            let streakMult = 1.0;
+            if (gameState.streak >= 4) streakMult = 2.0;
+            else if (gameState.streak >= 2) streakMult = 1.5;
+            document.getElementById('hud-streak').textContent = `x${streakMult.toFixed(1)}`;
+            
+            renderHP();
+
+            // Question Card Content
+            document.getElementById('q-topic').innerHTML = `<i class="fa-solid fa-atom mr-1.5"></i> ${q.topic} (${q.level})`;
+            document.getElementById('q-text').textContent = q.question;
+
+            // Math Formula Container
+            const codeBlock = document.getElementById('q-code-block');
+            const codeEl = document.getElementById('q-code');
+            if (q.code) {
+                codeEl.textContent = q.code;
+                codeBlock.classList.remove('hidden');
+            } else {
+                codeBlock.classList.add('hidden');
+            }
+
+            // Hint
+            const hintContainer = document.getElementById('q-hint-container');
+            if (gameState.showHints && q.hint) {
+                document.getElementById('q-hint-text').textContent = `Gợi ý: ${q.hint}`;
+                hintContainer.classList.remove('hidden');
+            } else {
+                hintContainer.classList.add('hidden');
+            }
+
+            // Answer Options
+            const container = document.getElementById('q-options-container');
+            container.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `nuke-btn w-full p-4 bg-nuke-dark/90 border border-nuke-border hover:border-nuke-amber text-left rounded-lg transition duration-200 flex items-start space-x-3 group`;
+                btn.onclick = () => handleAnswer(idx);
+
+                const label = String.fromCharCode(65 + idx);
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded bg-nuke-card border border-nuke-border group-hover:border-nuke-amber text-nuke-amber font-bold flex items-center justify-center text-xs flex-shrink-0 font-mono">
+                        ${label}
+                    </span>
+                    <span class="text-xs sm:text-sm text-slate-200 font-mono mt-0.5 group-hover:text-white leading-relaxed">
+                        ${escapeHtml(opt)}
+                    </span>
+                `;
+                container.appendChild(btn);
+            });
+
+            startTimer();
+        }
+
+        function renderHP() {
+            const container = document.getElementById('hud-hp-container');
+            container.innerHTML = '';
+            for (let i = 0; i < gameState.maxHp; i++) {
+                const heart = document.createElement('i');
+                if (i < gameState.hp) {
+                    heart.className = 'fa-solid fa-heart text-nuke-red text-sm glow-pink';
+                } else {
+                    heart.className = 'fa-solid fa-heart text-slate-700 text-sm';
+                }
+                container.appendChild(heart);
+            }
+        }
+
+        /* ==========================================================================
+           5. TIMER LOGIC
+           ========================================================================== */
+        function startTimer() {
+            clearInterval(gameState.timer);
+            const timerSecondsEl = document.getElementById('timer-seconds');
+            const timerBarEl = document.getElementById('hud-timer-bar');
+
+            if (gameState.timePerQuestion <= 0) {
+                document.getElementById('q-timer-text').textContent = 'Thời gian: Vô hạn';
+                timerBarEl.style.width = '100%';
+                return;
+            }
+
+            gameState.timeLeft = gameState.timePerQuestion;
+            timerSecondsEl.textContent = gameState.timeLeft;
+            timerBarEl.style.width = '100%';
+
+            gameState.timer = setInterval(() => {
+                gameState.timeLeft--;
+                timerSecondsEl.textContent = gameState.timeLeft;
+                
+                const pct = (gameState.timeLeft / gameState.timePerQuestion) * 100;
+                timerBarEl.style.width = `${pct}%`;
+
+                if (gameState.timeLeft <= 5) {
+                    sound.playTone(320, 0.05, 'sine');
+                }
+
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timer);
+                    handleAnswer(-1); // Timeout
+                }
+            }, 1000);
+        }
+
+        /* ==========================================================================
+           6. ANSWER EVALUATION & FEEDBACK
+           ========================================================================== */
+        function handleAnswer(selectedIndex) {
+            clearInterval(gameState.timer);
+            const currentQ = gameState.activeQuestions[gameState.currentIndex];
+            const isCorrect = (selectedIndex === currentQ.correct);
+            const timeSpent = Math.max(1, Math.round((Date.now() - gameState.startTime) / 1000));
+
+            gameState.userAnswers.push({
+                question: currentQ,
+                selectedIndex: selectedIndex,
+                isCorrect: isCorrect,
+                timeSpent: timeSpent
+            });
+
+            const modal = document.getElementById('modal-feedback');
+            const card = document.getElementById('feedback-card');
+            const iconBg = document.getElementById('fb-icon-bg');
+            const icon = document.getElementById('fb-icon');
+            const title = document.getElementById('fb-title');
+            const subtitle = document.getElementById('fb-subtitle');
+            const explanation = document.getElementById('fb-explanation');
+
+            if (isCorrect) {
+                sound.playCorrect();
+                gameState.streak++;
+                if (gameState.streak > gameState.maxStreak) {
+                    gameState.maxStreak = gameState.streak;
+                }
+
+                let basePoints = 100;
+                if (currentQ.level === "Thông hiểu") basePoints = 150;
+                if (currentQ.level === "Vận dụng") basePoints = 200;
+                if (currentQ.level === "Vận dụng cao") basePoints = 300;
+
+                let speedBonus = 0;
+                if (gameState.timePerQuestion > 0) {
+                    speedBonus = Math.round((gameState.timeLeft / gameState.timePerQuestion) * 50);
+                }
+
+                let streakMult = 1.0;
+                if (gameState.streak >= 4) streakMult = 2.0;
+                else if (gameState.streak >= 2) streakMult = 1.5;
+
+                const addedPoints = Math.round((basePoints + speedBonus) * streakMult);
+                gameState.score += addedPoints;
+
+                card.className = "bg-nuke-card border-2 border-nuke-amber w-full max-w-lg rounded-xl p-6 shadow-2xl transition-all transform";
+                iconBg.className = "w-12 h-12 rounded-full bg-nuke-amber/20 flex items-center justify-center text-2xl text-nuke-amber";
+                icon.className = "fa-solid fa-check";
+                title.className = "text-xl font-black text-nuke-amber";
+                title.textContent = "MÃ GIẢI TẮT CHÍNH XÁC!";
+                subtitle.textContent = `+${addedPoints} Năng lượng (Thời gian: ${timeSpent}s | Combo x${streakMult.toFixed(1)})`;
+
+            } else {
+                sound.playWrong();
+                gameState.streak = 0;
+                gameState.hp--;
+                renderHP();
+
+                const gameplayCard = document.querySelector('#screen-gameplay > div:nth-child(2)');
+                if (gameplayCard) {
+                    gameplayCard.classList.add('animate-shake');
+                    setTimeout(() => gameplayCard.classList.remove('animate-shake'), 450);
+                }
+
+                card.className = "bg-nuke-card border-2 border-nuke-red w-full max-w-lg rounded-xl p-6 shadow-2xl transition-all transform";
+                iconBg.className = "w-12 h-12 rounded-full bg-nuke-red/20 flex items-center justify-center text-2xl text-nuke-red";
+                icon.className = "fa-solid fa-xmark";
+                title.className = "text-xl font-black text-nuke-red";
+                title.textContent = selectedIndex === -1 ? "HẾT GIỜ GIẢI MÃ!" : "MÃ KHÓA CHƯA ĐÚNG!";
+                subtitle.textContent = `Mất 1 HP Core | Đáp án đúng: ${String.fromCharCode(65 + currentQ.correct)}`;
+            }
+
+            explanation.textContent = currentQ.explanation;
+            modal.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            sound.playClick();
+            document.getElementById('modal-feedback').classList.add('hidden');
+            gameState.currentIndex++;
+            loadQuestion();
+        }
+
+        /* ==========================================================================
+           7. END GAME & PEDAGOGICAL ANALYTICS
+           ========================================================================== */
+        function endGame() {
+            clearInterval(gameState.timer);
+            showScreen('results');
+
+            const totalQ = gameState.userAnswers.length;
+            const correctCount = gameState.userAnswers.filter(a => a.isCorrect).length;
+            const accuracyPct = totalQ > 0 ? Math.round((correctCount / totalQ) * 100) : 0;
+
+            document.getElementById('res-score').textContent = gameState.score.toLocaleString();
+            document.getElementById('res-accuracy-count').textContent = `${correctCount}/${totalQ}`;
+            document.getElementById('res-accuracy-percent').textContent = `${accuracyPct}%`;
+            document.getElementById('res-max-streak').textContent = `x${gameState.maxStreak}`;
+
+            const rankEl = document.getElementById('res-rank');
+            const iconEl = document.getElementById('res-icon');
+            const titleEl = document.getElementById('res-title');
+
+            if (gameState.hp <= 0) {
+                titleEl.textContent = "SỰ CỐ LÒ PHẢN ỨNG!";
+                titleEl.className = "text-3xl font-black text-nuke-red tracking-tight";
+                rankEl.textContent = "Danh hiệu: Thực tập sinh Lab (Cần Ôn Lại Lý Thuyết)";
+                rankEl.className = "text-sm font-bold text-nuke-red mt-1";
+                iconEl.className = "fa-solid fa-triangle-exclamation text-nuke-red";
+            } else {
+                sound.playVictory();
+                titleEl.textContent = "ĐÃ GIẢI MÃ LÒ PHẢN ỨNG!";
+                titleEl.className = "text-3xl font-black text-white tracking-tight";
+                
+                if (accuracyPct >= 90) {
+                    rankEl.textContent = "Danh hiệu: Kỹ sư Trưởng Vật lý Hạt nhân (Xuất sắc)";
+                    rankEl.className = "text-sm font-bold text-nuke-amber mt-1 text-glow-amber";
+                    iconEl.className = "fa-solid fa-atom text-nuke-amber";
+                } else if (accuracyPct >= 70) {
+                    rankEl.textContent = "Danh hiệu: Kỹ sư Vận hành Phòng Lab (Khá)";
+                    rankEl.className = "text-sm font-bold text-nuke-cyan mt-1";
+                    iconEl.className = "fa-solid fa-certificate text-nuke-cyan";
+                } else {
+                    rankEl.textContent = "Danh hiệu: Trợ lý Thí nghiệm Hạt nhân (Trung bình)";
+                    rankEl.className = "text-sm font-bold text-slate-300 mt-1";
+                    iconEl.className = "fa-solid fa-flask text-slate-300";
+                }
+            }
+
+            const analysisList = document.getElementById('res-analysis-list');
+            analysisList.innerHTML = '';
+
+            const wrongAnswers = gameState.userAnswers.filter(a => !a.isCorrect);
+            if (wrongAnswers.length === 0) {
+                analysisList.innerHTML = `
+                    <div class="p-2.5 rounded bg-nuke-green/10 border border-nuke-green/40 text-nuke-green flex items-center">
+                        <i class="fa-solid fa-circle-check mr-2"></i> Xuất sắc! Bạn đã làm chủ hoàn toàn các dạng bài tập Hạt nhân nguyên tử lớp 12.
+                    </div>
+                `;
+            } else {
+                const weakTopics = [...new Set(wrongAnswers.map(a => a.question.topic))];
+                weakTopics.forEach(topic => {
+                    const div = document.createElement('div');
+                    div.className = "p-2.5 rounded bg-nuke-red/10 border border-nuke-red/30 text-slate-200 flex items-center justify-between";
+                    div.innerHTML = `
+                        <span><i class="fa-solid fa-triangle-exclamation text-nuke-red mr-2"></i> Kiến thức cần ôn lại: <strong>${topic}</strong></span>
+                        <span class="text-[10px] bg-nuke-red/20 text-nuke-red px-2 py-0.5 rounded font-bold">XEM LẠI SGK VẬT LÝ 12</span>
+                    `;
+                    analysisList.appendChild(div);
+                });
+            }
+        }
+
+        /* ==========================================================================
+           8. TEACHER MODAL & ANSWER REVIEW
+           ========================================================================== */
+        function openTeacherModal() {
+            sound.playClick();
+            renderTeacherQBank();
+            document.getElementById('modal-teacher').classList.remove('hidden');
+        }
+
+        function closeTeacherModal() {
+            sound.playClick();
+            document.getElementById('modal-teacher').classList.add('hidden');
+        }
+
+        function saveTeacherConfig() {
+            sound.playClick();
+            closeTeacherModal();
+            startGame();
+        }
+
+        function renderTeacherQBank() {
+            const list = document.getElementById('teacher-qbank-list');
+            list.innerHTML = '';
+
+            QUESTION_BANK.forEach((q, idx) => {
+                const item = document.createElement('div');
+                item.className = "p-2.5 rounded bg-nuke-dark/80 border border-nuke-border text-xs";
+                item.innerHTML = `
+                    <div class="flex items-center justify-between font-bold mb-1">
+                        <span class="text-nuke-amber">Bài ${idx + 1}: ${q.topic}</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${q.level}</span>
+                    </div>
+                    <p class="text-slate-300 text-[11px] truncate mb-1">${q.question}</p>
+                    <div class="text-[10px] text-nuke-cyan">Đáp án đúng: ${String.fromCharCode(65 + q.correct)}. ${escapeHtml(q.options[q.correct])}</div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function toggleAnswerReviewModal() {
+            sound.playClick();
+            const modal = document.getElementById('modal-answer-review');
+            if (modal.classList.contains('hidden')) {
+                renderAnswerReviewList();
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function renderAnswerReviewList() {
+            const container = document.getElementById('review-list-container');
+            container.innerHTML = '';
+
+            gameState.userAnswers.forEach((ans, idx) => {
+                const q = ans.question;
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-lg border ${ans.isCorrect ? 'bg-nuke-amber/5 border-nuke-amber/40' : 'bg-nuke-red/5 border-nuke-red/40'}`;
+
+                const userOptLabel = ans.selectedIndex >= 0 ? String.fromCharCode(65 + ans.selectedIndex) : 'Hết giờ';
+                const correctOptLabel = String.fromCharCode(65 + q.correct);
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between font-bold mb-2">
+                        <span class="text-white">Bài ${idx + 1}: ${q.topic} (${q.level})</span>
+                        <span class="${ans.isCorrect ? 'text-nuke-green' : 'text-nuke-red'} font-bold">
+                            ${ans.isCorrect ? '<i class="fa-solid fa-check"></i> Đúng' : '<i class="fa-solid fa-xmark"></i> Sai'}
+                        </span>
+                    </div>
+                    <p class="text-slate-200 mb-2 font-medium">${q.question}</p>
+                    ${q.code ? `<div class="formula-box p-2 rounded mb-2 text-xs text-amber-300 font-mono"><pre><code>${q.code}</code></pre></div>` : ''}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-2">
+                        <div class="p-2 rounded bg-nuke-dark/80">
+                            Bạn chọn: <strong class="${ans.isCorrect ? 'text-nuke-green' : 'text-nuke-red'}">${userOptLabel}</strong>
+                        </div>
+                        <div class="p-2 rounded bg-nuke-dark/80">
+                            Đáp án chuẩn: <strong class="text-nuke-green">${correctOptLabel}. ${escapeHtml(q.options[q.correct])}</strong>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 italic">💡 Lời giải chi tiết: ${q.explanation}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        /* ==========================================================================
+           9. ATOMIC ORBIT CANVAS ANIMATION
+           ========================================================================== */
+        window.addEventListener('load', () => {
+            const canvas = document.getElementById('atom-canvas');
+            const ctx = canvas.getContext('2d');
+            let angle = 0;
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            function drawAtom() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                const cx = canvas.width / 2;
+                const cy = canvas.height / 2;
+                const radius = Math.min(canvas.width, canvas.height) * 0.28;
+
+                ctx.save();
+                ctx.globalAlpha = 0.15;
+
+                // Glowing Nucleus
+                ctx.fillStyle = '#ffb703';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Electron Orbits
+                for (let i = 0; i < 3; i++) {
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate((i * Math.PI / 3) + angle * 0.5);
+                    ctx.scale(1, 0.4);
+
+                    ctx.strokeStyle = i % 2 === 0 ? '#ffb703' : '#00f0ff';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Electron particle
+                    const ex = Math.cos(angle * 2 + i) * radius;
+                    const ey = Math.sin(angle * 2 + i) * radius;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(ex, ey, 4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.restore();
+                }
+
+                ctx.restore();
+                angle += 0.008;
+                requestAnimationFrame(drawAtom);
+            }
+
+            drawAtom();
+        });
+    </script>
+</body>
+</html>
