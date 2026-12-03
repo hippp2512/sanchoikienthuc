@@ -1,0 +1,106 @@
+{
+  "project": "sanchoikienthuc",
+  "kind": "video",
+  "items": [
+    {
+      "id": "v1",
+      "title": "Định Lý Cosin",
+      "desc": "Chứng minh định lý cosin từng bước trong chương Hệ thức lượng trong tam giác (Toán 10).",
+      "label": "Video bài giảng · Toán 10",
+      "icon": "triangle",
+      "file": "v1-inh-ly-cosin.mp4",
+      "mime": "video/mp4",
+      "duration": "1:53"
+    },
+    {
+      "id": "v2",
+      "title": "Sơ lược về sự phát triển của Vật lí học",
+      "desc": "Video 3D dài 45 giây, minh hoạ các dấu mốc phát triển của Vật lí học từ thời cổ đại đến thế kỉ XXI; có phụ đề tiếng Việt và nhạc nền.",
+      "label": "Video bài giảng · Vật lí 10",
+      "icon": "atom",
+      "file": "v2-so-luoc-ve-su-phat-trien-cua-vat-li-hoc.html",
+      "mime": "text/html;charset=utf-8",
+      "duration": "45 giây"
+    },
+    {
+      "id": "v3",
+      "title": "Sự cần thiết phải bảo vệ môi trường",
+      "desc": "Video 3D dài 45 giây, minh họa qua sự cần thiết phải bảo vệ môi trường.",
+      "label": "Video bài giảng · Chuyên đề vật lý 10",
+      "icon": "sprout",
+      "file": "v3-su-can-thiet-phai-bao-ve-moi-truong.html",
+      "mime": "text/html;charset=utf-8",
+      "duration": "45 giây"
+    },
+    {
+      "id": "v4",
+      "title": "Tác động của việc sử dụng năng lượng hiện nay đối với Việt Nam",
+      "desc": "Video 3D dài 45 giây, minh họa sự tác động của việc sử dụng năng lượng hiện nay đối với Việt Nam.",
+      "label": "Video bài giảng · Chuyên đề vật lý 10",
+      "icon": "battery",
+      "file": "v4-tac-ong-cua-viec-su-dung-nang-luong-hien-nay-oi-voi-viet-nam.html",
+      "mime": "text/html;charset=utf-8",
+      "duration": "45 giây"
+    },
+    {
+      "id": "v5",
+      "title": "Sơ lược về các chất gây ô nhiễm môi trường",
+      "desc": "Video 3D dài 45 giây, các chất gây ô nhiễm môi trường.",
+      "label": "Video bài giảng · Chuyên đề vật lý 10",
+      "icon": "flask",
+      "file": "v5-so-luoc-ve-cac-chat-gay-o-nhiem-moi-truong.html",
+      "mime": "text/html;charset=utf-8",
+      "duration": "45 giây"
+    },
+    {
+      "id": "v6",
+      "title": "Năng lượng tái tạo",
+      "desc": "Video 3D dài 45 giây, minh họa về năng lượng tái tạo và một số công nghệ thu năng lượng tái tạo.",
+      "label": "Video bài giảng · Chuyên đề vật lý 10",
+      "icon": "solar",
+      "file": "v6-nang-luong-tai-tao.html",
+      "mime": "text/html;charset=utf-8",
+      "duration": "45 giây"
+    },
+    {
+      "id": "v7",
+      "title": "Trái đất quay quanh mặt trời",
+      "desc": "Video 3D dài 45 giây, minh họa về quỹ đạo trái đất xoay quanh mặt trời.",
+      "label": "Video bài giảng · Vật lý 10",
+      "icon": "planet",
+      "file": "v7-trai-at-quay-quanh-mat-troi.html",
+      "mime": "text/html;charset=utf-8",
+      "duration": "45 giây"
+    },
+    {
+      "id": "v8",
+      "title": "Người kể chuyện trong quá khứ",
+      "desc": "Hãy tìm hiểu người kể chuyện đã kể những gì trong video nhé.",
+      "label": "Video kể truyện · Lịch sử",
+      "icon": "scroll",
+      "file": "v8-nguoi-ke-chuyen-trong-qua-khu.mp4",
+      "mime": "video/mp4",
+      "duration": "60 giây"
+    },
+    {
+      "id": "v9",
+      "title": "Hai di sản hai số phận",
+      "desc": "Hãy tìm hiểu người kể chuyện đã kể những gì trong video nhé.",
+      "label": "Video kể truyện · Lịch sử",
+      "icon": "heritage",
+      "file": "v9-hai-di-san-hai-so-phan.mp4",
+      "mime": "video/mp4",
+      "duration": "60 giây"
+    },
+    {
+      "id": "v10",
+      "title": "Từ chiếc cày đến bản Hiến pháp",
+      "desc": "Hãy tìm hiểu người kể chuyện đã kể những gì trong video nhé.",
+      "label": "Video kể truyện · Lịch sử",
+      "icon": "book",
+      "file": "v10-tu-chiec-cay-en-ban-hien-phap.mp4",
+      "mime": "video/mp4",
+      "duration": "60 giây"
+    }
+  ]
+}
