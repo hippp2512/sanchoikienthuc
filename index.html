@@ -2226,21 +2226,21 @@ Hãy tạo một trò chơi học tập tương tác bằng một file HTML duy 
             </div>
           </article>
 
-          <!-- PDF 4: ĐẤU TRƯỜNG TOÁN HỌC-->
+          <!-- PDF 4: ĐẤU TRƯỜNG TOÁN HỌC -->
           <article class="pdf-prompt-card">
             <div class="pdf-prompt-head">
               <div class="pdf-prompt-info">
-                <h3>🤖 Game 4: Đấu trường toán học</h3>
+                <h3>🏆 Game 4: Đấu trường toán học</h3>
                 <div class="pdf-prompt-meta">
                   <span class="pdf-badge">📄 Prompt game Dau Truong Toan Hoc.pdf</span>
                   <span class="pdf-badge">4 trang · 1 Prompt</span>
                 </div>
               </div>
               <div class="pdf-actions">
-                <button class="pdf-btn pdf-btn-view" type="button" data-pdf-view="tug">
+                <button class="pdf-btn pdf-btn-view" type="button" data-pdf-view="arena">
                   👁️ Xem PDF
                 </button>
-                <button class="pdf-btn pdf-btn-dl" type="button" data-pdf-download="tug">
+                <button class="pdf-btn pdf-btn-dl" type="button" data-pdf-download="arena">
                   ⬇️ Tải PDF
                 </button>
               </div>
@@ -2252,7 +2252,7 @@ Hãy tạo một trò chơi học tập tương tác bằng một file HTML duy 
                 <p>
                   Thiết kế game đấu trường, đồng hồ 25s và hỗ trợ LaTeX.
                 </p>
-                <textarea id="prompt-tug" readonly spellcheck="false">ĐẤU TRƯỜNG TOÁN HỌC
+                <textarea id="prompt-arena" readonly spellcheck="false">ĐẤU TRƯỜNG TOÁN HỌC
 Prompt thiết kế game học tập tương tác
 
 Hãy tạo một trò chơi học tập tương tác dạng Truy Tìm Kho Báu bằng một file HTML duy nhất, chạy mượt trên cả máy tính và điện thoại (responsive), hỗ trợ giao diện sáng/tối tự động (prefers-color-scheme), nền gradient kèm hiệu ứng các công thức/ký hiệu bay lơ lửng phía sau, sử dụng KaTeX (kèm extension mhchem và auto-render) qua CDN để hiển thị chuẩn xác mọi ký hiệu LaTeX Toán học, công thức/phương trình Hóa học, và ký hiệu Vật lí/Hạt nhân.
@@ -2329,8 +2329,8 @@ Màn hình 4: Tổng kết Kho báu (#end)
 Hiển thị huy chương phân hạng theo tỷ lệ mở rương (👑 ≥ 90%, 🏆 ≥ 70%, 💰 ≥ 50%, 🧭 < 50%), tổng số rương mở được & tổng số vàng, thông điệp khích lệ, hiệu ứng biểu tượng rơi (confetti), nút "🔁 Chơi lại" toàn bộ và nút "📝 Mở lại rương sai" (chỉ hiện khi có rương bị khóa để học sinh ôn lại đúng những câu sai).
 
 4. Hệ thống âm thanh Web Audio API
-Tổng hợp trực tiếp bằng AudioContext (không cần file âm thanh ngoài): tiếng click nhẹ khi chọn ý Đúng/Sai, âm thanh vui khi mở rương thành công, âm thanh trầm khi rương bị khóa, và chuỗi nốt nhạc chiến thắng ở màn hình tổng kết. Nút loa bật/tắt hoạt động tức thì.
-                <button class="guide-copy" type="button" data-copy-target="prompt-tug">
+Tổng hợp trực tiếp bằng AudioContext (không cần file âm thanh ngoài): tiếng click nhẹ khi chọn ý Đúng/Sai, âm thanh vui khi mở rương thành công, âm thanh trầm khi rương bị khóa, và chuỗi nốt nhạc chiến thắng ở màn hình tổng kết. Nút loa bật/tắt hoạt động tức thì.</textarea>
+                <button class="guide-copy" type="button" data-copy-target="prompt-arena">
                   📋 Sao chép Prompt Đấu trường toán học
                 </button>
               </div>
@@ -3174,11 +3174,15 @@ Không hy sinh tính chính xác khoa học để đổi lấy hình ảnh đẹ
         wheel: {
           file: 'Prompt thiet ke game vong quay cau hoi.pdf',
           title: 'PDF: Game 3: Vòng Quay Câu Hỏi (Vòng Tròn Thông Minh)'
+        },
+        arena: {
+          file: 'Prompt game Dau Truong Toan Hoc.pdf',
+          title: 'PDF: Game 4: Đấu trường toán học'
         }
       };
 
       const FALLBACK_TEXT_MAP = {};
-      ['prompt-treasure', 'prompt-tug', 'prompt-wheel-theory', 'prompt-wheel-math'].forEach(id => {
+      ['prompt-treasure', 'prompt-tug', 'prompt-wheel-theory', 'prompt-wheel-math', 'prompt-arena'].forEach(id => {
         const el = document.getElementById(id);
         if (el) FALLBACK_TEXT_MAP[id] = el.value;
       });
