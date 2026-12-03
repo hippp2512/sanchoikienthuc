@@ -2463,6 +2463,130 @@ Tổng hợp trực tiếp bằng AudioContext (không cần file âm thanh ngo�
             </div>
           </article>
 
+
+          <!-- PDF 5: TÊN GAME MỚI -->
+          <article class="pdf-prompt-card">
+            <div class="pdf-prompt-head">
+              <div class="pdf-prompt-info">
+                <h3>🧩 Game 6: Sinh học BioLab</h3>
+                <div class="pdf-prompt-meta">
+                  <span class="pdf-badge">📄 Promp_Game_Sinh_Hoc_BioLab.pdf</span>
+                  <span class="pdf-badge">6 trang · 1 Prompt</span>
+                </div>
+              </div>
+              <div class="pdf-actions">
+                <button class="pdf-btn pdf-btn-view" type="button" data-pdf-view="cell">
+                  👁️ Xem PDF
+                </button>
+                <button class="pdf-btn pdf-btn-dl" type="button" data-pdf-download="cell">
+                  ⬇️ Tải PDF
+                </button>
+              </div>
+            </div>
+
+            <div class="pdf-subprompts">
+              <div class="guide-prompt">
+                <h4>📋 PROMPT GAME MỚI</h4>
+                <p>Thiết kế game ôn tập sinh học.</p>
+                <textarea id="prompt-game5" readonly spellcheck="false">
+                  Hãy tạo một trò chơi học tập tương tác dành cho **môn Sinh học** bằng **một file HTML duy nhất** (chạy mượt mà trên máy tính, máy tính bảng và điện thoại) với phong cách **Phòng Thí Nghiệm Sinh Học Hiện Đại (BioLab / Hệ Sinh Thái Tương Lai)** — tươi mới, năng động, bắt mắt và thu hút sự chú ý của học sinh.
+
+---
+
+### 1. Nguồn câu hỏi & Phân loại 3 dạng bài chuẩn GDPT 2018
+
+* **Nguồn dữ liệu**: Nếu có **file đính kèm**, hãy đọc và trích xuất toàn bộ câu hỏi, đáp án, đơn vị và lời giải từ file đính kèm. Nếu không có file đính kèm, hãy tự tạo bộ ngân hàng **tối thiểu 24 câu hỏi Sinh học** chuẩn chương trình GDPT 2018 (bao gồm các chuyên đề như: Sinh học tế bào, Trao đổi chất & Chuyển hóa năng lượng, Di truyền học phân tử & DNA/RNA, Quy luật di truyền, Tiến hóa & Sinh thái học).
+* **Phân loại theo 3 dạng bài**:
+1. **Dạng 1 (`single`) – Trắc nghiệm 1 lựa chọn duy nhất (`A, B, C, D`)**: Mỗi câu có đề bài, 4 phương án và **1 đáp án đúng duy nhất** (chỉ số `0–3`).
+2. **Dạng 2 (`tf`) – Trắc nghiệm Đúng / Sai**: Mỗi câu có đoạn dẫn đề và **4 ý nhỏ (`a, b, c, d`)**, mỗi ý có đáp án Đúng (`1`) hoặc Sai (`0`).
+3. **Dạng 3 (`short`) – Trắc nghiệm Trả lời ngắn**: Mỗi câu có đề bài, **đáp số dạng số** (số nguyên hoặc thập phân) và đơn vị kèm theo (ví dụ: `nuclêôtit`, `liên kết`, `NST`, `%`, `Å`, `axit amin`).
+
+
+* Mỗi câu hỏi gồm đầy đủ: `id`, `type`, `topic` (chuyên đề), `question`, `options`/`statements`, `answer`, và `explanation` (giải thích cơ chế sinh học hoặc công thức tính ngắn gọn, súc tích).
+
+---
+
+### 2. Quy tắc bắt buộc về Ký hiệu Sinh học, Hóa sinh & Công thức Toán (LaTeX + `mhchem`)
+
+* **Nhúng KaTeX + `mhchem` + `auto-render` qua CDN**: Tải `katex.min.css`, `katex.min.js`, `contrib/mhchem.min.js`, và `contrib/auto-render.min.js` theo đúng thứ tự.
+* **Chuẩn hóa chính tả LaTeX & Hóa sinh**:
+* Công thức cùng dòng dùng `$ ... $`; công thức khối dùng `$$ ... $$`.
+* Hiển thị chuẩn xác mọi ký hiệu Sinh học, Di truyền và Hóa sinh:
+* Công thức tính di truyền & phân tử: `$N = \\frac{2L}{3,4}$`, `$H = 2A + 3G$`, `$2n = 46$`, `$2^k$`, `$C = \\frac{N}{20}$`, tỉ lệ phân li `$\\frac{9}{16}$`, `$\\frac{3}{4}$`, ký hiệu kiểu gen `$\\text{AaBb}$`, `$\\frac{AB}{ab}$`, `$X^A X^a$`, `$X^a Y$`
+* Phương trình & hợp chất hóa sinh bằng `mhchem`: `$\\ce{6CO2 + 6H2O ->[\\text{ánh sáng, diệp lục}] C6H12O6 + 6O2}$`, `$\\ce{ATP -> ADP + P_i}$`, `$\\ce{NADH}$`, `$\\ce{FADH2}$`, `$\\ce{O2}$`, `$\\ce{NO3-}$`, `$\\ce{NH4+}$`
+* Ký hiệu chiều mạch & tỷ lệ: `$5' \\rightarrow 3'$`, `$3' \\rightarrow 5'$`, `$\\approx$`, `$\\le$`, `$\\ge$`
+
+
+* **Quy tắc thoát ký tự trong chuỗi JS (bắt buộc)**: Mọi dấu gạch chéo ngược trong dữ liệu JS **phải nhân đôi thành `\\**` (ví dụ: `"$\\ce{C6H12O6}$"`, `"$N = \\frac{2L}{3,4}$"`, `"$\\frac{AB}{ab}$"`) để tránh lỗi chuỗi thoát `\f`, `\t`, `\n`, `\r`, `\b`. Không lồng thẻ HTML bên trong `$ ... $`.
+
+
+* **Render động chuẩn xác**:
+* Viết hàm `renderMath(container)` gọi `renderMathInElement(container, { delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}], throwOnError: false })`.
+* Gọi `renderMath(...)` ngay sau khi cập nhật DOM cho đề bài, 4 đáp án Dạng 1, 4 ý Dạng 2, và hộp giải thích.
+* CSS các nút bấm và dòng ý co giãn linh hoạt (`height: auto`, `min-height: 64px`, `flex-wrap`, `overflow-x: auto` khi công thức dài) để phân số hoặc phương trình quang hợp/hô hấp không bị cắt chữ.
+
+
+
+---
+
+### 3. Phong cách thiết kế, Âm thanh & Hiệu ứng (BioLab Tươi Sáng & Năng Động)
+
+* **Giao diện & Hiệu ứng thị giác**:
+* Bảng màu sinh học hiện đại: xanh ngọc lục bảo (`emerald`), xanh lơ (`teal/cyan`), vàng nắng (`amber`), hỗ trợ chuyển Sáng/Tối. Tầng nền có các **ký hiệu sinh học ($DNA$, $ATP$, $mRNA$, $2n=46$, $\ce{O2}$, $\ce{CO2}$, $\text{A-T, G-X}$)** trôi nhẹ nhàng.
+* Hình minh họa SVG chủ đề Sinh học ở trang chủ (như chuỗi xoắn kép DNA chuyển động nhẹ hoặc tế bào phát sáng).
+* **Thanh Chuỗi Gene / Tiến Hóa (Progress Bar)** đầy dần theo tiến độ câu hỏi; huy hiệu **Chuỗi Phản Ứng Sinh Học (`🧬 Combo x2, x3...`)** nảy lên khi trả lời đúng liên tiếp.
+
+
+* **Hiệu ứng phản hồi tức thì**:
+* **Khi trả lời Đúng**: Thẻ đáp án sáng xanh lá tươi, bắn pháo giấy (`canvas-confetti`), cộng điểm (`+10` điểm + điểm thưởng Combo), hiện câu khen ngợi thú vị (*"Giải mã DNA thành công!", "Phản ứng chuẩn xác!", "Combo x3!"*) và hộp giải thích.
+* **Khi trả lời Sai**: Thẻ đáp án rung lắc (`@keyframes shake`), chuyển viền đỏ, tự động làm nổi bật đáp án đúng (hoặc chấm từng ý ở Dạng 2, hiện đáp số chuẩn ở Dạng 3), reset Combo về `0` và mở hộp giải thích ngắn gọn.
+
+
+* **Hệ thống âm thanh Web Audio API** (tự tổng hợp bằng `AudioContext`, không cần file ngoài, kèm nút `🔊 / 🔇`):
+* Tiếng click nhẹ khi chọn đáp án hoặc ý Đúng/Sai.
+* Chuỗi nốt nhạc tươi sáng khi trả lời **Đúng**.
+* Âm thanh trầm báo lỗi khi trả lời **Sai**.
+* Giai điệu chiến thắng rộn ràng ở màn hình Tổng kết.
+
+
+
+---
+
+### 4. Luồng 3 Màn hình & Tính năng làm lại các câu đã sai
+
+1. **Màn hình 1: Trang chủ (`#screen-home`)**
+* Hình minh họa SVG DNA/tế bào chuyển động, tiêu đề gradient nổi bật (ví dụ: **GIẢI MÃ SỰ SỐNG / ĐẤU TRƯỜNG SINH HỌC**), mô tả ngắn luật chơi.
+* Thống kê nhanh bộ đề: Tổng số câu (`≥ 24 câu`), số câu Dạng 1 (1 lựa chọn), Dạng 2 (Đúng/Sai), Dạng 3 (Trả lời ngắn).
+* Công tắc tùy chọn **"Xáo trộn thứ tự câu hỏi"** và nút lớn **"🧬 BẮT ĐẦU KHÁM PHÁ"**.
+
+
+2. **Màn hình 2: Chơi game (`#screen-game`)**
+* **Thanh trên cùng**: Tiến độ (`Câu X / N`), thanh tiến trình (`%`), Điểm số (`🏆`), Combo (`🧬`), nút Loa (`🔊/🔇`), và nút về Trang chủ (`🏠`).
+* **Khung câu hỏi**: Badge dạng bài + badge chuyên đề Sinh học, nội dung câu hỏi chữ to rõ ràng có render LaTeX/Hóa sinh.
+* **Khu vực trả lời theo 3 dạng**:
+* *Dạng 1 (1 lựa chọn duy nhất)*: Lưới 2x2 gồm 4 nút `A, B, C, D` viền màu nổi bật (xáo trộn thứ tự phương án thông minh). Chọn 1 đáp án sẽ chấm điểm ngay và khóa 4 nút.
+* *Dạng 2 (Đúng / Sai)*: 4 hàng `a, b, c, d`, mỗi hàng có nội dung ý và 2 nút **Đúng** / **Sai**. Nút **"🔍 Kiểm tra"** chỉ kích hoạt khi đã chọn đủ cả 4 ý; chấm từng ý và ghi nhận câu vào danh sách cần ôn lại nếu chưa đúng trọn vẹn.
+* *Dạng 3 (Trả lời ngắn)*: Ô nhập số cỡ lớn (`inputmode="decimal"`) kèm đơn vị bên cạnh, hỗ trợ phím `Enter` hoặc nút **"🔍 Kiểm tra"**. Chấp nhận cả dấu `,` và `.` thập phân (so sánh sai số `< 0.005`).
+
+
+* Sau khi chấm xong, hiển thị hộp giải thích kiến thức và nút **"Tiếp tục ➜"** (hoặc **"Xem kết quả 🏆"** ở câu cuối).
+
+
+3. **Màn hình 3: Tổng kết & Làm lại các câu đã sai (`#screen-summary`)**
+* Huy hiệu phân hạng theo tỷ lệ chính xác (ví dụ: *Giáo Sư Di Truyền Học* ≥ 90%, *Nhà Sinh Học Tài Ba* ≥ 70%, *Nhà Thám Hiểm Hệ Sinh Thái* ≥ 50%, *Tập Sự Phòng Lab* < 50%).
+* Lưới 4 chỉ số: **Tổng điểm**, **Số câu đúng**, **Số câu sai**, **Tỷ lệ chính xác (`%`)**, kèm kỷ lục Combo cao nhất.
+* Danh sách xem nhanh các câu trả lời sai (nếu có).
+* **Nút hành động**:
+* Khi có ít nhất 1 câu sai, hiển thị nổi bật nút **"📝 Làm lại X câu đã sai"** để tạo ngay lượt chơi mới chỉ gồm các câu sai đó cho học sinh chinh phục lại.
+* Nút **"🔁 Chơi lại từ đầu"** để làm lại toàn bộ bộ câu hỏi.
+                </textarea>
+                <button class="guide-copy" type="button" data-copy-target="prompt-cell">
+                  📋 Sao chép Prompt Game Mới
+                </button>
+              </div>
+            </div>
+          </article>
+
         </div>
       </div>
 
@@ -3308,6 +3432,10 @@ Không hy sinh tính chính xác khoa học để đổi lấy hình ảnh đẹ
         wave: {
           file: 'Prompt game Dau Truong Vat Li.pdf',
           title: 'PDF: Game 5: Đấu trường vật lí'
+        },
+        cell: {
+          file: 'Prompt_Game_Sinh_Học_BioLab.pdf',
+          title: 'PDF: Game 6: Game sinh học BioLab'
         }
       };
 
