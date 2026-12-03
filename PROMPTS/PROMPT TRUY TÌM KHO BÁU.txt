@@ -1,0 +1,75 @@
+Hãy tạo một trò chơi học tập tương tác dạng Truy Tìm Kho Báu bằng một file HTML duy nhất, chạy mượt trên cả máy tính và điện thoại (responsive), hỗ trợ giao diện sáng/tối tự động (prefers-color-scheme), nền gradient kèm hiệu ứng các công thức/ký hiệu bay lơ lửng phía sau, sử dụng KaTeX (kèm extension mhchem và auto-render) qua CDN để hiển thị chuẩn xác mọi ký hiệu LaTeX Toán học, công thức/phương trình Hóa học, và ký hiệu Vật lí/Hạt nhân.
+
+1. Cấu trúc dữ liệu & Khả năng tùy biến môn học
+Dễ dàng thay đổi chủ đề theo môn học: Tách rõ phần cấu hình ở đầu script gồm: tên game, phụ đề môn học, hình minh họa SVG chủ đề ở trang chủ, danh sách ký hiệu bay nền, tên các chuyên đề/chương, và cấu trúc các phần rương kho báu để dễ dàng chuyển đổi sang bất kỳ môn nào (Toán, Vật lí, Hóa học, Sinh học, Tin học...).
+
+Số lượng câu hỏi tùy ý (tối thiểu 24 câu hỏi): Khởi tạo sẵn bộ ngân hàng tối thiểu 24 câu hỏi (có thể mở rộng lên 40–60+ câu tùy môn) chia theo 3 dạng câu hỏi chuẩn GDPT 2018:
+
+Dạng 1 (mc) – Trắc nghiệm nhiều lựa chọn: [đề, [A, B, C, D], chỉ_số_đúng]
+
+Dạng 2 (tf) – Trắc nghiệm Đúng / Sai: [đề, [ý_a, ý_b, ý_c, ý_d], [1/0, 1/0, 1/0, 1/0]]
+
+Dạng 3 (sa) – Trả lời ngắn: [đề, đáp_án_số, đơn_vị]
+
+Bản đồ rương tự động sinh số lượng rương, nhóm dạng bài và tiến độ Đã mở X / Tổng theo đúng dữ liệu hiện có.
+
+2. Quy tắc bắt buộc về LaTeX Toán học & Ký hiệu Hóa học
+Nhúng CDN KaTeX + mhchem + auto-render:
+
+Tải katex.min.css, katex.min.js, contrib/mhchem.min.js, và contrib/auto-render.min.js theo đúng thứ tự.
+
+Hỗ trợ đầy đủ cú pháp:
+
+Toán học: $ ... $ (inline) và $$ ... $$ (display) cho phân số, căn thức, số mũ, chỉ số dưới, tích phân, vectơ, hệ phương trình, ký hiệu Hy Lạp ($\\alpha, \\beta, \\gamma, \\Delta, \\lambda, \\Phi$)...
+
+Hóa học & Hạt nhân: dùng $\ce{...}$ của mhchem (ví dụ: $\ce{H2SO4}$, $\ce{Fe + 2HCl -> FeCl2 + H2 ^}$, $\ce{CH3COOH <=> CH3COO- + H+}$, $\ce{^{210}_{84}Po}$, $\ce{^{23}_{11}Na}$).
+
+Quy tắc thoát ký tự trong chuỗi JavaScript:
+
+Mọi dấu gạch chéo ngược trong chuỗi JS bắt buộc phải nhân đôi thành \\ (ví dụ: "$\\frac{a}{b}$", "$\\sqrt{2}$", "$\\ce{H2O}$", "$\\cdot 10^{-3}$") để không bị lỗi chuỗi thoát \f, \t, \n, \r, \b, \c.
+
+Không đặt thẻ HTML bên trong cặp $ ... $ hoặc $$ ... $$.
+
+Render động chuẩn xác:
+
+Viết hàm renderMath(el) gọi renderMathInElement(el, { delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}, {left:'\\\\(', right:'\\\\)', display:false}, {left:'\\\\[', right:'\\\\]', display:true}], throwOnError: false }).
+
+Bắt buộc gọi renderMath(...) ngay sau khi cập nhật nội dung câu hỏi (#q), 4 nút đáp án Dạng 1, và 4 ý a, b, c, d của Dạng 2.
+
+CSS các nút đáp án và từng dòng ý Đúng/Sai phải co giãn linh hoạt (min-height, flex-wrap) để công thức phân số, hạt nhân hay phương trình hóa học dài hiển thị đẹp mắt, không bị cắt xén.
+
+3. Bốn màn hình & Cơ chế trò chơi
+Màn hình 1: Trang chủ (#home)
+
+Hình minh họa SVG chủ đề có hiệu ứng chuyển động nhẹ, tiêu đề lớn hiệu ứng gradient, phụ đề môn học, hộp mô tả luật chơi ("Mỗi rương trên bản đồ giấu một câu hỏi. Trả lời đúng để mở rương và gom vàng!"), dãy icon minh họa, và nút "🏴‍☠️ KHỞI HÀNH".
+
+Màn hình 2: Bản đồ Kho báu (#map)
+
+Thanh trên cùng: Chip tổng vàng (💰 coins), chip tiến độ (Đã mở X/Tổng), và nút bật/tắt âm thanh (🔊 / 🔇).
+
+Các khu vực rương theo từng dạng câu hỏi: Mỗi dạng là một khung riêng có màu viền đặc trưng và lưới các nút rương (🧰 chưa mở, 💰 đã mở đúng, 🔒 trả lời sai) kèm số thứ tự. Rương đã trả lời sẽ khóa lại trong lượt đó.
+
+Chú thích trạng thái bên dưới và nút "🏁 Mở kho báu lớn" để kết thúc sớm bất kỳ lúc nào (hoặc tự động chuyển sang Tổng kết khi mở hết tất cả rương).
+
+Màn hình 3: Giải mã Rương câu hỏi (#qs)
+
+Thanh trên cùng: Chip số hiệu rương & dạng câu (Rương X · Dạng Y) và chip số vàng hiện có.
+
+Thẻ câu hỏi (#qcard): Nhãn chuyên đề/chương (#tag), nội dung câu hỏi (#q), và vùng tương tác theo dạng:
+
+Dạng 1 (Nhiều lựa chọn): Lưới 2x2 gồm 4 nút A, B, C, D viền màu nổi bật (xáo trộn thứ tự ngẫu nhiên). Chọn đúng → tô xanh, thưởng vàng; chọn sai → tô đỏ + hiệu ứng rung, đồng thời sáng xanh đáp án đúng.
+
+Dạng 2 (Đúng – Sai): 4 hàng tương ứng 4 ý a, b, c, d, mỗi hàng có nút Đúng và Sai. Khi chọn đủ cả 4 ý mới hiện nút "🔍 Kiểm tra". Chấm từng ý (tô xanh/đỏ), đạt từ 3/4 ý đúng trở lên thì tính là mở rương thành công.
+
+Dạng 3 (Trả lời ngắn): Ô nhập số (inputmode="decimal") kèm đơn vị bên cạnh, hỗ trợ nhấn Enter hoặc bấm "🔍 Kiểm tra". Chấp nhận cả dấu , và . thập phân (so sánh sai số < 0.005), sai sẽ hiện đáp số đúng.
+
+Hệ thống thưởng Vàng & Chuỗi thắng (Streak): Mở rương thành công được cộng 10 + Math.min(streak, 5) * 2 vàng; trả lời sai sẽ reset streak về 0.
+
+Hiển thị thông báo kết quả (#toast) và nút "🗺️ Về bản đồ".
+
+Màn hình 4: Tổng kết Kho báu (#end)
+
+Hiển thị huy chương phân hạng theo tỷ lệ mở rương (👑 ≥ 90%, 🏆 ≥ 70%, 💰 ≥ 50%, 🧭 < 50%), tổng số rương mở được & tổng số vàng, thông điệp khích lệ, hiệu ứng biểu tượng rơi (confetti), nút "🔁 Chơi lại" toàn bộ và nút "📝 Mở lại rương sai" (chỉ hiện khi có rương bị khóa để học sinh ôn lại đúng những câu sai).
+
+4. Hệ thống âm thanh Web Audio API
+Tổng hợp trực tiếp bằng AudioContext (không cần file âm thanh ngoài): tiếng click nhẹ khi chọn ý Đúng/Sai, âm thanh vui khi mở rương thành công, âm thanh trầm khi rương bị khóa, và chuỗi nốt nhạc chiến thắng ở màn hình tổng kết. Nút loa bật/tắt hoạt động tức thì.

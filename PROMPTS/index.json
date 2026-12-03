@@ -1,0 +1,79 @@
+{
+  "items": [
+    {
+      "id": "treasure",
+      "icon": "🏴‍☠️",
+      "title": "Game 1: Truy Tìm Kho Báu",
+      "pdf": "Prompt game Truy Tim Kho Bau.pdf",
+      "meta": "3 trang · 1 Prompt",
+      "prompts": [
+        {
+          "id": "prompt-treasure",
+          "title": "📋 PROMPT TRUY TÌM KHO BÁU",
+          "desc": "Thiết kế game Truy Tìm Kho Báu hỗ trợ 3 dạng câu hỏi chuẩn GDPT 2018, công thức LaTeX/Hóa học và âm thanh Web Audio API.",
+          "file": "PROMPT TRUY TÌM KHO BÁU.txt",
+          "buttonLabel": "📋 Sao chép Prompt Truy Tìm Kho Báu"
+        }
+      ]
+    },
+
+    {
+      "id": "tug",
+      "icon": "🤖",
+      "title": "Game 2: Kéo Co Với Robot",
+      "pdf": "Prompt game keo co voi Robot.pdf",
+      "meta": "3 trang · 1 Prompt",
+      "prompts": [
+        {
+          "id": "prompt-tug",
+          "title": "📋 PROMPT KÉO CO ROBOT",
+          "desc": "Thiết kế game Kéo Co với 2 chế độ (Đấu với Robot AI và Thi đấu 2 đội trên lớp), đồng hồ 25s và hỗ trợ LaTeX/Hóa học.",
+          "file": "PROMPT KÉO CO ROBOT.txt",
+          "buttonLabel": "📋 Sao chép Prompt Kéo Co Robot"
+        }
+      ]
+    },
+
+    {
+      "id": "wheel",
+      "icon": "🎡",
+      "title": "Game 3: Vòng Quay Câu Hỏi (Vòng Tròn Thông Minh)",
+      "pdf": "Prompt thiet ke game vong quay cau hoi.pdf",
+      "meta": "6 trang · 2 Prompt tương ứng",
+      "prompts": [
+        {
+          "id": "prompt-wheel-theory",
+          "title": "📋 PROMPT VÒNG QUAY LÍ THUYẾT",
+          "desc": "Dùng cho các môn lý thuyết (Lịch sử, Địa lí, GDCD, Sinh học...): Vòng tròn SVG 24 cánh hoa, đồng hồ 30s và quản lý ngân hàng câu hỏi.",
+          "file": "PROMPT VÒNG QUAY LÍ THUYẾT.txt",
+          "buttonLabel": "📋 Sao chép Prompt Vòng Quay Lí Thuyết"
+        },
+        {
+          "id": "prompt-wheel-math",
+          "title": "📋 PROMPT VÒNG QUAY TOÁN HỌC",
+          "desc": "Dùng cho các môn có công thức Toán học (Toán, Vật lí, Hóa học...): Tích hợp KaTeX render công thức LaTeX động trong câu hỏi và đáp án.",
+          "file": "PROMPT VÒNG QUAY TOÁN HỌC.txt",
+          "buttonLabel": "📋 Sao chép Prompt Vòng Quay Toán Học"
+        }
+      ]
+    };
+
+{
+      "id": "mathpvp",
+      "icon": "⚔️",
+      "title": "Game 4: Đấu Trường Toán Học",
+      "pdf": "Prompt game Dau Truong Toan Hoc.pdf",
+      "meta": "4 trang · 1 Prompt tương ứng",
+      "prompts": [
+        {
+          "id": "prompt-wheel-theory",
+          "title": "📋 PROMPT VÒNG QUAY LÍ THUYẾT",
+          "desc": "Dùng cho môn Toán Học: Đấu trường thi đấu với nhau bằng các câu hỏi trắc nghiệm.",
+          "file": "PROMPT Đấu trường toán học.txt",
+          "buttonLabel": "📋 Sao chép Prompt Đấu Trường Toán Học
+        }
+      ]
+    }
+
+  ]
+}
