@@ -1,0 +1,99 @@
+Hãy tạo một trò chơi học tập tương tác bằng một file HTML duy nhất mang tên "Vòng Tròn Thông
+Minh" (có thể tùy biến cho môn Toán hoặc các môn học khác theo Chương trình GDPT 2018), sử
+dụng Tailwind CSS (CDN), Google Fonts (Be Vietnam Pro & Lexend), FontAwesome 6, thư viện
+canvas-confetti, và KaTeX (kèm extension auto-render) để hiển thị chuẩn xác mọi ký hiệu, công
+thức toán học LaTeX.
+1. Quy tắc bắt buộc về hiển thị Ký hiệu Toán học & LaTeX (Rất quan trọng)
+Tích hợp KaTeX qua CDN: Nhúng katex.min.css, katex.min.js, và contrib/auto-render.min.js.
+Cấu hình dấu phân cách (delimiters) chuẩn xác:
+Công thức cùng dòng (inline): $ ... $ và \\( ... \\)
+Công thức khối (display): $$ ... $$ và \\[ ... \\]
+Quy tắc viết chuỗi LaTeX trong dữ liệu JavaScript (tránh lỗi mất dấu \):
+Mọi dấu gạch chéo ngược trong chuỗi JS bắt buộc phải nhân đôi thành \\ (ví dụ: "$\\frac{a}
+{b}$", "$\\sqrt{x^2 + 1}$", "$\\Delta = b^2 - 4ac$", "$\\overrightarrow{AB}$", "$\\int_0^1
+f(x)\\,dx$", "$\\forall x \\in \\mathbb{R}$", "$\\Rightarrow$", "$\\Leftrightarrow$", "$\\le$",
+"$\\ge$", "$\\neq$"), tuyệt đối không viết \f, \t, \n, \r, \b đơn lẻ khiến JavaScript hiểu nhầm
+thành ký tự điều khiển.
+Không chèn thẻ HTML vào bên trong cặp $ ... $ hoặc $$ ... $$.
+Mọi ký hiệu toán học (số mũ, chỉ số dưới, phân số, căn thức, vectơ, tập hợp, góc, độ ^{\\circ},
+hệ phương trình \begin{cases} ... \end{cases}) đều phải viết bằng LaTeX chuẩn thay vì ký tự
+Unicode rời rạc.
+Render động sau mỗi lần cập nhật DOM:
+Viết một hàm dùng chung renderMath(element) gọi renderMathInElement(element, {
+delimiters: [...], throwOnError: false }).
+Bắt buộc gọi renderMath(...) ngay sau khi render nội dung vào: khung câu hỏi (#q-text), lưới
+4 đáp án (#q-options-grid), hộp giải thích (#q-explanation-text), và danh sách câu hỏi trong
+Modal quản lý (#managerQuestionsList).
+Tương thích bố cục với công thức:
+Trong các nút đáp án (A, B, C, D) và khung câu hỏi, đảm bảo chữ và công thức LaTeX căn
+chỉnh tự nhiên (leading-relaxed), không bị tràn khung trên màn hình nhỏ (overflow-x-auto nếu
+công thức dài).
+Trong Modal Quản lý câu hỏi: danh sách hiển thị công thức đã render đẹp mắt; khi bấm "Sửa",
+ô nhập liệu phải nạp lại đúng chuỗi LaTeX gốc ($...$) để giáo viên chỉnh sửa trực tiếp.
+2. Phong cách thiết kế & Giao diện chung
+Tông màu & Bố cục: Tươi sáng, hiện đại, phù hợp trình chiếu lớp học; nền gradient nhẹ (#ecfdf5
+→ #fefce8 → #e0f2fe), các khung nội dung dùng hiệu ứng kính mờ (backdrop-filter: blur(12px),
+nền trắng bán trong suốt, bo góc rounded-3xl, đổ bóng nhẹ).
+Thanh điều hướng (Header) cố định trên cùng:
+Bên trái: Logo biểu tượng bánh xe + Tiêu đề chính "VÒNG TRÒN THÔNG MINH" + phụ đề
+"Trò chơi tương tác ôn tập kiến thức • Chương trình GDPT 2018" (bấm vào để về màn hình
+chính).
+Bên phải: Các nút chức năng gồm Vòng tròn (Home), Bật/Tắt Âm thanh, Quản lý câu hỏi (cho
+giáo viên), và Tổng kết.
+3. Ba màn hình chính của trò chơi
+1. Màn hình 1: Vòng Tròn Thông Minh (Main Hub) — Chia bố cục 2 cột (7/12 bên trái, 5/12 bên
+phải trên màn hình lớn):
+Cột trái (Vòng tròn SVG 24 cánh hoa):
+Vẽ vòng tròn SVG gồm 24 cánh hoa tỏa tròn đều quanh tâm (tự động chia đều theo tổng số
+câu hỏi hiện có), tô màu xen kẽ theo bảng màu rực rỡ 8 màu (ngọc lam, vàng hổ phách,
+xanh dương, hồng sen, xanh ngọc lục bảo, cam, tím oải hương, xanh lơ), có viền trắng và
+khe hở nhẹ giữa các cánh.
+Trên mỗi cánh hoa hiển thị số thứ tự (1–24) và huy hiệu trạng thái khi đã mở (nền xanh lá
+kèm dấu ✓ nếu đúng, nền cam kèm dấu ✕ nếu sai). Hiệu ứng phóng to nhẹ khi hover.
+Chính giữa vòng tròn là nút "QUAY NGẪU NHIÊN" hình tròn lớn có hiệu ứng nhịp đập
+(pulse). Khi bấm, vòng tròn chạy hiệu ứng highlight luân phiên từng cánh hoa (nhanh rồi
+chậm dần ở những bước cuối) kèm âm thanh tích tắc trước khi dừng lại ở một ô chưa mở
+ngẫu nhiên và chuyển sang màn hình câu hỏi. Người chơi cũng có thể bấm trực tiếp vào
+bất kỳ ô số nào trên vòng tròn.
+Cột phải (Bảng theo dõi & Chú thích):
+Card Bảng Theo Dõi Lớp Học: Nút "Chơi lại" (kèm modal xác nhận trước khi reset), 3 ô
+thống kê (Đã mở X/24, Trả lời đúng, Chưa đúng), thanh tiến trình hoàn thành (%), và nút
+gạt (toggle) "Cho phép mở lại ô đã trả lời" (nếu tắt thì các ô đã mở sẽ bị khóa, không click
+lại được).
+Card Chú thích: Liệt kê các chuyên đề ôn tập và chú thích biểu tượng trạng thái (Đã trả lời
+đúng, Trả lời chưa đúng, Chưa mở).
+2. Màn hình 2: Câu Hỏi Chi Tiết (Question View):
+Header câu hỏi: Badge số thứ tự (Câu X / 24), badge tên chủ đề kiến thức, cụm đồng hồ đếm
+ngược 30 giây (có nút Tạm dừng/Tiếp tục và nút Đặt lại 30s; tự động đổi sang màu đỏ và nhấp
+nháy khi còn <= 7s), và nút Vòng tròn để quay về màn hình chính.
+Khung câu hỏi: Thiết kế nổi bật với viền ngoặc kép đôi hai bên (double-bracket-box) phong
+cách PowerPoint, chữ to rõ ràng, hỗ trợ công thức LaTeX.
+Lưới 4 đáp án A, B, C, D: Bố cục 2x2 với 4 thẻ nút lớn, mỗi nút có ô chữ cái màu riêng và nội
+dung hỗ trợ công thức LaTeX. Khi chọn đáp án:
+Dừng đồng hồ, khóa cả 4 nút và lưu trạng thái đúng/sai cho ô số tương ứng.
+Nếu Đúng: Tô xanh đáp án, phát âm thanh chúc mừng, bắn pháo giấy mini (confetti).
+Nếu Sai: Tô đỏ đáp án vừa chọn kèm hiệu ứng rung (shake), đồng thời tô xanh đáp án đúng
+và phát âm thanh báo sai.
+Hiển thị Hộp Giải Thích Kiến Thức Trọng Tâm bên dưới (có render LaTeX) kèm kết quả.
+Thanh điều khiển cuối câu hỏi: Nút "Hiện Đáp Án" (giúp giáo viên trình chiếu nhanh đáp án
+đúng & giải thích), nút "Quay về Vòng Tròn", và nút "Câu tiếp theo" (tự động mở câu chưa trả
+lời kế tiếp hoặc chuyển đến màn hình Tổng kết nếu đã mở hết).
+3. Màn hình 3: Tổng Kết & Vinh Danh (Summary View):
+Hiển thị biểu tượng cúp vàng, tự động xếp hạng danh hiệu dựa theo tỷ lệ chính xác.
+Lưới 4 chỉ số: Số câu đã mở, Trả lời đúng, Trả lời sai, Tỷ lệ chính xác (%).
+Bắn pháo giấy chúc mừng và phát âm thanh chiến thắng; có nút "Quay lại Vòng Tròn" và
+"Chơi lại từ đầu".
+4. Dữ liệu, Quản lý câu hỏi & Âm thanh
+Ngân hàng 24 câu hỏi mẫu: Tích hợp sẵn 24 câu hỏi chuẩn kiến thức (mỗi câu gồm id, topic,
+question, options gồm 4 phương án, correct là chỉ số 0–3, và explanation), trong đó sử dụng đúng
+cú pháp LaTeX $...$ (với \\ trong chuỗi JS) cho các ký hiệu, biểu thức toán học.
+Modal Quản Lý Ngân Hàng Câu Hỏi cho Giáo Viên:
+Lưu dữ liệu vào localStorage.
+Cho phép xem danh sách toàn bộ câu hỏi (đã render công thức LaTeX) kèm đáp án đúng,
+Thêm câu hỏi mới (có ghi chú hướng dẫn nhập công thức dạng $...$), Sửa từng câu, Xóa câu
+hỏi (giữ tối thiểu 4 câu), và Khôi phục 24 câu gốc. Vòng tròn SVG tự động vẽ lại theo số lượng
+câu hỏi mới.
+Hệ thống âm thanh Web Audio API thuần (không cần file âm thanh ngoài):
+Tự tổng hợp âm thanh bằng AudioContext: tiếng tích tắc khi quay vòng tròn/bấm nút, tiếng
+chọn ô, hợp âm vui tai khi trả lời đúng, và âm thanh trầm khi trả lời sai hoặc hết giờ. Có nút
+bật/tắt âm thanh hoạt động tức thì.

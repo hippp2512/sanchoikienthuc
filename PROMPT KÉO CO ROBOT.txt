@@ -1,0 +1,85 @@
+Hãy tạo một trò chơi học tập tương tác dạng Kéo co (Tug of War) bằng một file HTML duy nhất, chạy mượt trên cả máy tính và điện thoại (responsive), hỗ trợ giao diện sáng/tối hiện đại với hiệu ứng nền lưới kỹ thuật, sử dụng KaTeX (kèm extension mhchem) qua CDN để hiển thị chuẩn xác mọi ký hiệu LaTeX Toán học và công thức/phương trình Hóa học.
+
+1. Cấu trúc dữ liệu & Khả năng tùy biến môn học
+Dễ dàng thay đổi chủ đề theo môn học: Tách rõ phần cấu hình môn học ở đầu script (tên game, tiêu đề môn học, biểu tượng chủ đề, danh sách nhãn chuyên đề/chương) để có thể thay đổi linh hoạt sang bất kỳ môn nào (Toán, Vật lí, Hóa học, Sinh học, Tin học...).
+
+Số lượng câu hỏi tùy ý (tối thiểu 24 câu hỏi): Khởi tạo sẵn bộ dữ liệu mẫu tối thiểu 24 câu hỏi trắc nghiệm 4 lựa chọn (A, B, C, D), mỗi câu gồm: nội dung câu hỏi, mảng 4 đáp án, chỉ số đáp án đúng (0–3), và tên chuyên đề/chương tương ứng. Có thể thêm hoặc bớt câu hỏi dễ dàng mà trò chơi tự động cập nhật tổng số câu (Câu X / Tổng).
+
+2. Quy tắc bắt buộc về LaTeX Toán học & Ký hiệu Hóa học
+Nhúng CDN KaTeX + auto-render + mhchem:
+
+Tải katex.min.css, katex.min.js, contrib/mhchem.min.js, và contrib/auto-render.min.js (theo đúng thứ tự để mhchem hoạt động trong auto-render).
+
+Hỗ trợ đầy đủ cú pháp:
+
+Toán học: $ ... $ (inline), $$ ... $$ (display) cho phân số, căn thức, số mũ, chỉ số dưới, tích phân, giới hạn, vectơ, ma trận, hệ phương trình, ký hiệu tập hợp...
+
+Hóa học: dùng cú pháp $\ce{...}$ của mhchem (ví dụ: $\ce{H2SO4}$, $\ce{Fe + 2HCl -> FeCl2 + H2 ^}$, $\ce{CH3COOH <=> CH3COO- + H+}$, $\ce{Cu^{2+}}$, trạng thái (s), (l), (g), (aq)).
+
+Quy tắc thoát ký tự trong chuỗi JavaScript:
+
+Mọi dấu gạch chéo ngược trong dữ liệu câu hỏi JS bắt buộc phải nhân đôi thành \\ (ví dụ: "$\\frac{a}{b}$", "$\\sqrt{x^2+1}$", "$\\ce{H2O}$", "$\\rightarrow$") để tránh lỗi chuỗi thoát \f, \t, \n, \r, \b, \c của JavaScript.
+
+Không đặt thẻ HTML bên trong cặp $ ... $ hoặc $$ ... $$.
+
+Render động chuẩn xác:
+
+Viết hàm renderMath(el) gọi renderMathInElement(el, { delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}, {left:'\\\\(', right:'\\\\)', display:false}, {left:'\\\\[', right:'\\\\]', display:true}], throwOnError: false }).
+
+Bắt buộc gọi renderMath ngay sau mỗi lần hiển thị câu hỏi (#q) và 4 nút đáp án (#opts).
+
+CSS các nút đáp án và khung câu hỏi phải co giãn linh hoạt (height: auto, min-height: 64px, flex-wrap) để công thức phân số hoặc phương trình hóa học dài không bị cắt xén hay tràn khung.
+
+3. Ba màn hình & Cơ chế trò chơi Kéo co
+Màn hình 1: Trang chủ (#home)
+
+Hiển thị biểu tượng đối kháng (🧑‍💻⚡🤖), tiêu đề lớn hiệu ứng gradient (ví dụ: KÉO CO TRI THỨC), phụ đề môn học, hộp tóm tắt luật chơi, dãy icon minh họa môn học.
+
+Hai nút chọn chế độ:
+
+🤖 Đấu với Robot AI (chế độ cá nhân).
+
+👥 Hai đội (lớp học) (chế độ thi đấu 2 đội trên lớp).
+
+Màn hình 2: Đấu trường Kéo co (#game)
+
+Thanh trạng thái trên cùng: Badge tiến độ (Câu X / N), badge chế độ đang chơi, nút bật/tắt âm thanh (🔊 / 🔇).
+
+Bảng điểm & Đồng hồ đếm ngược:
+
+Hai bên là thẻ điểm của Bạn / Đội A và Robot AI / Đội B.
+
+Chính giữa là vòng tròn đồng hồ đếm ngược (conic-gradient) đặt thời gian 25 giây/câu (đủ lớn để bao phủ khoảng thời gian trả lời của Robot); khi còn <= 5 giây đồng hồ chuyển màu đỏ, nhấp nháy và phát tiếng tích tắc.
+
+Khu vực Kéo co (#arena):
+
+Dây thừng ở giữa, vạch phân chia trung tâm, nhân vật hai đầu dây (🧑‍💻 bên trái, 🤖 bên phải, có animation nhảy ăn mừng khi thắng hiệp) và lá cờ 🚩 trượt mượt mà (transition) về phía đội dẫn điểm theo hiệu số điểm A - điểm B.
+
+Khung câu hỏi & 4 đáp án A, B, C, D:
+
+Hiển thị nhãn chuyên đề/chương (#tag), nội dung câu hỏi (#q) và lưới 2x2 gồm 4 nút đáp án viền màu neon nổi bật.
+
+Tự động xáo trộn thứ tự 4 đáp án mỗi lượt (trừ các câu có phương án kiểu "Cả A, B, C đều đúng" thì giữ nguyên thứ tự).
+
+Logic chế độ Đấu với Robot AI:
+
+Thời gian Robot AI trả lời được sinh ngẫu nhiên trong khoảng 14 đến 20 giây (14 + Math.random() * 6), với xác suất trả lời đúng khoảng 65%.
+
+Nếu người chơi chọn đúng trước khi Robot trả lời: người chơi thắng hiệp ngay (+1 điểm, kéo cờ về phía mình, tô xanh đáp án).
+
+Nếu người chơi chọn sai: khóa lựa chọn của người chơi, báo "Sai rồi! Chờ Robot… 🤖". Nếu đến thời điểm trả lời mà Robot đúng → Robot thắng hiệp; nếu Robot cũng sai → Hòa hiệp này.
+
+Nếu hết 25 giây mà chưa bên nào thắng → Hòa hiệp này.
+
+Logic chế độ Hai đội (lớp học):
+
+Khóa click trực tiếp vào đáp án; giáo viên bấm nút "👁 Hiện đáp án" khi hết giờ hoặc khi hai đội đã trả lời xong, sau đó bấm nút chấm kết quả: Đội A thắng, Hòa, hoặc Đội B thắng.
+
+Nút "Tiếp tục ➜" (hoặc "Xem kết quả 🏆" ở câu cuối cùng).
+
+Màn hình 3: Tổng kết (#end)
+
+Hiển thị huy chương/cúp lơ lửng, tỉ số chung cuộc (kèm số hiệp hòa), thông điệp chúc mừng hoặc khích lệ, hiệu ứng biểu tượng rơi (confetti), nút "🔁 Chơi lại" toàn bộ và nút "📝 Ôn câu chưa thắng" (chỉ hiện ở chế độ Đấu Robot khi có câu bị thua hoặc hòa).
+
+4. Hệ thống âm thanh Web Audio API
+Tạo âm thanh trực tiếp bằng AudioContext (không phụ thuộc file âm thanh ngoài): tiếng tích tắc ở 5 giây cuối, âm thanh vui khi thắng hiệp, âm thanh trầm khi thua hiệp, âm thanh trung tính khi hòa, và chuỗi nốt nhạc chiến thắng ở màn hình tổng kết. Nút loa ở góc trên hoạt động tức thì.
