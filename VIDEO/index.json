@@ -111,6 +111,16 @@
       "file": "video 11.mp4",
       "mime": "video/mp4",
       "duration": "60 giây"
+    },
+    {
+      "id": "v12",
+      "title": "Ôn tập chương vectơ P1",
+      "desc": "Hãy cùng ôn lại kiến thức chương vectơ trước khi thi cuối học kì nào!",
+      "label": "Video bài giảng · Toán học 10",
+      "icon": "atom",
+      "file": "video 12.html",
+      "mime": "text/html;charset=utf-8",
+      "duration": "10:54"
     }
   ]
 }
